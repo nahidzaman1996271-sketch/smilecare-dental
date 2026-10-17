@@ -67,8 +67,64 @@
     </div>
   </div>
 
-  <!-- Main Doctor Workspace -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 space-y-6">
+  <!-- INLINE DOCTOR PORTAL LOGIN SCREEN -->
+  <div id="doctorLoginSection" class="min-h-[75vh] flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200 p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-14 h-14 bg-gradient-to-tr from-teal-600 to-cyan-500 rounded-2xl flex items-center justify-center text-white text-2xl mx-auto shadow-md shadow-teal-600/30">
+          <i class="fa-solid fa-user-doctor"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 tracking-tight">Doctor Portal Sign In</h2>
+        <p class="text-xs text-slate-500">BMDC Registered Practitioner Clinical Workspace</p>
+      </div>
+
+      <!-- 1-Click Demo Doctor Button -->
+      <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3.5 flex items-center justify-between">
+        <div class="text-xs text-teal-900">
+          <strong>Demo Doctor Profile:</strong>
+          <span class="block text-[11px] text-teal-700">Dr. Tanvir Ahmed (Oral Surgery)</span>
+        </div>
+        <button type="button" onclick="quickFillDoctorLogin()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow-xs transition">
+          1-Click Fill
+        </button>
+      </div>
+
+      <form onsubmit="handleDoctorPortalLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Mobile / Email / BMDC Reg *</label>
+          <div class="relative">
+            <input type="text" id="docLoginIdentifier" required value="01811112222" placeholder="01811112222 or dr.ahmed@smilecare.bd" class="w-full pl-9 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            <i class="fa-solid fa-id-card absolute left-3 top-3 text-slate-400 text-xs"></i>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
+          <div class="relative">
+            <input type="password" id="docLoginPassword" required value="Doctor@123" placeholder="••••••••" class="w-full pl-9 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold focus:ring-2 focus:ring-teal-500 focus:outline-none">
+            <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-400 text-xs"></i>
+          </div>
+        </div>
+
+        <div id="docLoginError" class="hidden text-xs text-rose-600 bg-rose-50 p-2.5 rounded-xl font-medium"></div>
+
+        <button type="submit" id="btnDocLoginSubmit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-3 rounded-xl text-xs sm:text-sm shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Sign In to Clinical Workspace</span>
+        </button>
+      </form>
+
+      <div class="text-center pt-2 border-t border-slate-100 text-xs text-slate-500">
+        <a href="/" class="hover:text-teal-600 font-semibold flex items-center justify-center gap-1">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back to Main Clinic Page</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Doctor Workspace (Hidden until authenticated) -->
+  <main id="doctorWorkspaceSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 space-y-6">
 
     <!-- LIVE AVAILABILITY STATUS CONTROLLER WIDGET -->
     <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -801,22 +857,88 @@
       mobile: { bg: 'bg-red-100 text-red-900 border-2 border-red-500 font-bold', icon: 'fa-arrows-left-right', badge: 'bg-red-100 text-red-900' }
     };
 
+    function authFetch(url, options = {}) {
+      const token = localStorage.getItem('smilecare_token');
+      const headers = { ...(options.headers || {}) };
+      if (token) {
+        headers['Authorization'] = 'Bearer ' + token;
+      }
+      return fetch(url, { ...options, headers, credentials: 'include' });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       loadDoctorProfile();
-      loadDoctorQueue();
-      loadProceduresCatalog();
     });
+
+    function quickFillDoctorLogin() {
+      document.getElementById('docLoginIdentifier').value = '01811112222';
+      document.getElementById('docLoginPassword').value = 'Doctor@123';
+    }
+
+    async function handleDoctorPortalLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('docLoginIdentifier').value.trim();
+      const password = document.getElementById('docLoginPassword').value;
+      const errBox = document.getElementById('docLoginError');
+      errBox.classList.add('hidden');
+
+      const btn = document.getElementById('btnDocLoginSubmit');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Signing In...</span>';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          errBox.innerText = data.error || 'Invalid doctor credentials.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        if (data.user.role !== 'doctor' && data.user.role !== 'admin') {
+          errBox.innerText = 'Access denied. This portal requires doctor credentials.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        localStorage.setItem('smilecare_token', data.token);
+        localStorage.setItem('smilecare_role', data.user.role);
+
+        await loadDoctorProfile();
+      } catch (err) {
+        errBox.innerText = 'Network error during login.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Sign In to Clinical Workspace</span>';
+      }
+    }
 
     async function loadDoctorProfile() {
       try {
-        const res = await fetch('/api/doctor/profile');
+        const res = await authFetch('/api/doctor/profile');
         if (res.status === 401 || res.status === 403) {
-          window.location.href = '/';
+          // Show doctor login section, hide workspace
+          document.getElementById('doctorWorkspaceSection').classList.add('hidden');
+          document.getElementById('doctorLoginSection').classList.remove('hidden');
           return;
         }
 
         const data = await res.json();
-        if (!data.success) return;
+        if (!data.success) {
+          document.getElementById('doctorWorkspaceSection').classList.add('hidden');
+          document.getElementById('doctorLoginSection').classList.remove('hidden');
+          return;
+        }
+
+        // Successfully authenticated: show workspace, hide login
+        document.getElementById('doctorLoginSection').classList.add('hidden');
+        document.getElementById('doctorWorkspaceSection').classList.remove('hidden');
 
         doctorData = data.doctor;
         document.getElementById('docHeaderName').innerText = doctorData.full_name;
@@ -826,13 +948,16 @@
         document.getElementById('statSpecialty').innerText = doctorData.specialty;
 
         highlightActiveStatusButton(doctorData.live_status);
+        loadDoctorQueue();
+        loadProceduresCatalog();
 
         if (doctorData.mustChangePassword) {
           document.getElementById('firstLoginBanner').classList.remove('hidden');
           openChangePasswordModal();
         }
       } catch (e) {
-        console.error(e);
+        document.getElementById('doctorWorkspaceSection').classList.add('hidden');
+        document.getElementById('doctorLoginSection').classList.remove('hidden');
       }
     }
 
@@ -856,7 +981,7 @@
 
     async function updateStatus(newStatus) {
       try {
-        const res = await fetch('/api/doctor/status', {
+        const res = await authFetch('/api/doctor/status', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: newStatus })
@@ -875,7 +1000,7 @@
     async function loadDoctorQueue() {
       const tbody = document.getElementById('queueTableBody');
       try {
-        const res = await fetch('/api/doctor/queue');
+        const res = await authFetch('/api/doctor/queue');
         if (res.status === 403) {
           tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-amber-600 font-medium">Please set your permanent password to unlock the consultation queue.</td></tr>`;
           return;
@@ -931,7 +1056,7 @@
 
       searchTimeout = setTimeout(async () => {
         try {
-          const res = await fetch(`/api/doctor/patients?search=${encodeURIComponent(query)}`);
+          const res = await authFetch(`/api/doctor/patients?search=${encodeURIComponent(query)}`);
           const data = await res.json();
           if (!data.success || !data.patients.length) {
             resultsDropdown.innerHTML = '<div class="p-3 text-xs text-slate-400 text-center">No patients found.</div>';
@@ -1015,7 +1140,7 @@
 
     async function loadPatientSafetyProfile(patientId) {
       try {
-        const res = await fetch(`/api/clinical/patients/${patientId}/profile`);
+        const res = await authFetch(`/api/clinical/patients/${patientId}/profile`);
         const data = await res.json();
         if (!data.success) return;
 
@@ -1048,7 +1173,7 @@
     // ==============================================
     async function loadPatientDentalChart(patientId) {
       try {
-        const res = await fetch(`/api/clinical/patients/${patientId}/dental-chart`);
+        const res = await authFetch(`/api/clinical/patients/${patientId}/dental-chart`);
         const data = await res.json();
         if (!data.success) return;
 
@@ -1166,7 +1291,7 @@
       const notes = document.getElementById('inspectNotesInput').value.trim();
 
       try {
-        const res = await fetch('/api/clinical/dental-chart', {
+        const res = await authFetch('/api/clinical/dental-chart', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1200,7 +1325,7 @@
     // ==============================================
     async function loadProceduresCatalog() {
       try {
-        const res = await fetch('/api/clinical/procedures');
+        const res = await authFetch('/api/clinical/procedures');
         const data = await res.json();
         if (!data.success) return;
 
@@ -1338,7 +1463,7 @@
           treatmentNotes
         };
 
-        const res = await fetch('/api/clinical/visits', {
+        const res = await authFetch('/api/clinical/visits', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -1365,7 +1490,7 @@
     async function loadPatientTreatmentPlans(patientId) {
       const container = document.getElementById('cwTreatmentPlansList');
       try {
-        const res = await fetch(`/api/clinical/patients/${patientId}/treatment-plans`);
+        const res = await authFetch(`/api/clinical/patients/${patientId}/treatment-plans`);
         const data = await res.json();
         if (!data.success || !data.treatment_plans.length) {
           container.innerHTML = '<div class="text-center py-6 text-slate-400 text-xs">No active treatment plans for this patient.</div>';
@@ -1443,7 +1568,7 @@
       }
 
       try {
-        const res = await fetch('/api/clinical/treatment-plans', {
+        const res = await authFetch('/api/clinical/treatment-plans', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1472,7 +1597,7 @@
     async function completeSitting(sittingId) {
       if (!confirm('Mark this sitting as completed?')) return;
       try {
-        const res = await fetch(`/api/clinical/treatment-sittings/${sittingId}`, {
+        const res = await authFetch(`/api/clinical/treatment-sittings/${sittingId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: 'completed' })
@@ -1490,7 +1615,7 @@
     async function loadPatientXrays(patientId) {
       const gallery = document.getElementById('cwXrayGallery');
       try {
-        const res = await fetch(`/api/clinical/patients/${patientId}/files`);
+        const res = await authFetch(`/api/clinical/patients/${patientId}/files`);
         const data = await res.json();
         if (!data.success || !data.files.length) {
           gallery.innerHTML = '<div class="col-span-full text-center py-8 text-slate-400 text-xs">No X-rays uploaded for this patient yet.</div>';
@@ -1530,7 +1655,7 @@
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
 
       try {
-        const res = await fetch(`/api/clinical/patients/${activeWorkspace.patientId}/files`, {
+        const res = await authFetch(`/api/clinical/patients/${activeWorkspace.patientId}/files`, {
           method: 'POST',
           body: formData
         });
@@ -1557,7 +1682,7 @@
     async function loadPatientPastVisits(patientId) {
       const container = document.getElementById('cwVisitsTimeline');
       try {
-        const res = await fetch(`/api/clinical/patients/${patientId}/visits`);
+        const res = await authFetch(`/api/clinical/patients/${patientId}/visits`);
         const data = await res.json();
         if (!data.success || !data.visits.length) {
           container.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">No historical visits recorded.</div>';
@@ -1592,7 +1717,7 @@
       const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
       try {
-        const res = await fetch('/api/doctor/schedule');
+        const res = await authFetch('/api/doctor/schedule');
         const data = await res.json();
         if (!data.success || !data.schedules.length) {
           container.innerHTML = '<div class="text-center py-4 text-slate-400">No schedule configured.</div>';
@@ -1631,7 +1756,7 @@
     async function loadExceptions() {
       const list = document.getElementById('exceptionsList');
       try {
-        const res = await fetch('/api/doctor/exceptions');
+        const res = await authFetch('/api/doctor/exceptions');
         const data = await res.json();
         if (!data.success || !data.exceptions.length) {
           list.innerHTML = '<div class="text-slate-400 py-2">No active leave blocks.</div>';
@@ -1662,7 +1787,7 @@
       };
 
       try {
-        const res = await fetch('/api/doctor/exceptions', {
+        const res = await authFetch('/api/doctor/exceptions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -1684,7 +1809,7 @@
     async function deleteException(id) {
       if (!confirm('Remove this leave block? Normal practicing slots will be restored.')) return;
       try {
-        await fetch(`/api/doctor/exceptions/${id}`, { method: 'DELETE' });
+        await authFetch(`/api/doctor/exceptions/${id}`, { method: 'DELETE' });
         loadExceptions();
       } catch (e) {}
     }
@@ -1708,7 +1833,7 @@
       }
 
       try {
-        const res = await fetch('/api/auth/change-password', {
+        const res = await authFetch('/api/auth/change-password', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ currentPassword: current, newPassword: newPass })
@@ -1731,8 +1856,14 @@
     }
 
     async function handleLogout() {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      window.location.href = '/';
+      localStorage.removeItem('smilecare_token');
+      localStorage.removeItem('smilecare_role');
+      try {
+        await authFetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+      } catch (e) {}
+      document.getElementById('doctorWorkspaceSection').classList.add('hidden');
+      document.getElementById('doctorLoginSection').classList.remove('hidden');
+      document.getElementById('docHeaderName').innerText = 'Dr. Signed Out';
     }
 
     function escapeHtml(text) {

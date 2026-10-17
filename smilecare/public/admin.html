@@ -41,8 +41,56 @@
     </div>
   </header>
 
-  <!-- Main Admin Dashboard -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 space-y-6">
+  <!-- Admin Dedicated Inline Login Section (shown if not authenticated) -->
+  <div id="adminLoginSection" class="flex-1 flex items-center justify-center py-12 px-4 sm:px-6">
+    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 bg-slate-900 text-cyan-400 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-md">
+          <i class="fa-solid fa-user-shield text-2xl"></i>
+        </div>
+        <h2 class="text-xl font-bold text-slate-900 tracking-tight">Practice Administrator Sign-In</h2>
+        <p class="text-xs text-slate-500 mt-1">Superuser access to doctor provisioning and clinic configuration</p>
+      </div>
+
+      <div id="adminLoginAlert" class="hidden mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700"></div>
+
+      <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Phone or Email</label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3 top-3 text-slate-400 text-xs"></i>
+            <input type="text" id="adminLoginIdentifier" required placeholder="01700000000 or admin@smilecare.bd" value="01700000000" class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Admin Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3 top-3 text-slate-400 text-xs"></i>
+            <input type="password" id="adminLoginPassword" required placeholder="••••••••••••" value="Admin@123456" class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+          </div>
+        </div>
+
+        <button type="submit" id="btnAdminLogin" class="w-full bg-slate-900 hover:bg-slate-800 text-cyan-400 font-bold py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Authenticate as Administrator</span>
+        </button>
+      </form>
+
+      <!-- 1-Click Demo Admin Button -->
+      <div class="mt-6 pt-5 border-t border-slate-100 text-center">
+        <p class="text-[11px] text-slate-500 mb-2 font-medium">Evaluation & Hackathon Quick Access:</p>
+        <button type="button" onclick="quickLoginDemoAdmin()" class="w-full bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-key text-cyan-600"></i>
+          <span>1-Click Demo Admin Login (01700000000)</span>
+        </button>
+        <a href="/" class="block mt-4 text-xs text-slate-400 hover:text-slate-600">← Back to SmileCare Clinic Home</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Admin Dashboard (Hidden until authenticated) -->
+  <main id="adminDashboardSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 space-y-6">
 
     <!-- Practice Analytics Summary -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -209,19 +257,108 @@
   </div>
 
   <script>
+    function authFetch(url, options = {}) {
+      const token = localStorage.getItem('smilecare_token');
+      const headers = { ...(options.headers || {}) };
+      if (token) {
+        headers['Authorization'] = 'Bearer ' + token;
+      }
+      return fetch(url, { ...options, headers, credentials: 'include' });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      loadStats();
-      loadDoctors();
+      checkAdminAuth();
     });
 
-    async function loadStats() {
+    async function checkAdminAuth() {
       try {
-        const res = await fetch('/api/admin/stats');
+        const res = await authFetch('/api/admin/stats');
         if (res.status === 401 || res.status === 403) {
-          window.location.href = '/';
+          showAdminLogin();
           return;
         }
 
+        const data = await res.json();
+        if (data.success) {
+          showAdminDashboard(data.stats);
+          loadDoctors();
+        } else {
+          showAdminLogin();
+        }
+      } catch (e) {
+        showAdminLogin();
+      }
+    }
+
+    function showAdminLogin() {
+      document.getElementById('adminDashboardSection').classList.add('hidden');
+      document.getElementById('adminLoginSection').classList.remove('hidden');
+    }
+
+    function showAdminDashboard(stats) {
+      document.getElementById('adminLoginSection').classList.add('hidden');
+      document.getElementById('adminDashboardSection').classList.remove('hidden');
+
+      if (stats) {
+        document.getElementById('statTotalPatients').innerText = stats.totalPatients;
+        document.getElementById('statTotalDoctors').innerText = stats.totalDoctors;
+        document.getElementById('statTotalProcedures').innerText = stats.totalProcedures;
+        document.getElementById('statTodayAppts').innerText = stats.todayAppointments;
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      if (e) e.preventDefault();
+      const identifier = document.getElementById('adminLoginIdentifier').value.trim();
+      const password = document.getElementById('adminLoginPassword').value;
+      const alertBox = document.getElementById('adminLoginAlert');
+      alertBox.classList.add('hidden');
+
+      const btn = document.getElementById('btnAdminLogin');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Authenticating...</span>';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          alertBox.innerText = data.error || 'Authentication failed.';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+
+        if (data.user.role !== 'admin') {
+          alertBox.innerText = 'Access denied. Account is not an administrator.';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+
+        localStorage.setItem('smilecare_token', data.token);
+        localStorage.setItem('smilecare_role', 'admin');
+        await checkAdminAuth();
+      } catch (err) {
+        alertBox.innerText = 'Network error contacting server.';
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-shield-halved"></i><span>Authenticate as Administrator</span>';
+      }
+    }
+
+    async function quickLoginDemoAdmin() {
+      document.getElementById('adminLoginIdentifier').value = '01700000000';
+      document.getElementById('adminLoginPassword').value = 'Admin@123456';
+      await handleAdminLogin();
+    }
+
+    async function loadStats() {
+      try {
+        const res = await authFetch('/api/admin/stats');
         const data = await res.json();
         if (data.success) {
           document.getElementById('statTotalPatients').innerText = data.stats.totalPatients;
@@ -235,7 +372,7 @@
     async function loadDoctors() {
       const tbody = document.getElementById('doctorsTableBody');
       try {
-        const res = await fetch('/api/admin/doctors');
+        const res = await authFetch('/api/admin/doctors');
         const data = await res.json();
         if (!data.success || !data.doctors.length) {
           tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">No doctors provisioned yet.</td></tr>`;
@@ -295,7 +432,7 @@
       };
 
       try {
-        const res = await fetch('/api/admin/doctors', {
+        const res = await authFetch('/api/admin/doctors', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
@@ -318,7 +455,7 @@
     async function toggleDoctorStatus(docId) {
       if (!confirm('Toggle doctor account active state?')) return;
       try {
-        const res = await fetch(`/api/admin/doctors/${docId}/toggle-active`, { method: 'PATCH' });
+        const res = await authFetch(`/api/admin/doctors/${docId}/toggle-active`, { method: 'PATCH' });
         const data = await res.json();
         if (data.success) {
           loadDoctors();
@@ -330,8 +467,12 @@
     }
 
     async function handleLogout() {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      window.location.href = '/';
+      try {
+        await authFetch('/api/auth/logout', { method: 'POST' });
+      } catch (e) {}
+      localStorage.removeItem('smilecare_token');
+      localStorage.removeItem('smilecare_role');
+      showAdminLogin();
     }
   </script>
 </body>

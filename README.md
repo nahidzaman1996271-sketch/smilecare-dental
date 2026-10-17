@@ -4,7 +4,7 @@
 
 ![SmileCare Dental Banner](https://img.shields.io/badge/SmileCare-Dental%20Clinic%20Platform-00BCD4?style=for-the-badge&logo=medscape&logoColor=white)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://f92e9891ef14d2.lhr.life/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://59ae6194050e05.lhr.life/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%7C%2022%20%7C%2024-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Framework-Express%205-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
 [![Database](https://img.shields.io/badge/Database-Better--SQLite3%20WAL%20%2B%20Postgres%20Ready-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
@@ -26,10 +26,10 @@
 
 The application is deployed live and can be tested from any desktop, tablet, or smartphone without localhost:
 
-- 🏠 **Public Landing & Live Doctor Roster:** [https://f92e9891ef14d2.lhr.life/](https://f92e9891ef14d2.lhr.life/)
-- 📱 **Patient Portal & Booking:** [https://f92e9891ef14d2.lhr.life/patient](https://f92e9891ef14d2.lhr.life/patient)
-- 👨‍⚕️ **Doctor Clinical Workspace:** [https://f92e9891ef14d2.lhr.life/doctor](https://f92e9891ef14d2.lhr.life/doctor)
-- ⚙️ **Practice Administration:** [https://f92e9891ef14d2.lhr.life/admin](https://f92e9891ef14d2.lhr.life/admin)
+- 🏠 **Public Landing & Live Doctor Roster:** [https://59ae6194050e05.lhr.life/](https://59ae6194050e05.lhr.life/)
+- 📱 **Patient Portal & Booking:** [https://59ae6194050e05.lhr.life/patient](https://59ae6194050e05.lhr.life/patient) *(includes 1-click Demo Patient button)*
+- 👨‍⚕️ **Doctor Clinical Workspace:** [https://59ae6194050e05.lhr.life/doctor](https://59ae6194050e05.lhr.life/doctor) *(includes 1-click Demo Doctor button)*
+- ⚙️ **Practice Administration:** [https://59ae6194050e05.lhr.life/admin](https://59ae6194050e05.lhr.life/admin) *(includes 1-click Demo Admin button)*
 
 ### 🔑 Pre-Seeded Demonstration Credentials
 
