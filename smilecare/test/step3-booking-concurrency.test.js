@@ -125,6 +125,8 @@ async function runStep3Tests() {
     const patientCookie = extractCookie(regRes.headers);
 
     const bookingDate = '2026-10-26';
+    // Clean test date for reproducible idempotency
+    db.prepare('DELETE FROM appointments WHERE appointment_date = ?').run(bookingDate);
     const bookRes = await makeRequest('POST', '/api/booking/appointments', {
       doctorId: doctor.id,
       appointmentDate: bookingDate,

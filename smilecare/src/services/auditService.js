@@ -15,4 +15,4 @@ function logAudit({ userId = null, action, entity, entityId = null, ipAddress = 
   }
 }
 
-module.exports = { logAudit };
+module.exports = { logAudit, log: logAudit };

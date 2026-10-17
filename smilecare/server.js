@@ -23,6 +23,7 @@ app.use(cookieParser());
 
 // Static assets
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/uploads', express.static(path.join(__dirname, 'data/uploads')));
 
 // API Routes
 const authRoutes = require('./src/routes/authRoutes');
@@ -32,6 +33,7 @@ const doctorRoutes = require('./src/routes/doctorRoutes');
 const { router: rosterRoutes } = require('./src/routes/rosterRoutes');
 const bookingRoutes = require('./src/routes/bookingRoutes');
 const scheduleRoutes = require('./src/routes/scheduleRoutes');
+const clinicalRoutes = require('./src/routes/clinicalRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
@@ -40,6 +42,7 @@ app.use('/api/doctor', doctorRoutes);
 app.use('/api/doctor', scheduleRoutes);
 app.use('/api/roster', rosterRoutes);
 app.use('/api/booking', bookingRoutes);
+app.use('/api/clinical', clinicalRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

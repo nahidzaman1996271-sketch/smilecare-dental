@@ -227,6 +227,81 @@
         </div>
       </div>
 
+    <!-- MY CLINICAL RECORDS & DENTAL HEALTH PASSPORT -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden p-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-tooth text-teal-600"></i>
+            My Dental Health Passport & EHR Records
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Interactive FDI Dental Chart, Treatment Roadmaps, Past Visits & Diagnostic X-Rays.</p>
+        </div>
+        
+        <!-- Record Tabs -->
+        <div class="flex bg-slate-100 p-1 rounded-2xl text-xs font-bold self-start sm:self-auto overflow-x-auto">
+          <button onclick="switchPatientRecordTab('chart')" id="ptTabBtnChart" class="px-3.5 py-1.5 rounded-xl bg-white text-teal-800 shadow-xs">
+            FDI Dental Chart
+          </button>
+          <button onclick="switchPatientRecordTab('plans')" id="ptTabBtnPlans" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">
+            Treatment Roadmap
+          </button>
+          <button onclick="switchPatientRecordTab('visits')" id="ptTabBtnVisits" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">
+            Past Visits
+          </button>
+          <button onclick="switchPatientRecordTab('xrays')" id="ptTabBtnXrays" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">
+            X-Rays & Scans
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Dental Chart Summary -->
+      <div id="ptTabContentChart" class="space-y-4">
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <span class="text-slate-400 font-bold uppercase text-[10px] mr-1">Status:</span>
+          <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300">Healthy</span>
+          <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-400">Caries / Cavity</span>
+          <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-400">Filled Restoration</span>
+          <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 border border-purple-400">Root Canal Treated</span>
+          <span class="px-2 py-0.5 rounded bg-yellow-100 text-yellow-900 border border-yellow-500">Crowned</span>
+          <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-500 border border-dashed border-slate-400">Missing</span>
+          <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-900 border border-rose-400">Impacted</span>
+          <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 border border-teal-400">Implant</span>
+        </div>
+
+        <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200 space-y-6">
+          <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-widest">Upper Jaw (Maxilla)</div>
+          <div class="flex justify-center flex-wrap gap-1.5" id="ptChartUpper">
+            <div class="text-xs text-slate-400 py-4">Loading dental chart...</div>
+          </div>
+
+          <div class="border-t border-dashed border-slate-300"></div>
+
+          <div class="flex justify-center flex-wrap gap-1.5" id="ptChartLower"></div>
+          <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-widest">Lower Jaw (Mandible)</div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Treatment Plans -->
+      <div id="ptTabContentPlans" class="space-y-4 hidden">
+        <div id="ptPlansContainer" class="space-y-3">
+          <div class="text-center py-6 text-slate-400 text-xs">No active treatment plans.</div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Past Visits -->
+      <div id="ptTabContentVisits" class="space-y-4 hidden">
+        <div id="ptVisitsContainer" class="space-y-3">
+          <div class="text-center py-6 text-slate-400 text-xs">No past clinical visits recorded.</div>
+        </div>
+      </div>
+
+      <!-- Tab 4: X-Rays -->
+      <div id="ptTabContentXrays" class="space-y-4 hidden">
+        <div id="ptXraysContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="col-span-full text-center py-6 text-slate-400 text-xs">No digital X-rays or photos archived.</div>
+        </div>
+      </div>
     </div>
 
   </main>
@@ -396,6 +471,7 @@
       loadFamilyMembers();
       loadAvailableDoctors();
       loadMyAppointments();
+      loadPatientClinicalRecords();
     });
 
     async function loadPatientProfile() {
@@ -760,9 +836,133 @@
       } catch (e) {}
     }
 
-    function filterAppointmentsByProfile(val) {
-      // Re-filter table
-      loadMyAppointments();
+    // ==============================================
+    // PATIENT CLINICAL PASSPORT (STEP 4)
+    // ==============================================
+    const PT_CONDITION_STYLES = {
+      healthy: { bg: 'bg-emerald-50 text-emerald-800 border-emerald-300', icon: 'fa-tooth' },
+      caries: { bg: 'bg-amber-100 text-amber-900 border-amber-400 font-bold', icon: 'fa-circle-dot' },
+      filled: { bg: 'bg-blue-100 text-blue-900 border-blue-400', icon: 'fa-shield' },
+      root_canal_treated: { bg: 'bg-purple-100 text-purple-900 border-purple-400 font-bold', icon: 'fa-bolt' },
+      crowned: { bg: 'bg-yellow-100 text-yellow-900 border-yellow-500 font-bold', icon: 'fa-crown' },
+      missing: { bg: 'bg-slate-200 text-slate-400 border-dashed border-slate-400', icon: 'fa-minus' },
+      impacted: { bg: 'bg-rose-100 text-rose-900 border-rose-400 font-bold', icon: 'fa-triangle-exclamation' },
+      implant: { bg: 'bg-teal-100 text-teal-900 border-teal-400 font-bold', icon: 'fa-screw' },
+      mobile: { bg: 'bg-red-100 text-red-900 border-2 border-red-500 font-bold', icon: 'fa-arrows-left-right' }
+    };
+
+    function switchPatientRecordTab(tab) {
+      const tabs = ['chart', 'plans', 'visits', 'xrays'];
+      tabs.forEach(t => {
+        const content = document.getElementById(`ptTabContent${capitalize(t)}`);
+        const btn = document.getElementById(`ptTabBtn${capitalize(t)}`);
+        if (content) content.classList.add('hidden');
+        if (btn) btn.className = 'px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 font-bold';
+      });
+
+      const activeContent = document.getElementById(`ptTabContent${capitalize(tab)}`);
+      const activeBtn = document.getElementById(`ptTabBtn${capitalize(tab)}`);
+      if (activeContent) activeContent.classList.remove('hidden');
+      if (activeBtn) activeBtn.className = 'px-3.5 py-1.5 rounded-xl bg-white text-teal-800 shadow-xs font-bold';
+    }
+
+    async function loadPatientClinicalRecords() {
+      try {
+        const resProf = await fetch('/api/patient/profile');
+        const dataProf = await resProf.json();
+        if (!dataProf.success) return;
+        const patientId = dataProf.patient.user_id;
+
+        // 1. Load Dental Chart
+        const resChart = await fetch(`/api/clinical/patients/${patientId}/dental-chart`);
+        const dataChart = await resChart.json();
+        if (dataChart.success && dataChart.chart) {
+          renderPatientDentalChart(dataChart.chart);
+        }
+
+        // 2. Load Treatment Plans
+        const resPlans = await fetch(`/api/clinical/patients/${patientId}/treatment-plans`);
+        const dataPlans = await resPlans.json();
+        const plansContainer = document.getElementById('ptPlansContainer');
+        if (dataPlans.success && dataPlans.treatment_plans.length > 0) {
+          plansContainer.innerHTML = dataPlans.treatment_plans.map(p => `
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase bg-teal-100 text-teal-800 px-2 py-0.5 rounded">${p.status}</span>
+                  <h4 class="font-extrabold text-sm text-slate-900 mt-1">${p.title}</h4>
+                  <span class="text-slate-500">${p.doctor_name} (${p.specialty})</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs font-bold text-teal-700">${p.completed_sittings} of ${p.total_sittings} Sittings (${p.progress_percent}%)</span>
+                </div>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div class="bg-teal-600 h-2 rounded-full" style="width: ${p.progress_percent}%"></div>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // 3. Load Past Visits
+        const resVisits = await fetch(`/api/clinical/patients/${patientId}/visits`);
+        const dataVisits = await resVisits.json();
+        const visitsContainer = document.getElementById('ptVisitsContainer');
+        if (dataVisits.success && dataVisits.visits.length > 0) {
+          visitsContainer.innerHTML = dataVisits.visits.map(v => `
+            <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-1">
+              <div class="flex items-center justify-between">
+                <strong class="text-teal-700">Visit #${v.visit_number} • ${v.created_at.slice(0, 10)}</strong>
+                <span class="text-slate-500">${v.doctor_name}</span>
+              </div>
+              <p class="text-slate-800"><strong>Diagnosis:</strong> ${v.diagnosis}</p>
+              <p class="text-slate-600"><strong>Chief Complaint:</strong> ${v.chief_complaint}</p>
+            </div>
+          `).join('');
+        }
+
+        // 4. Load Scans
+        const resXrays = await fetch(`/api/clinical/patients/${patientId}/files`);
+        const dataXrays = await resXrays.json();
+        const xraysContainer = document.getElementById('ptXraysContainer');
+        if (dataXrays.success && dataXrays.files.length > 0) {
+          xraysContainer.innerHTML = dataXrays.files.map(f => `
+            <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
+              <div class="aspect-square bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center">
+                ${f.mime_type.startsWith('image/') ? `<img src="${f.file_path}" alt="Dental X-Ray" class="w-full h-full object-cover cursor-pointer hover:scale-105 transition" onclick="window.open('${f.file_path}', '_blank')">` : `<i class="fa-solid fa-file-pdf text-rose-400 text-3xl"></i>`}
+              </div>
+              <span class="text-[10px] font-bold text-teal-700 uppercase block mt-1.5">${f.file_type.replace('_', ' ')}</span>
+            </div>
+          `).join('');
+        }
+      } catch (err) {}
+    }
+
+    function renderPatientDentalChart(chart) {
+      const upperEl = document.getElementById('ptChartUpper');
+      const lowerEl = document.getElementById('ptChartLower');
+
+      const upperTeeth = [...(chart.permanent.q1_upper_right || []), ...(chart.permanent.q2_upper_left || [])];
+      const lowerTeeth = [...(chart.permanent.q4_lower_right || []), ...(chart.permanent.q3_lower_left || [])];
+
+      const renderTooth = (t) => {
+        const style = PT_CONDITION_STYLES[t.condition] || PT_CONDITION_STYLES.healthy;
+        return `
+          <div class="flex flex-col items-center justify-between w-9 sm:w-11 h-14 sm:h-16 p-1 rounded-xl border ${style.bg} text-[10px]" title="Tooth #${t.tooth_number}: ${t.condition}">
+            <span class="font-mono font-bold">${t.tooth_number}</span>
+            <i class="fa-solid ${style.icon} text-xs"></i>
+            <span class="text-[8px] font-bold uppercase truncate">${t.condition.slice(0, 3)}</span>
+          </div>
+        `;
+      };
+
+      upperEl.innerHTML = upperTeeth.map(renderTooth).join('');
+      lowerEl.innerHTML = lowerTeeth.map(renderTooth).join('');
+    }
+
+    function capitalize(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1);
     }
 
     async function handleLogout() {

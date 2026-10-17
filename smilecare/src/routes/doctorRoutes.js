@@ -156,4 +156,36 @@ router.get('/queue', checkDoctorPasswordStatus, (req, res) => {
   }
 });
 
+/**
+ * GET /api/doctor/patients
+ * Search patients by name or phone for clinical examination
+ */
+router.get('/patients', checkDoctorPasswordStatus, (req, res) => {
+  try {
+    const search = req.query.search ? req.query.search.trim() : '';
+    let query = `
+      SELECT p.user_id, p.full_name, p.gender, p.date_of_birth, p.blood_group,
+             u.phone, u.email, p.medical_history,
+             (SELECT COUNT(*) FROM visits WHERE patient_id = p.user_id) AS total_visits
+      FROM patients p
+      JOIN users u ON p.user_id = u.id
+      WHERE u.is_active = 1
+    `;
+    const params = [];
+
+    if (search) {
+      query += ` AND (p.full_name LIKE ? OR u.phone LIKE ?)`;
+      params.push(`%${search}%`, `%${search}%`);
+    }
+
+    query += ` ORDER BY p.full_name ASC LIMIT 30`;
+    const patients = db.prepare(query).all(...params);
+
+    return res.json({ success: true, count: patients.length, patients });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 module.exports = router;
+
