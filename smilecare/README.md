@@ -1,10 +1,27 @@
-# SmileCare Dental: admin, doctor and patient portals
-Node.js + Express + SQLite. Run locally: `npm install && npm start`, then open http://localhost:3000
+# 🦷 SmileCare Dental — Application Workspace
 
-Environment variables:
-- ADMIN_EMAIL, ADMIN_PASSWORD: the first admin (you), created on first start
-- JWT_SECRET: a long random string
-- DB_PATH: for example /data/dental.db
-- PORT
+This directory contains the runnable Node.js application, Express 5 REST API, and static client portals for **SmileCare Dental (Bangladesh)**.
 
-Deploy with the Dockerfile on Render, Railway or Fly.io, or on any VPS with Node 22. Mount a persistent disk and point DB_PATH at it, otherwise the database is lost on redeploy. Serve over HTTPS and back up the .db file regularly.
+For full architectural blueprints, ER diagrams, and live URLs, see the master [README.md](../README.md).
+
+---
+
+## ⚡ Quick Start
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Run Step 2 & Step 3 Automated Tests
+npm test
+node test/step3-booking-concurrency.test.js
+
+# 3. Start Application Server
+npm start
+```
+
+Access the portals locally at:
+- **Landing & Live Roster:** `http://localhost:3000/`
+- **Patient Portal:** `http://localhost:3000/patient`
+- **Doctor Workspace:** `http://localhost:3000/doctor`
+- **Practice Admin:** `http://localhost:3000/admin`

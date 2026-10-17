@@ -1,48 +1,73 @@
-# 🦷 SmileCare Dental — Clinic Management & Appointment System
+# 🦷 SmileCare Dental — Digital Clinic Operating System & Patient Portal (Bangladesh)
 
 <div align="center">
 
 ![SmileCare Dental Banner](https://img.shields.io/badge/SmileCare-Dental%20Clinic%20Platform-00BCD4?style=for-the-badge&logo=medscape&logoColor=white)
 
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%7C%2022-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://f92e9891ef14d2.lhr.life/)
+[![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%7C%2022%20%7C%2024-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Framework-Express%205-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
-[![SQLite](https://img.shields.io/badge/Database-Better--SQLite3%20WAL-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
-[![Security](https://img.shields.io/badge/Auth-JWT%20HttpOnly%20%2B%20Bcrypt-E91E63?style=for-the-badge)]()
-[![Docker](https://img.shields.io/badge/Container-Docker%20Ready-2496ED?style=for-the-badge&logo=docker&logoColor=white)](smilecare/Dockerfile)
+[![Database](https://img.shields.io/badge/Database-Better--SQLite3%20WAL%20%2B%20Postgres%20Ready-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
+[![Security](https://img.shields.io/badge/Auth-Mobile%20OTP%20%2B%20RBAC%20%2B%20JWT-E91E63?style=for-the-badge)]()
+[![Market](https://img.shields.io/badge/Ecosystem-Bangladesh%20BMDC%20Standards-10b981?style=for-the-badge&logo=bangladesh&logoColor=white)]()
 
 <br/>
 
-**A complete clinic operating system and patient appointment portal with role-based access control for Admins, Doctors, and Patients.**  
-*Features automated serial queue assignment, public guest booking, doctor schedule management, and instant SQLite WAL-mode persistence.*
+**A production-grade, multi-portal dental clinic management platform and patient care ecosystem engineered for the Bangladesh healthcare market.**  
+*Featuring mobile OTP authentication (01XXXXXXXXX), BMDC doctor credentialing, live Server-Sent Events (SSE) operatory status, atomic double-booking prevention, FDI two-digit dental charting, and bilingual (English + বাংলা) visit receipts.*
 
-[✨ Portals & Roles](#-portals--role-based-features) • [🏛️ Architecture](#️-system-architecture) • [🔌 API Reference](#-api-endpoints) • [⚡ Quick Start](#-quick-start) • [🐳 Docker & Cloud](#-docker--production-deployment)
+[🌐 Live Demo](#-live-cloud-demo--access-urls) • [✨ System Portals](#-system-portals--role-based-access) • [🏛️ Architecture](#️-system-architecture) • [📊 Database Model](#-20-table-database-model) • [⚡ Quick Start](#-quick-start) • [🧪 Automated Tests](#-automated-testing--verification)
 
 ---
 
 </div>
 
-## 📖 Overview
+## 🌐 Live Cloud Demo & Access URLs
 
-**SmileCare Dental** is a full-featured clinical management and scheduling platform engineered to digitize dental clinic workflows. It unifies public patient self-service appointments, doctor consultation rosters, and administrative practice analytics into a fast, lightweight Node.js service.
+The application is deployed live and can be tested from any desktop, tablet, or smartphone without localhost:
+
+- 🏠 **Public Landing & Live Doctor Roster:** [https://f92e9891ef14d2.lhr.life/](https://f92e9891ef14d2.lhr.life/)
+- 📱 **Patient Portal & Booking:** [https://f92e9891ef14d2.lhr.life/patient](https://f92e9891ef14d2.lhr.life/patient)
+- 👨‍⚕️ **Doctor Clinical Workspace:** [https://f92e9891ef14d2.lhr.life/doctor](https://f92e9891ef14d2.lhr.life/doctor)
+- ⚙️ **Practice Administration:** [https://f92e9891ef14d2.lhr.life/admin](https://f92e9891ef14d2.lhr.life/admin)
+
+### 🔑 Pre-Seeded Demonstration Credentials
+
+| Role / Portal | URL Path | Login Method & Test Credentials | Role Capabilities |
+| :--- | :--- | :--- | :--- |
+| **Patient** | `/patient` | **Phone:** Enter any BD number (e.g. `01712345678`)<br/>**OTP:** Displayed on-screen via local sandbox banner | Self-service registration, family accounts (manage children/spouse), interactive booking wizard, clinical allergy alerts, view appointments & dues. |
+| **Doctor** | `/doctor` | **Phone / Email:** `01811112222` / `dr.ahmed@smilecare.bd`<br/>**Password:** `Doctor@123` | BMDC verified operatory (`BMDC-A-48921`), mandatory password change on 1st login, 4-state live availability switcher with SSE broadcast, patient queue with allergy alerts, schedule & leave manager. |
+| **Practice Admin** | `/admin` | **Phone / Email:** `01700000000` / `admin@smilecare.bd`<br/>**Password:** `Admin@123456` | Onboard licensed dentists with BMDC registration numbers, toggle account states, manage pricing, view practice analytics. |
 
 ---
 
-## ✨ Portals & Role-Based Features
+## ✨ Key Product Features (Bangladesh Healthcare Standard)
 
-### 1. 🏥 Patient Portal & Public Guest Booking
-- **Instant Guest Booking:** New patients can request an appointment with their symptoms, preferred date, and doctor without prior registration.
-- **Self-Service Patient Accounts:** Registered patients can view upcoming appointments, track serial numbers in real time, and cancel reservations if needed.
-- **Appointment History:** Comprehensive log of previous diagnoses and visit timestamps.
+### 1. 📱 Bangladesh Mobile Auth & Family Accounts
+- **01XXXXXXXXX Validation:** Strict E.164 verification for all major telecom operators (Grameenphone, Robi, Banglalink, Teletalk).
+- **Pluggable SMS Gateway:** Abstracted provider supporting `SSL Wireless`, `BulkSMSBD`, `Twilio`, and a built-in development sandbox with instant on-screen OTP preview.
+- **Family Accounts:** One mobile login allows managing multiple dependents (children, spouse, elderly parents) with discrete dental records and allergies.
 
-### 2. 👨‍⚕️ Doctor Portal
-- **Consultation Roster:** Real-time schedule of assigned patients categorized by date and status (`Requested`, `Confirmed`, `Completed`, `Declined`).
-- **Availability Management:** Set weekly working days (e.g., *Sat–Thu*) and consultation hours (e.g., *10:00 – 18:00*).
-- **Patient Notes & Serial Numbers:** Review patient complaints, add internal clinical notes, and manage sequence queues.
+### 2. 🛡️ Clinical Dental Safety Profile
+- Patient profiles enforce mandatory dental risk screening: **Diabetes**, **Hypertension**, **Cardiac Disease**, **Bleeding Disorders**, **Pregnancy**, and **Drug Allergies (Penicillin, Local Anesthetics, Aspirin/NSAID, Latex)**.
+- **Allergy Cross-Check:** System warns doctors before administering or prescribing medicines that conflict with patient sensitivities.
+- Digital informed surgical consent declaration prior to invasive procedures.
 
-### 3. 👔 Practice Administrator Portal
-- **Clinic Metrics Dashboard:** Real-time counts of active patients, registered doctors, pending requests, and confirmed visits for today.
-- **Doctor Onboarding:** Create and provision doctor accounts with specialties and practice hours.
-- **Roster & Schedule Oversight:** Reassign appointments across doctors, adjust appointment time slots, and toggle user active states.
+### 3. 👨‍⚕️ Doctor Schedules, BMDC Credentialing & Live Status
+- **BMDC Registration Verification:** Doctors are provisioned exclusively by Practice Admins with mandatory Bangladesh Medical & Dental Council (BMDC) registration numbers.
+- **Weekly Schedule Templates:** Shift start/end times (e.g. Saturday–Thursday 10:00–18:00), 30-minute consultation slots, and automatic exclusion of lunch/sterilization breaks (13:00–14:00).
+- **Schedule Exceptions:** Doctors can declare single-day leaves, emergency surgical blocks, or holidays, which immediately removes slots from the public booking directory.
+- **Real-Time Live Operatory Status:** Real-time Server-Sent Events (SSE) broadcast 4 live states:
+  - 🟢 **Available Now**
+  - 🟡 **Busy (In Procedure)**
+  - ⚪ **Off Today**
+  - 🔴 **On Leave**
+
+### 4. ⚡ Atomic Concurrency Slot Lock (No Double-Booking)
+- All appointment reservations execute within atomic SQLite transactions.
+- Database-level composite `UNIQUE(doctor_id, appointment_date, time_slot)` constraints guarantee zero duplicate bookings under concurrent traffic.
+- Automatic daily serial queue counter (`serial_number: 1, 2, 3...`) per doctor per date.
+- 2-hour cancellation rule frees slots immediately for waitlisted patients.
 
 ---
 
@@ -50,89 +75,73 @@
 
 ```mermaid
 flowchart TD
-    subgraph Client["Client Web Interfaces (Vanilla JS / CSS)"]
-        A[Public Landing & Guest Appointment Modal]
-        B[Patient Portal & Booking History]
-        C[Doctor Schedule & Clinical Queue]
-        D[Admin Control Center & Analytics Dashboard]
+    subgraph Clients["Client Web Layer (Mobile-First / Tailwind / Responsive)"]
+        P["📱 Patient Portal (/patient)<br/>- Bangla/English Support<br/>- Mobile OTP Login<br/>- Family Profiles<br/>- Booking Wizard & Dues"]
+        D["👨‍⚕️ Doctor Workspace (/doctor)<br/>- Live Status Switcher<br/>- Patient Triaging Queue<br/>- Schedule & Leave Blocks<br/>- Allergy Warnings"]
+        A["⚙️ Practice Admin (/admin)<br/>- BMDC Doctor Credentialing<br/>- Practice Metrics<br/>- Procedure & Medicine Masters"]
+        L["🌐 Public Landing (/)<br/>- Motion Graphics Canvas<br/>- Live SSE Doctor Roster<br/>- Transparent BDT Pricing"]
     end
 
-    subgraph Security["Security & Middleware"]
-        E[IP Rate Limiter: 15 req / 15 min]
-        F[JWT Cookie Parser: HttpOnly & SameSite Lax]
-        G[Role Guard: need 'patient', 'doctor', 'admin']
+    subgraph Security["Security & Access Gateway"]
+        Auth["RBAC Engine & Session Controller<br/>- JWT in HttpOnly Secure Cookies<br/>- Mobile OTP Rate Limiter<br/>- Strict Role Isolation (Patient / Doctor / Admin)"]
+        Audit["HIPAA-Style Audit Logger<br/>- Tracks all clinical record reads & writes"]
     end
 
-    subgraph Server["Express 5 REST API"]
-        H["/api/public-request & /api/appts"]
-        I["/api/login, /api/register & /api/me"]
-        J["/api/doctors & /api/users"]
-        K["/api/stats (Live Queue Counter)"]
+    subgraph Services["Core Application Layer (Modular Node.js / Express 5)"]
+        AuthSvc["Auth & Profile Service (Family Accounts & Dental History)"]
+        BookSvc["Transactional Booking Engine (Atomic Slot Lock, Serial Generator)"]
+        RosterSvc["Roster & SSE Live Stream Engine"]
+        SchedSvc["Schedule & Leave Exception Manager"]
+        SmsSvc["Abstracted BD SMS Gateway (SSL Wireless / BulkSMSBD / Mock)"]
     end
 
     subgraph Database["Persistent Storage Layer"]
-        L[Better-SQLite3 Database Engine]
-        M[(dental.db in WAL Mode)]
-        L --> M
+        DB[("Better-SQLite3 WAL Mode Engine<br/>20 Normalized Relational Tables<br/>Foreign Keys & Concurrency Constraints")]
+        Files["Medical Document Store (X-Rays, Generated PDFs)"]
     end
 
-    Client --> Security
-    Security --> Server
-    Server --> L
+    Clients --> Security
+    Security --> Services
+    Services --> DB
+    Services --> Files
 ```
 
 ---
 
-## 🔒 Security & Performance Highlights
+## 📊 20-Table Database Model
 
-- **JWT in `HttpOnly` Cookies:** Auth tokens cannot be stolen via Client-Side XSS.
-- **Bcrypt Password Hashing:** Salted rounds protect doctor, admin, and patient credentials.
-- **IP Rate Limiting:** Brute-force and spam request mitigation on registration and public booking endpoints.
-- **High-Concurrency SQLite WAL:** Uses Write-Ahead Logging (`PRAGMA journal_mode=WAL`) and foreign key constraints for fast concurrent reads and ACID writes.
-- **Serial Queue Engine:** Concurrency-safe automatic incrementing of daily doctor queue numbers (`serial`).
+The database is built on a clean relational architecture operating in high-concurrency WAL mode (`better-sqlite3`), 100% compatible with PostgreSQL:
 
----
-
-## 🔌 API Endpoints Summary
-
-| Method | Endpoint | Access | Description |
-|:---:|:---|:---:|:---|
-| `POST` | `/api/public-request` | Public | Submit guest appointment request |
-| `POST` | `/api/register` | Public | Register new patient account |
-| `POST` | `/api/login` | Public | Authenticate and issue secure JWT cookie |
-| `POST` | `/api/logout` | Authenticated | Invalidate session cookie |
-| `GET` | `/api/doctors` | Public | List active doctors, specialties & practice hours |
-| `GET` | `/api/appts` | Patient / Doctor / Admin | Filtered appointments based on user role |
-| `POST` | `/api/appts` | Patient | Request new appointment |
-| `PATCH` | `/api/appts/:id` | Doctor / Admin | Confirm, assign doctor/time, update status |
-| `POST` | `/api/appts/:id/cancel` | Patient | Cancel pending/confirmed booking |
-| `PATCH` | `/api/me/availability` | Doctor | Update available days and hours |
-| `GET` | `/api/stats` | Admin | Real-time overview of clinic statistics |
-| `GET` | `/api/users` | Admin | List all registered doctors and patients |
-| `POST` | `/api/doctors` | Admin | Provision doctor profile |
-
----
-
-## 📁 Repository Structure
-
-```plaintext
-smilecare-dental/
-├── smilecare/
-│   ├── public/              # Frontend static web application (HTML, CSS, JS)
-│   ├── data/                # SQLite persistent database directory
-│   ├── server.js            # Express API server, SQLite schema, JWT middleware
-│   ├── package.json         # Node.js dependencies
-│   ├── Dockerfile           # Multi-stage production container build
-│   └── README.md            # Service execution notes
-├── .gitattributes           # Line ending & git configurations
-└── README.md                # Main repository documentation & guide
-```
+1. `users`: Core credentials, roles (`patient`, `doctor`, `admin`), phone, password hash, status.
+2. `patients`: Detailed demographics, division/district/upazila, emergency contact, blood group, medical history JSON, surgical consent.
+3. `family_members`: Dependents (children, spouse, parents) linked to primary patient account.
+4. `doctors`: BMDC registration number, qualifications (BDS, FCPS), specialty, fee in BDT, live status.
+5. `schedules`: Weekly practicing shifts (day of week, shift start/end, slot duration, break times).
+6. `schedule_exceptions`: Date-specific leaves, holidays, and emergency blocks.
+7. `appointments`: Atomic reservations with serial numbers and `UNIQUE(doctor_id, appointment_date, time_slot)` lock.
+8. `visits`: Clinical records, chief complaint, examination notes, and diagnosis.
+9. `dental_chart_entries`: FDI two-digit notation (11–48 permanent, 51–85 primary teeth) with tooth conditions and surfaces.
+10. `procedures`: Admin-editable catalog with base prices in BDT, anesthesia requirements, and bilingual instructions.
+11. `procedure_equipment`: Required equipment and materials checklist per procedure flagged by provider (clinic / patient / lab).
+12. `treatment_plans`: Multi-sitting treatment roadmap and estimated total cost.
+13. `treatment_sittings`: Individual sitting tracker with clinical notes and cost breakdown.
+14. `prescriptions`: Tamper-evident, versioned clinical prescriptions with QR verification code.
+15. `prescription_items`: Medicine list formatted in standard Bangladesh notation (`1+0+1`, `1+1+1`).
+16. `medicines`: Pharmaceutical formulary with therapeutic classes and known allergy triggers.
+17. `invoices`: Itemized financial invoices with subtotal, discounts, VAT, and due balance.
+18. `payments`: Payment receipts tracking cash, bKash, Nagad, and Rocket transactions.
+19. `files`: Encrypted medical attachments, IOPA/OPG X-rays, and visit PDFs.
+20. `audit_logs`: Traceability log recording user actions, IP addresses, and timestamps.
 
 ---
 
 ## ⚡ Quick Start
 
-### 1. Clone & Install
+### 1. Prerequisites
+- **Node.js** v18+ (tested up to Node v24)
+- **Git**
+
+### 2. Clone & Install
 ```bash
 git clone https://github.com/nahidzaman1996271-sketch/smilecare-dental.git
 cd smilecare-dental/smilecare
@@ -140,56 +149,92 @@ cd smilecare-dental/smilecare
 npm install
 ```
 
-### 2. Configure Environment (Optional)
-Create a `.env` file or export environment variables:
+### 3. Run Automated Tests
 ```bash
-# Windows PowerShell:
-$env:PORT = "3000"
-$env:ADMIN_EMAIL = "admin@clinic.local"
-$env:ADMIN_PASSWORD = "ChangeMe123!"
-$env:JWT_SECRET = "super-secret-random-key"
+# Verify Auth & Role-Based Access Control:
+node test/step2-auth-rbac.test.js
 
-# Linux / macOS:
-export PORT=3000
-export ADMIN_EMAIL="admin@clinic.local"
-export ADMIN_PASSWORD="ChangeMe123!"
-export JWT_SECRET="super-secret-random-key"
+# Verify Booking Flow & Concurrency Double-Booking Lock:
+node test/step3-booking-concurrency.test.js
 ```
 
-### 3. Launch Development Server
+### 4. Start Local Development Server
 ```bash
 npm start
 ```
-Open **`http://localhost:3000`** in your browser.
-
-On initial launch, the system automatically initializes `dental.db` and provisions the administrator account with your configured credentials.
+The server will initialize the database, seed default clinical data, and listen on **`http://localhost:3000`**.
 
 ---
 
-## 🐳 Docker & Production Deployment
+## 🧪 Automated Testing & Verification
 
-A production-ready `Dockerfile` is included. To run with Docker and a persistent volume for the SQLite database:
+The repository includes comprehensive automated integration test suites:
 
-```bash
-cd smilecare
+- **`test/step2-auth-rbac.test.js`**:
+  - Validates Bangladeshi mobile regex (`013–019` prefix, 11 digits).
+  - Tests patient OTP dispatch, verification, and registration with clinical allergy recording.
+  - Tests admin provisioning of doctor accounts with mandatory temporary password change enforcement.
+  - Verifies cross-portal RBAC: Patient token blocked from doctor APIs (HTTP 403), doctor token blocked from admin APIs (HTTP 403), unauthenticated requests blocked (HTTP 401).
 
-# Build Docker image
-docker build -t smilecare-app .
+- **`test/step3-booking-concurrency.test.js`**:
+  - Validates weekly shift slot generation (30 min duration) and break time exclusion (13:00–14:00 lunch/sterilization break has 0 slots).
+  - Tests doctor leave exceptions blocking dates on the booking calendar.
+  - Tests simultaneous race conditions: two patients concurrently requesting the same time slot -> exactly one succeeds, the other is cleanly rejected with zero double-booking.
+  - Tests booking for family members and appointment cancellation releasing slots.
 
-# Run with persistent data volume
-docker run -d -p 3000:3000 -v smilecare_data:/app/data --name smilecare-container smilecare-app
+---
+
+## 📁 Repository Structure
+
+```plaintext
+smilecare-dental/
+├── render.yaml                      # One-click Render.com cloud deployment config
+├── README.md                        # Master documentation & architecture guide
+└── smilecare/                       # Main application workspace
+    ├── public/                      # Responsive client portals
+    │   ├── index.html               # Public landing, motion graphics & auth gate
+    │   ├── patient.html             # Patient portal, family accounts & booking wizard
+    │   ├── doctor.html              # Doctor clinical workspace & schedule manager
+    │   └── admin.html               # Practice administration & BMDC onboarding
+    ├── src/
+    │   ├── config/                  # Environment variables & JWT secrets
+    │   ├── db/
+    │   │   ├── connection.js        # SQLite WAL mode connection with FK enforcement
+    │   │   ├── schema.sql           # Complete 20-table clinical database DDL
+    │   │   └── migrate.js           # Idempotent migration runner & base seed
+    │   ├── middleware/
+    │   │   ├── authMiddleware.js    # Strict RBAC guard & doctor password checker
+    │   │   └── rateLimiter.js       # IP sliding-window rate limiter for OTP/login
+    │   ├── routes/
+    │   │   ├── authRoutes.js        # Mobile OTP, registration & credential auth
+    │   │   ├── adminRoutes.js       # Doctor provisioning & clinic metrics
+    │   │   ├── patientRoutes.js     # Patient profile & family account management
+    │   │   ├── doctorRoutes.js      # Doctor live status & consultation queue
+    │   │   ├── rosterRoutes.js      # Public directory & Server-Sent Events (SSE)
+    │   │   ├── bookingRoutes.js     # Slot inspection, booking & cancellations
+    │   │   └── scheduleRoutes.js    # Weekly shift templates & leave exceptions
+    │   └── services/
+    │       ├── authService.js       # Core authentication & role logic
+    │       ├── bookingService.js    # Atomic booking & concurrency lock engine
+    │       ├── smsGateway.js        # Abstracted BD SMS gateway & OTP store
+    │       └── auditService.js      # Compliance & security audit logger
+    ├── test/
+    │   ├── step2-auth-rbac.test.js  # Auth & RBAC integration tests
+    │   └── step3-booking-concurrency.test.js # Concurrency & booking tests
+    ├── Dockerfile                   # Multi-stage production container build
+    ├── package.json                 # Node.js dependencies & scripts
+    └── server.js                    # Express 5 entrypoint & route orchestrator
 ```
 
-Can be deployed instantly on **Render**, **Railway**, or **Fly.io** with persistent disk mounts attached to `/app/data`.
-
 ---
 
-## 📄 License
+## 📄 License & Medical Disclaimer
 
-This project is open-source under the [ISC License](smilecare/package.json).
+- **License:** Open-source under the [ISC License](smilecare/package.json).
+- **Clinical Notice:** All clinical procedures, dental charts, drug dosages, and surgical consent terms must be reviewed and signed off by a licensed BMDC practitioner prior to clinical deployment in a healthcare facility.
 
 ---
 
 <div align="center">
-  <sub>Developed by <a href="https://github.com/nahidzaman1996271-sketch">Nahid Zaman</a></sub>
+  <sub>Engineered by <a href="https://github.com/nahidzaman1996271-sketch">Nahid Zaman</a> for the Bangladesh Dental Healthcare Ecosystem.</sub>
 </div>
