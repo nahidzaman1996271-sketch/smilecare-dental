@@ -1,75 +1,1420 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SmileCare Dental</title>
-<style>
-:root{--bg:#f0faf6;--ink:#0d2b2a;--mut:#58736f;--pri:#0a7a5f;--on:#fff;--soft:#d6f2e7;--card:#fff;--line:#d3e8e0;--bad:#b3261e;--sh:0 10px 30px #0a7a5f1a}
-:root[data-theme=dark]{--bg:#0a1b19;--ink:#e4f3ef;--mut:#93b1ab;--pri:#4fd1ad;--on:#052019;--soft:#15362e;--card:#112a26;--line:#23423c;--bad:#ff8a80;--sh:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a1b19;--ink:#e4f3ef;--mut:#93b1ab;--pri:#4fd1ad;--on:#052019;--soft:#15362e;--card:#112a26;--line:#23423c;--bad:#ff8a80;--sh:none}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.55 "Segoe UI","Nirmala UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 5vw;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap;gap:8px}
-.logo{display:flex;align-items:center;gap:8px;color:var(--pri);cursor:pointer;font-size:19px}.logo b{font-weight:800}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav a{cursor:pointer;color:var(--ink)}
-button{background:var(--pri);color:var(--on);border:0;border-radius:999px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}button.g{background:transparent;color:var(--pri);border:1.5px solid var(--line)}button.s{padding:5px 12px;font-size:13px}
-:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-.w{padding:36px 5vw;max-width:1180px;margin:auto}h1{font-size:clamp(32px,5vw,54px);line-height:1.1;margin:12px 0}h1 em{color:var(--pri);font-style:normal}h2{font-size:22px;margin:26px 0 12px}h3{margin:6px 0}
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}.hero p{color:var(--mut);font-size:17px;max-width:480px}
-.chip,.pill{display:inline-block;background:var(--soft);color:var(--pri);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:600}
-.art{position:relative;aspect-ratio:1;background:radial-gradient(circle at 50% 45%,var(--soft),transparent 70%);border-radius:50%;display:grid;place-items:center;color:var(--pri)}
-.fl{position:absolute;background:var(--card);box-shadow:var(--sh);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:600}.f1{top:12%;right:0}.f2{bottom:14%;left:0}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--sh)}
-.av,.num{width:46px;height:46px;border-radius:50%;background:var(--soft);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:19px}
-.m,small{color:var(--mut)}.st{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.st b{display:block;font-size:28px;color:var(--pri)}
-input,select,textarea{font:inherit;padding:9px 11px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
-.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px}.bar{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:20px}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-size:13px}td input,td select{width:auto;margin:2px 4px 2px 0;padding:6px 8px}
-.Confirmed,.Completed{background:#cdf3e2;color:#0a5c47}.Requested{background:#fff0c2;color:#7a5600}.Declined,.Cancelled{background:#fde0dd;color:var(--bad)}
-.tabs{display:flex;gap:8px;margin:18px 0 8px}.tabs .on{background:var(--pri);color:var(--on)}
-#m{display:none;position:fixed;inset:0;background:#0009;padding:8vh 14px;z-index:9;overflow:auto}#m.on{display:block}.box{background:var(--card);max-width:420px;margin:auto;border-radius:22px;padding:22px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;display:none;z-index:99}
-footer{text-align:center;color:var(--mut);padding:30px}@media(max-width:800px){.hero{grid-template-columns:1fr}.art{max-width:300px;margin:auto}}
-html{scroll-behavior:smooth;scroll-padding-top:70px}.burger{display:none}.sec{padding:64px 5vw;max-width:1180px;margin:auto}.eyebrow{color:var(--pri);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:13px}
-.dark{background:#0b3d36;color:#e4f3ef}.dark .m{color:#a9cbc3}.dark .in{max-width:1180px;margin:auto;padding:64px 5vw;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}.dark li{margin:10px 0;list-style:none}.dark li:before{content:"✓ ";color:#6ee7c0;font-weight:700}.dark ul{padding:0}
-.ic{font-size:30px}.warm{background:#ffe3d6;color:#8a3b1f}.feat{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.feat span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:13px}
-.contact{display:grid;grid-template-columns:1fr 1.2fr;gap:0;border-radius:24px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh)}.contact>div{padding:34px}.cl{background:#0b3d36;color:#e4f3ef}.cl .m{color:#a9cbc3}.cr{background:var(--card)}.ok a{color:var(--pri);cursor:pointer;font-weight:600}
-@media(max-width:800px){.burger{display:block}nav{display:none;width:100%;flex-direction:column;align-items:flex-start}nav.open{display:flex}.dark .in,.contact{grid-template-columns:1fr}}
-</style></head><body><div id="app"></div><div id="m"></div><div id="toast"></div>
-<script>
-const api=async(p,m='GET',b)=>{const r=await fetch('/api/'+p,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Something went wrong');return j};
-const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),tod=()=>new Date().toISOString().slice(0,10);
-let me=null,docs=[],V='home',TAB='appts';
-try{const t=localStorage.getItem('th');if(t)document.documentElement.dataset.theme=t}catch(e){}
-const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t=='dark':matchMedia('(prefers-color-scheme:dark)').matches};
-function theme(){const n=isDark()?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('th',n)}catch(e){}$('#tb').textContent=isDark()?'☀️ Light':'🌙 Dark'}
-const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3500)};
-const tooth=s=>`<svg width="${s}" height="${s*1.1}" viewBox="0 0 120 132" aria-hidden="true"><path d="M60 24C48 14 22 18 22 44c0 22 10 32 12 56 1 12 8 18 13 12 5-7 7-20 13-20s8 13 13 20c5 6 12 0 13-12 2-24 12-34 12-56 0-26-26-30-38-20z" fill="#fff" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M40 40c4-6 10-8 16-6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round" opacity=".35"/></svg>`;
-const pill=s=>`<span class="pill ${s}">${s}</span>`,go=v=>{V=v;render()},closeM=()=>$('#m').classList.remove('on');
-const C={name:'SmileCare',phone:'+880 1XXX-XXXXXX',email:'kaif@clinic.com',addr:'Your clinic address, City',hours:[['Saturday – Thursday','10:00 AM – 8:00 PM'],['Friday','Emergencies only']]};
-const SV=[['🩺','Check-ups & cleaning','Gentle examinations, scaling and polishing to keep your teeth and gums healthy.'],['🦷','Fillings & root canal','Careful, comfortable treatment that saves your natural tooth.'],['✨','Whitening & cosmetic','Brighter, more even smiles with treatments planned around you.'],['😁','Braces & aligners','Straighter teeth with options for children and adults.']];
-async function jump(id){if(V!='home'){V='home';await render()}$('#'+id)?.scrollIntoView({behavior:'smooth'});$('#nv')?.classList.remove('open')}
-const head=()=>`<header><a class="logo" onclick="go('home')">${tooth(28)}<span><b>${C.name}</b> Dental</span></a><button class="g s burger" aria-label="Open menu" onclick="$('#nv').classList.toggle('open')">☰ Menu</button><nav id="nv"><button id="tb" class="g s" aria-label="Switch between light and dark mode" onclick="theme()">${isDark()?'☀️ Light':'🌙 Dark'}</button>${[['services','Services'],['why','Why us'],['doctors','Doctors'],['contact','Contact']].map(l=>`<a onclick="jump('${l[0]}')">${l[1]}</a>`).join('')}${me?`<a onclick="go('dash')"><b>Dashboard</b></a><span class="m">${esc(me.name)} · ${me.role}</span><button class="g s" onclick="out()">Log out</button>`:`<button class="g s" onclick="authM('login')">Log in</button><button class="s" onclick="authM('register')">Register</button>`}</nav></header>`;
-const docCards=()=>docs.map(d=>`<div class="card"><div class="av">${esc(d.name.replace(/^Dr\.?\s*/i,'')[0])}</div><h3>${esc(d.name)}</h3><p class="m">${esc(d.specialty)}</p><p>📅 ${esc(d.days)}<br>🕒 ${d.from_t} – ${d.to_t}</p></div>`).join('')||'<p class="m">Our doctors will appear here soon.</p>';
-const home=()=>`<section class="hero w"><div><span class="chip">Calm, friendly dental care</span><h1>Gentle dentistry,<br><em>booked in minutes.</em></h1><p>Choose your dentist, send a request, and follow your serial number and appointment time online. No waiting on the phone.</p><button onclick="jump('contact')">Request an appointment</button> <button class="g" onclick="jump('services')">See our services</button><div class="feat"><span>🕒 Online booking</span><span>🔢 Live serial tracking</span><span>🚑 Emergency visits</span></div></div><div class="art">${tooth(190)}<div class="fl f1">✓ Serial #4 confirmed</div><div class="fl f2">Gentle, painless care</div></div></section>
-<section class="sec" id="services"><div class="eyebrow">Services</div><h2 style="font-size:30px;margin-top:6px">Complete care for the whole family</h2><div class="cards">${SV.map(x=>`<div class="card"><div class="ic">${x[0]}</div><h3>${x[1]}</h3><p class="m">${x[2]}</p></div>`).join('')}</div></section>
-<section class="dark" id="why"><div class="in"><div><div class="eyebrow" style="color:#6ee7c0">Why choose us</div><h2 style="font-size:30px;margin-top:6px">Clean, calm and clear from start to finish</h2><p class="m">We want every visit to feel easy, especially if you are nervous about the dentist.</p><ul><li>Sterilised instruments for every patient</li><li>Treatment explained before we start</li><li>Clear pricing, with receipts for every payment</li><li>Online booking and serial tracking</li></ul></div><div class="card" style="background:#14595c;border-color:#1f7a7d;text-align:center;color:#fff"><div style="color:#bff3e1;display:grid;place-items:center">${tooth(150)}</div><h3>Your smile, our priority</h3></div></div></section>
-<section class="sec" id="doctors"><div class="eyebrow">Our specialists</div><h2 style="font-size:30px;margin-top:6px">Meet your dentists</h2><div class="cards">${docCards()}</div></section>
-<section class="sec" id="contact"><div class="contact"><div class="cl"><h2 style="margin-top:0">Visit or call us</h2><p class="m">Send a request and our reception will call you to confirm a time.</p><p>📍 ${esc(C.addr)}</p><p>📞 ${esc(C.phone)}</p><p>✉️ ${esc(C.email)}</p><h3>Opening hours</h3>${C.hours.map(x=>`<p style="display:flex;justify-content:space-between;margin:4px 0"><span>${x[0]}</span><span>${x[1]}</span></p>`).join('')}</div>
-<div class="cr" id="cf"><h2 style="margin-top:0">Request an appointment</h2><div class="fg"><label>Full name<input id="c_n" autocomplete="name"></label><label>Phone<input id="c_p" type="tel" autocomplete="tel"></label><label>Email (optional)<input id="c_e" type="email"></label><label>Doctor<select id="c_d"><option value="">Any available doctor</option>${docs.map(d=>`<option value="${d.id}">${esc(d.name)} · ${esc(d.specialty)}</option>`).join('')}</select></label><label>Preferred date<input id="c_t" type="date" min="${tod()}"></label><label>Service<select id="c_s">${['General check-up','Toothache / emergency','Cleaning','Filling or root canal','Whitening / cosmetic','Braces / aligners','Other'].map(o=>`<option>${o}</option>`).join('')}</select></label></div><label>Notes (optional)<textarea id="c_m" rows="3"></textarea></label><p><button onclick="pubReq()">Send request</button></p><p class="m" style="font-size:12px">We use your details only to arrange your appointment.</p></div></div></section><footer>© ${C.name} Dental</footer>`;
-async function pubReq(){const g=k=>$('#c_'+k).value.trim();try{await api('public-request','POST',{name:g('n'),phone:g('p'),email:g('e'),doctor_id:g('d'),date:g('t'),disease:g('s')+(g('m')?' — '+g('m'):'')});$('#cf').innerHTML=`<div class="ok"><h2 style="margin-top:0">Request received ✓</h2><p>Thank you. Our reception will call you to confirm your time. Want to track your serial number online? <a onclick="authM('register')">Create a free account</a>.</p></div>`}catch(e){toast(e.message)}}
-function authM(t){const L=t=='login';$('#m').innerHTML=`<div class="box"><div class="bar"><h2 style="margin:0">${L?'Log in':'Create patient account'}</h2><button class="g s" onclick="closeM()">✕</button></div><div class="fg" style="grid-template-columns:1fr;margin-top:14px">${L?'':`<label>Full name<input id="u_n"></label><label>Mobile<input id="u_p"></label>`}<label>Email<input id="u_e" type="email"></label><label>Password${L?'':' (8+ characters)'}<input id="u_w" type="password"></label></div><button onclick="auth('${t}')">${L?'Log in':'Register'}</button><p><a style="cursor:pointer;color:var(--pri)" onclick="authM('${L?'register':'login'}')">${L?'New patient? Register':'Have an account? Log in'}</a></p></div>`;$('#m').classList.add('on')}
-async function auth(t){try{me=(await api(t,'POST',{name:$('#u_n')?.value,phone:$('#u_p')?.value,email:$('#u_e').value,password:$('#u_w').value})).user;closeM();V='dash';render()}catch(e){toast(e.message)}}
-async function out(){await api('logout','POST');me=null;V='home';render()}
-const row=(a,adm)=>`<tr><td>${esc(a.pname)}${a.patient_id?'':' <span class="pill">Website</span>'}<br><small>${esc(a.pphone)}</small><td>${esc(a.disease)}<td>${adm?`<select onchange="upd(${a.id},{doctor_id:this.value})"><option value="" ${a.doctor_id?'':'selected'}>Unassigned</option>${docs.map(d=>`<option value="${d.id}" ${d.id==a.doctor_id?'selected':''}>${esc(d.name)}</option>`).join('')}</select><br>`:''}<input type="date" id="d${a.id}" value="${a.date}"><input type="time" id="t${a.id}" value="${a.time||''}"><td>${a.serial?'#'+a.serial:'–'}<td>${pill(a.status)}<td>${a.status=='Requested'?`<button class="s" onclick="sv(${a.id},'Confirmed')">Confirm</button> <button class="g s" onclick="sv(${a.id},'Declined')">Decline</button>`:a.status=='Confirmed'?`<button class="s" onclick="sv(${a.id},'Confirmed')">Save time</button> <button class="g s" onclick="sv(${a.id},'Completed')">Complete</button> <button class="g s" onclick="sv(${a.id},'Cancelled')">Cancel</button>`:''}</tr>`;
-const sv=(id,st)=>upd(id,{status:st,date:$('#d'+id).value,time:$('#t'+id).value});
-async function upd(id,o){try{await api('appts/'+id,'PATCH',o);render()}catch(e){toast(e.message)}}
-const tbl=(A,adm)=>`<div class="tw"><table><thead><tr><th>Patient<th>Problem<th>${adm?'Doctor and schedule':'Date and time'}<th>Serial<th>Status<th></tr></thead><tbody>${A.map(a=>row(a,adm)).join('')||'<tr><td colspan="6" class="m">No appointments yet</td></tr>'}</tbody></table></div>`;
-function patientV(A){return `<section class="w"><h2>Book an appointment</h2><div class="card"><div class="fg"><label>Doctor<select id="b_d">${docs.map(d=>`<option value="${d.id}">${esc(d.name)} · ${esc(d.specialty)}</option>`).join('')}</select></label><label>Preferred date<input id="b_t" type="date" min="${tod()}"></label><label>Problem / disease<input id="b_s" placeholder="e.g. toothache, cleaning"></label></div><button onclick="book()">Send request</button></div>
-<h2>Doctor availability</h2><div class="cards">${docCards()}</div><h2>My appointments</h2><div class="tw"><table><thead><tr><th>Date<th>Time<th>Doctor<th>Serial<th>Status<th></tr></thead><tbody>${A.map(a=>`<tr><td>${a.date}<td>${a.time||'To be set'}<td>${esc(a.dname)||'Assigned soon'}<td>${a.serial?'#'+a.serial:'–'}<td>${pill(a.status)}<td>${['Requested','Confirmed'].includes(a.status)?`<button class="g s" onclick="cancel(${a.id})">Cancel</button>`:''}</tr>`).join('')||'<tr><td colspan="6" class="m">You have no appointments yet</td></tr>'}</tbody></table></div></section>`}
-async function book(){try{await api('appts','POST',{doctor_id:$('#b_d').value,date:$('#b_t').value,disease:$('#b_s').value});toast('Request sent. Your doctor will confirm a time.');render()}catch(e){toast(e.message)}}
-async function cancel(id){if(confirm('Cancel this appointment?')){await api(`appts/${id}/cancel`,'POST');render()}}
-function doctorV(A){const d=docs.find(x=>x.id==me.id)||{days:'',from_t:'10:00',to_t:'18:00'};return `<section class="w"><h2>My availability</h2><div class="card"><div class="fg"><label>Days<input id="v_d" value="${esc(d.days)}"></label><label>From<input id="v_f" type="time" value="${d.from_t}"></label><label>To<input id="v_t" type="time" value="${d.to_t}"></label></div><button onclick="saveAv()">Save availability</button></div><h2>Patient requests and appointments</h2>${tbl(A,false)}</section>`}
-async function saveAv(){try{await api('me/availability','PATCH',{days:$('#v_d').value,from_t:$('#v_f').value,to_t:$('#v_t').value});toast('Saved');render()}catch(e){toast(e.message)}}
-async function adminV(A){const s=await api('stats'),U=TAB=='people'?await api('users'):[];return `<section class="w"><h2>Admin overview</h2><div class="st">${[['Patients',s.patients],['Doctors',s.doctors],['Pending requests',s.requested],['Confirmed today',s.today]].map(x=>`<div class="card">${x[0]}<b>${x[1]}</b></div>`).join('')}</div><div class="tabs"><button class="${TAB=='appts'?'':'g'}" onclick="TAB='appts';render()">Appointments</button><button class="${TAB=='people'?'':'g'}" onclick="TAB='people';render()">Doctors and patients</button></div>
-${TAB=='appts'?tbl(A,true):`<div class="card"><h3>Add a doctor</h3><div class="fg">${[['n','Name'],['e','Email'],['p','Mobile'],['w','Password (8+)'],['s','Specialty'],['d','Days (e.g. Sat–Thu)']].map(f=>`<label>${f[1]}<input id="a_${f[0]}"></label>`).join('')}<label>From<input id="a_f" type="time" value="10:00"></label><label>To<input id="a_t" type="time" value="18:00"></label></div><button onclick="addDoc()">Create doctor account</button></div><h2>All users</h2><div class="tw"><table><thead><tr><th>Name<th>Role<th>Email<th>Mobile<th>Status<th></tr></thead><tbody>${U.map(u=>`<tr><td>${esc(u.name)}<td>${u.role}<td>${esc(u.email)}<td>${esc(u.phone)}<td>${u.active?'Active':'Disabled'}<td><button class="g s" onclick="tg(${u.id})">${u.active?'Disable':'Enable'}</button></tr>`).join('')}</tbody></table></div>`}</section>`}
-async function addDoc(){const g=k=>$('#a_'+k).value;try{await api('doctors','POST',{name:g('n'),email:g('e'),phone:g('p'),password:g('w'),specialty:g('s'),days:g('d'),from_t:g('f'),to_t:g('t')});toast('Doctor created');docs=await api('doctors');render()}catch(e){toast(e.message)}}
-async function tg(id){await api(`users/${id}/active`,'PATCH');docs=await api('doctors');render()}
-async function render(){try{docs=await api('doctors');const b=V=='dash'&&me?await dash():home();$('#app').innerHTML=head()+b}catch(e){toast(e.message)}}
-async function dash(){const A=await api('appts');return me.role=='patient'?patientV(A):me.role=='doctor'?doctorV(A):adminV(A)}
-(async()=>{try{me=(await api('me')).user}catch(e){}render()})();
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmileCare Dental — Digital Dental Clinic & Patient Portal (Bangladesh)</title>
+  
+  <!-- Tailwind CSS & Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            bangla: ['"Hind Siliguri"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+              950: '#042f2e',
+            }
+          },
+          animation: {
+            'float-slow': 'float 6s ease-in-out infinite',
+            'float-delayed': 'float 7s ease-in-out 2s infinite',
+            'pulse-subtle': 'pulseSubtle 3s ease-in-out infinite',
+            'shimmer': 'shimmer 2.5s infinite',
+            'spin-slow': 'spin 20s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-12px)' },
+            },
+            pulseSubtle: {
+              '0%, 100%': { opacity: '1', transform: 'scale(1)' },
+              '50%': { opacity: '0.85', transform: 'scale(1.03)' },
+            },
+            shimmer: {
+              '100%': { transform: 'translateX(100%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Glassmorphism & Gradient Effects */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+    .glass-dark {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .gradient-mesh {
+      background-color: #042f2e;
+      background-image: 
+        radial-gradient(at 0% 0%, hsla(174,100%,29%,0.4) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, hsla(199,89%,48%,0.35) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, hsla(168,76%,36%,0.4) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, hsla(217,91%,60%,0.3) 0px, transparent 50%);
+    }
+    .text-gradient-cyan {
+      background: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .text-gradient-primary {
+      background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    #particleCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-500 selection:text-white min-h-screen flex flex-col">
+
+  <!-- TOP EMERGENCY & CLINIC INFO BAR -->
+  <aside class="bg-slate-900 text-slate-300 text-xs py-2 px-4 border-b border-slate-800 relative z-30">
+    <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2">
+      <div class="flex items-center space-x-4 sm:space-x-6 text-[11px] sm:text-xs">
+        <span class="inline-flex items-center text-teal-300 font-medium">
+          <i class="fa-solid fa-phone-volume mr-1.5 animate-pulse text-teal-400"></i>
+          Helpline: +880 1700-000000
+        </span>
+        <span class="hidden md:inline-flex items-center text-slate-400">
+          <i class="fa-regular fa-clock mr-1.5 text-slate-500"></i> Sat – Thu: 09:00 AM – 09:30 PM (Friday Open 3PM)
+        </span>
+        <span class="hidden lg:inline-flex items-center text-slate-400">
+          <i class="fa-solid fa-location-dot mr-1.5 text-teal-500"></i> Dhanmondi 27 & Banani 11, Dhaka
+        </span>
+      </div>
+      <div class="flex items-center space-x-3 text-[11px]">
+        <span class="bg-brand-950/80 border border-brand-700/60 text-teal-300 px-2.5 py-0.5 rounded-full font-semibold">
+          <i class="fa-solid fa-shield-halved mr-1"></i> BMDC Registered Doctors
+        </span>
+        <span class="hidden sm:inline bg-slate-800 text-slate-400 px-2 py-0.5 rounded">
+          <i class="fa-solid fa-language mr-1"></i> English / বাংলা
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- STICKY GLASS NAVBAR -->
+  <nav class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="/" class="flex items-center space-x-3.5 group">
+        <div class="w-11 h-11 bg-gradient-to-tr from-brand-600 via-teal-500 to-cyan-400 rounded-2xl flex items-center justify-center text-white shadow-lg shadow-brand-500/25 group-hover:scale-105 transition-transform duration-300">
+          <i class="fa-solid fa-tooth text-2xl group-hover:rotate-12 transition-transform duration-300"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Smile<span class="text-brand-600">Care</span></span>
+            <span class="text-[10px] bg-teal-100 text-teal-800 font-bold px-1.5 py-0.5 rounded">BD</span>
+          </div>
+          <span class="block text-[11px] font-medium text-slate-500 -mt-0.5">Dental Hospital & Patient Portal</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden lg:flex items-center space-x-8 text-sm font-semibold text-slate-600">
+        <a href="#services" class="hover:text-brand-600 transition-colors">Treatments</a>
+        <a href="#roster" class="hover:text-brand-600 transition-colors flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span>Doctors Roster</span>
+        </a>
+        <a href="#safety" class="hover:text-brand-600 transition-colors">Clinical Safety</a>
+        <a href="#pricing" class="hover:text-brand-600 transition-colors">Transparent Pricing</a>
+        <a href="#reviews" class="hover:text-brand-600 transition-colors">Patient Stories</a>
+      </div>
+
+      <!-- Action Buttons & Auth Session Switcher -->
+      <div class="flex items-center space-x-3">
+        <div id="navAuthBox">
+          <button onclick="scrollToAuth('patient')" class="relative inline-flex items-center justify-center p-0.5 overflow-hidden text-xs sm:text-sm font-bold text-slate-900 rounded-xl group bg-gradient-to-br from-brand-500 to-cyan-500 group-hover:from-brand-600 group-hover:to-cyan-600 hover:text-white shadow-md shadow-brand-500/20 transition-all duration-300">
+            <span class="relative px-4 py-2 transition-all ease-in duration-200 bg-white rounded-[10px] group-hover:bg-opacity-0 group-hover:text-white flex items-center gap-2">
+              <i class="fa-solid fa-right-to-bracket text-brand-600 group-hover:text-white transition"></i>
+              <span>Patient Portal</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION WITH ANIMATED GRADIENT MESH & MOTION PARTICLES -->
+  <section class="relative gradient-mesh text-white py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 overflow-hidden min-h-[640px] flex items-center">
+    <!-- Particle Canvas for Motion Graphics -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Animated Ambient Glowing Orbs -->
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-teal-500/20 rounded-full blur-3xl pointer-events-none animate-pulse-subtle"></div>
+    <div class="absolute top-1/2 -right-32 w-[30rem] h-[30rem] bg-cyan-500/20 rounded-full blur-3xl pointer-events-none animate-float-delayed"></div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center relative z-10 w-full">
+      
+      <!-- Left Column: Copy & Floating Credential Badges -->
+      <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+        
+        <!-- Live Operatory Status Tag -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 bg-slate-900/60 border border-teal-400/40 rounded-full text-xs font-semibold text-teal-300 backdrop-blur-md shadow-lg">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <span>Dental Operatories Active in Dhaka</span>
+          <span class="text-slate-400">|</span>
+          <span class="text-slate-200 font-mono text-[11px]">Real-Time Queue</span>
+        </div>
+
+        <!-- Main Title -->
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12]">
+          Experience Modern, <br/>
+          <span class="text-gradient-cyan">Painless Dental Care</span> in Bangladesh
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="text-slate-300 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed mx-auto lg:mx-0">
+          Book certified BMDC specialists in seconds, review real-time doctor availability, receive allergy-crosschecked bilingual prescriptions, and track your family’s oral health with complete peace of mind.
+        </p>
+
+        <!-- Motion Graphics: 3 Floating Stats/Trust Pills -->
+        <div class="grid grid-cols-3 gap-3 pt-2 max-w-xl mx-auto lg:mx-0">
+          <div class="bg-slate-900/60 border border-slate-700/80 p-3 rounded-2xl backdrop-blur-md shadow-lg hover:border-teal-400/60 transition group">
+            <div class="text-lg sm:text-xl font-extrabold text-teal-300 flex items-center justify-center lg:justify-start gap-1">
+              <span>4.9</span>
+              <i class="fa-solid fa-star text-amber-400 text-xs"></i>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">3,200+ Reviews</p>
+          </div>
+
+          <div class="bg-slate-900/60 border border-slate-700/80 p-3 rounded-2xl backdrop-blur-md shadow-lg hover:border-teal-400/60 transition group">
+            <div class="text-lg sm:text-xl font-extrabold text-cyan-300 flex items-center justify-center lg:justify-start gap-1">
+              <span>100%</span>
+              <i class="fa-solid fa-shield-halved text-teal-400 text-xs"></i>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">BMDC Licensed</p>
+          </div>
+
+          <div class="bg-slate-900/60 border border-slate-700/80 p-3 rounded-2xl backdrop-blur-md shadow-lg hover:border-teal-400/60 transition group">
+            <div class="text-lg sm:text-xl font-extrabold text-emerald-300 flex items-center justify-center lg:justify-start gap-1">
+              <span>0 min</span>
+              <i class="fa-solid fa-bolt text-amber-400 text-xs"></i>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Queue Tracking</p>
+          </div>
+        </div>
+
+        <!-- Quick Emergency Callout -->
+        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2 text-xs text-slate-300">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-teal-400"></i> Autoclaved Class-B Sterilization</span>
+          <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-teal-400"></i> Low-Radiation Digital RVG X-ray</span>
+          <span class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-teal-400"></i> bKash / Nagad Instant Dues</span>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive Portal Access Widget -->
+      <div id="authSection" class="lg:col-span-5 relative">
+        
+        <!-- Floating Animated Badge Top Right -->
+        <div class="absolute -top-5 -right-3 z-20 bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[11px] font-bold px-3 py-1.5 rounded-full shadow-xl flex items-center gap-1.5 animate-float-slow">
+          <i class="fa-solid fa-fire text-yellow-200"></i>
+          <span>Instant OTP Sign-In</span>
+        </div>
+
+        <div class="glass-card text-slate-800 rounded-3xl shadow-2xl p-6 sm:p-8 border border-white/80 relative z-10 transition-all duration-300">
+          
+          <!-- Tab Selector: Patient vs Doctor/Staff -->
+          <div class="flex bg-slate-100 p-1.5 rounded-2xl mb-6">
+            <button id="tabBtnPatient" onclick="switchAuthTab('patient')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-700 shadow-sm transition-all duration-200 flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-user-heart text-brand-600"></i>
+              <span>Patient Portal</span>
+            </button>
+            <button id="tabBtnStaff" onclick="switchAuthTab('staff')" class="flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 transition-all duration-200 flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-user-doctor"></i>
+              <span>Doctor / Staff</span>
+            </button>
+          </div>
+
+          <!-- TAB 1: PATIENT AUTHENTICATION -->
+          <div id="patientAuthPane">
+            <div class="mb-4">
+              <h3 class="font-extrabold text-slate-900 text-lg">Patient Fast Access</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Enter your Bangladeshi mobile number for instant OTP verification.</p>
+            </div>
+
+            <!-- Step 1: Mobile Number Input -->
+            <div id="otpStep1" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Bangladeshi Mobile Number (01XXXXXXXXX)</label>
+                <div class="relative">
+                  <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                    <span class="text-xs font-bold text-slate-400">+88</span>
+                  </div>
+                  <input type="tel" id="patientPhoneInput" placeholder="01712345678" maxlength="11" class="w-full pl-12 pr-4 py-3 border border-slate-300 rounded-xl text-sm font-mono focus:ring-2 focus:ring-brand-500 focus:border-brand-500 shadow-sm bg-slate-50/50 focus:bg-white transition">
+                </div>
+              </div>
+              <button onclick="requestPatientOtp()" id="btnRequestOtp" class="w-full bg-gradient-to-r from-brand-600 to-teal-600 hover:from-brand-700 hover:to-teal-700 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-brand-500/25 transition-all duration-200 flex items-center justify-center group">
+                <span>Send OTP Verification Code</span>
+                <i class="fa-solid fa-arrow-right ml-2 text-xs group-hover:translate-x-1 transition-transform"></i>
+              </button>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1">
+                <span><i class="fa-solid fa-lock text-slate-400 mr-1"></i> SSL 256-Bit Encrypted</span>
+                <span>Grameenphone / Robi / BL</span>
+              </div>
+            </div>
+
+            <!-- Step 2: OTP Verification Input -->
+            <div id="otpStep2" class="hidden space-y-3">
+              <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 text-xs text-teal-900 flex justify-between items-center">
+                <div>
+                  <span class="text-slate-500">Code sent to: </span>
+                  <strong id="displayPhoneTarget" class="font-mono text-teal-800"></strong>
+                </div>
+                <button onclick="resetOtpStep()" class="text-teal-700 hover:underline font-semibold text-[11px]">Change Number</button>
+              </div>
+
+              <!-- Dev Sandbox OTP Notice Banner -->
+              <div id="devOtpBanner" class="hidden bg-amber-50 border border-amber-300 text-amber-900 px-3.5 py-2.5 rounded-xl text-xs font-mono shadow-sm">
+                <div class="flex items-center gap-1.5 font-bold text-amber-800">
+                  <i class="fa-solid fa-flask text-amber-600"></i>
+                  <span>SMS Sandbox Active:</span>
+                </div>
+                <p class="mt-1">Your 6-digit OTP code is: <span id="devOtpCode" class="font-extrabold text-sm underline text-amber-900"></span></p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Enter 6-Digit OTP Verification Code</label>
+                <input type="text" id="patientOtpInput" maxlength="6" placeholder="• • • • • •" class="w-full text-center tracking-[0.5em] text-xl font-bold font-mono py-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-500 focus:border-brand-500 shadow-sm">
+              </div>
+
+              <button onclick="verifyPatientOtp()" id="btnVerifyOtp" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-emerald-600/20 transition">
+                Verify OTP & Continue
+              </button>
+              <button onclick="requestPatientOtp()" class="w-full text-center text-xs text-slate-500 hover:text-brand-600 transition">
+                Didn't receive code? Resend OTP
+              </button>
+            </div>
+
+            <!-- Password Login Toggle Option -->
+            <div class="mt-5 pt-4 border-t border-slate-200/60 flex items-center justify-between text-xs text-slate-500">
+              <span>Returning patient with password?</span>
+              <button onclick="togglePatientPasswordLogin()" class="text-brand-600 font-bold hover:underline">Password Sign-In</button>
+            </div>
+            <div id="patientPasswordBox" class="hidden mt-3 pt-3 border-t border-slate-100 space-y-2">
+              <input type="password" id="patientPasswordInput" placeholder="Enter account password" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
+              <button onclick="loginPatientWithPassword()" class="w-full bg-slate-900 hover:bg-slate-800 text-white py-2 rounded-lg text-xs font-bold">Sign In</button>
+            </div>
+          </div>
+
+          <!-- TAB 2: DOCTOR & STAFF AUTHENTICATION -->
+          <div id="staffAuthPane" class="hidden">
+            <div class="mb-4">
+              <h3 class="font-extrabold text-slate-900 text-lg">Doctor & Clinical Staff Portal</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Admin-credentialed login for BMDC dental surgeons and practice operators.</p>
+            </div>
+            <form onsubmit="handleStaffLogin(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Doctor Email or Phone</label>
+                <input type="text" id="staffIdentifier" required placeholder="dr.ahmed@smilecare.bd or 018..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Account Password</label>
+                <input type="password" id="staffPassword" required placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+              </div>
+              <button type="submit" id="btnStaffLogin" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition">
+                Log In to Clinical Dashboard
+              </button>
+            </form>
+            <div class="mt-4 p-3 bg-teal-50/70 rounded-xl border border-teal-100 text-xs text-teal-900">
+              <i class="fa-solid fa-shield-cat mr-1 text-teal-600"></i> First-time logins require setting a permanent password before unlocking the clinical queue.
+            </div>
+          </div>
+
+          <!-- Status & Error Alert -->
+          <div id="authAlert" class="hidden mt-4 p-3 rounded-xl text-xs font-semibold"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- SPECIALIZED CLINICAL SERVICES SHOWCASE -->
+  <section id="services" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+    <div class="text-center max-w-3xl mx-auto mb-14">
+      <span class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-50 border border-brand-200 px-3 py-1 rounded-full">
+        World-Class Dental Procedures
+      </span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mt-3">
+        Comprehensive Dental Specialties Under One Roof
+      </h2>
+      <p class="text-slate-500 text-sm sm:text-base mt-2">
+        Every treatment comes with itemized equipment transparency and dual-language post-op guidelines.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      
+      <!-- Service 1: RCT -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-teal-50 text-brand-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white transition-all">
+            <i class="fa-solid fa-tooth"></i>
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2 py-0.5 rounded">Endodontics</span>
+            <span class="text-xs font-semibold text-slate-500">2-3 Sittings</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 group-hover:text-brand-600 transition-colors">Root Canal Treatment (RCT)</h3>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+            Painless rotary NiTi canal preparation with apex locator accuracy, bio-ceramic sealer, and rubber dam isolation.
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-teal-500 text-[10px]"></i> Local Anesthetic (Lignocaine 2%)</div>
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-teal-500 text-[10px]"></i> Digital RVG Working Length Check</div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Base Fee</span>
+            <strong class="text-base text-slate-900 font-extrabold">৳ 4,500 <span class="text-xs font-normal text-slate-500">BDT</span></strong>
+          </div>
+          <button onclick="scrollToAuth('patient')" class="text-xs font-bold text-brand-600 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 px-3.5 py-2 rounded-xl transition">
+            Book Specialist
+          </button>
+        </div>
+      </div>
+
+      <!-- Service 2: Dental Implants -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 group-hover:bg-cyan-600 group-hover:text-white transition-all">
+            <i class="fa-solid fa-screwdriver"></i>
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded">Implantology</span>
+            <span class="text-xs font-semibold text-slate-500">Lifetime Warranty</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 group-hover:text-cyan-600 transition-colors">Titanium Dental Implants</h3>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+            Permanent bio-compatible titanium fixtures replacing missing roots with natural aesthetics and chewing power.
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-500 text-[10px]"></i> CBCT 3D Guided Placement</div>
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-cyan-500 text-[10px]"></i> CE/FDA Certified Fixtures</div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Base Fee</span>
+            <strong class="text-base text-slate-900 font-extrabold">৳ 45,000 <span class="text-xs font-normal text-slate-500">BDT</span></strong>
+          </div>
+          <button onclick="scrollToAuth('patient')" class="text-xs font-bold text-cyan-600 hover:text-cyan-800 bg-cyan-50 hover:bg-cyan-100 px-3.5 py-2 rounded-xl transition">
+            Book Specialist
+          </button>
+        </div>
+      </div>
+
+      <!-- Service 3: Surgical Extraction -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+            <i class="fa-solid fa-syringe"></i>
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">Oral Surgery</span>
+            <span class="text-xs font-semibold text-slate-500">Single Sitting</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">Wisdom Tooth & Surgical Extraction</h3>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+            Pain-free atraumatic extraction of impacted wisdom teeth by FCPS certified Oral & Maxillofacial Surgeons.
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-500 text-[10px]"></i> Sterile Surgical Pack & Sutures</div>
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-indigo-500 text-[10px]"></i> Post-Op Care Pack Included</div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Base Fee</span>
+            <strong class="text-base text-slate-900 font-extrabold">৳ 1,200 <span class="text-xs font-normal text-slate-500">BDT</span></strong>
+          </div>
+          <button onclick="scrollToAuth('patient')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3.5 py-2 rounded-xl transition">
+            Book Specialist
+          </button>
+        </div>
+      </div>
+
+      <!-- Service 4: Scaling & Polishing -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 group-hover:bg-emerald-600 group-hover:text-white transition-all">
+            <i class="fa-solid fa-sparkles"></i>
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Preventive Care</span>
+            <span class="text-xs font-semibold text-slate-500">30 Minutes</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 group-hover:text-emerald-600 transition-colors">Ultrasonic Scaling & Polishing</h3>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+            Gentle removal of stubborn calculus, tea/coffee stains, and tartar with high-gloss fluoride polishing paste.
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500 text-[10px]"></i> Bleeding Gum Control</div>
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-emerald-500 text-[10px]"></i> Fresh Breath Prophylaxis</div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Base Fee</span>
+            <strong class="text-base text-slate-900 font-extrabold">৳ 1,500 <span class="text-xs font-normal text-slate-500">BDT</span></strong>
+          </div>
+          <button onclick="scrollToAuth('patient')" class="text-xs font-bold text-emerald-600 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-2 rounded-xl transition">
+            Book Specialist
+          </button>
+        </div>
+      </div>
+
+      <!-- Service 5: Orthodontics (Braces) -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all">
+            <i class="fa-solid fa-grip-lines"></i>
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700 bg-amber-50 px-2 py-0.5 rounded">Orthodontics</span>
+            <span class="text-xs font-semibold text-slate-500">Custom Plan</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 group-hover:text-amber-600 transition-colors">Ceramic / Metal Braces & Aligners</h3>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+            Align irregular, crowded, or forward teeth with modern invisible aligners or low-friction ceramic brackets.
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-500 text-[10px]"></i> Cephalometric & OPG Analysis</div>
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-amber-500 text-[10px]"></i> Monthly Installment Option</div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Consultation</span>
+            <strong class="text-base text-slate-900 font-extrabold">৳ 800 <span class="text-xs font-normal text-slate-500">BDT</span></strong>
+          </div>
+          <button onclick="scrollToAuth('patient')" class="text-xs font-bold text-amber-600 hover:text-amber-800 bg-amber-50 hover:bg-amber-100 px-3.5 py-2 rounded-xl transition">
+            Book Specialist
+          </button>
+        </div>
+      </div>
+
+      <!-- Service 6: Crowns & Bridges -->
+      <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-4 group-hover:scale-110 group-hover:bg-purple-600 group-hover:text-white transition-all">
+            <i class="fa-solid fa-crown"></i>
+          </div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-purple-700 bg-purple-50 px-2 py-0.5 rounded">Prosthodontics</span>
+            <span class="text-xs font-semibold text-slate-500">2 Sittings</span>
+          </div>
+          <h3 class="text-lg font-bold text-slate-900 group-hover:text-purple-600 transition-colors">Zirconia & E-Max Dental Crowns</h3>
+          <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+            High-translucency CAD/CAM monolithic zirconia crowns protecting fractured or root-canal-treated teeth.
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-100 space-y-1.5 text-xs text-slate-600">
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-500 text-[10px]"></i> Precise Digital Shade Matching</div>
+            <div class="flex items-center gap-2"><i class="fa-solid fa-check text-purple-500 text-[10px]"></i> 10-Year Fracture Guarantee</div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Base Fee</span>
+            <strong class="text-base text-slate-900 font-extrabold">৳ 6,000 <span class="text-xs font-normal text-slate-500">BDT</span></strong>
+          </div>
+          <button onclick="scrollToAuth('patient')" class="text-xs font-bold text-purple-600 hover:text-purple-800 bg-purple-50 hover:bg-purple-100 px-3.5 py-2 rounded-xl transition">
+            Book Specialist
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- LIVE DOCTOR ROSTER WITH REAL-TIME SSE BROADCAST -->
+  <section id="roster" class="py-16 bg-slate-100/70 border-y border-slate-200/80 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-100/80 text-emerald-800 rounded-full text-xs font-bold mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Live Operatory Stream Active</span>
+          </div>
+          <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">
+            Consult With Our Dental Specialists
+          </h2>
+          <p class="text-slate-500 text-xs sm:text-sm mt-1">
+            Check real-time status badges: <span class="font-bold text-emerald-600">Available</span>, <span class="font-bold text-amber-600">Busy (In Procedure)</span>, or <span class="font-bold text-slate-500">Off Today</span>.
+          </p>
+        </div>
+
+        <!-- Specialty Filter Pill Buttons -->
+        <div class="flex flex-wrap gap-1.5 self-start sm:self-auto">
+          <button onclick="filterDoctorSpecialty('all')" class="spec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition">All Specialists</button>
+          <button onclick="filterDoctorSpecialty('Surgery')" class="spec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 transition">Oral Surgery</button>
+          <button onclick="filterDoctorSpecialty('Endodontics')" class="spec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 transition">Endodontics</button>
+          <button onclick="filterDoctorSpecialty('General')" class="spec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 transition">General</button>
+        </div>
+      </div>
+
+      <!-- Doctor Cards Grid -->
+      <div id="doctorsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full text-center py-16 text-slate-400">
+          <i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-brand-600"></i>
+          <p class="text-xs">Synchronizing doctor operatory stream...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLINICAL SAFETY & STERILIZATION PROTOCOL -->
+  <section id="safety" class="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+    <div class="bg-gradient-to-br from-slate-900 to-slate-800 rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-2xl border border-slate-700">
+      
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+        <div class="lg:col-span-7 space-y-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-400 bg-teal-950/80 border border-teal-800/80 px-3 py-1 rounded-full">
+            Zero Cross-Infection Guarantee
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+            Hospital-Grade Class-B Sterilization in Every Operatory
+          </h2>
+          <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            In compliance with BMDC & WHO dental protocols, every single instrument goes through ultrasonic cleaning, vacuum sealed pouching, and high-pressure 134°C Class-B Autoclave sterilization.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
+            <div class="flex items-center gap-2.5 bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+              <i class="fa-solid fa-box-open text-teal-400 text-base"></i>
+              <span>Pouch Unsealed in Front of Patient</span>
+            </div>
+            <div class="flex items-center gap-2.5 bg-slate-800/80 p-3 rounded-xl border border-slate-700">
+              <i class="fa-solid fa-radiation text-teal-400 text-base"></i>
+              <span>Ultra-Low Radiation RVG Sensors</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 flex flex-col gap-3">
+          <div class="bg-teal-950/60 border border-teal-500/30 p-4 rounded-2xl backdrop-blur-md">
+            <h4 class="text-xs font-bold text-teal-300 flex items-center gap-2">
+              <i class="fa-solid fa-allergies text-teal-400"></i>
+              Allergy Cross-Check Algorithm
+            </h4>
+            <p class="text-[11px] text-slate-300 mt-1">
+              Our system warns the doctor if prescribed drugs conflict with your recorded Penicillin, Anesthetic, or NSAID sensitivities.
+            </p>
+          </div>
+          <div class="bg-teal-950/60 border border-teal-500/30 p-4 rounded-2xl backdrop-blur-md">
+            <h4 class="text-xs font-bold text-teal-300 flex items-center gap-2">
+              <i class="fa-solid fa-file-invoice text-teal-400"></i>
+              Bilingual Prescription Slip (বাংলা ও English)
+            </h4>
+            <p class="text-[11px] text-slate-300 mt-1">
+              Clear dose patterns (1+0+1), tooth numbers, and post-procedure directions printed in clear Bengali font.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATIENT REVIEWS & REPUTATION -->
+  <section id="reviews" class="py-16 bg-white border-t border-slate-200/80 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">Trusted by Thousands in Dhaka</h2>
+        <p class="text-slate-500 text-xs sm:text-sm mt-1">Read honest feedback from patients treated at our clinics.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex text-amber-400 text-xs gap-1 mb-3">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed italic">
+              "Had my root canal done by Dr. Ahmed. Zero pain during the procedure. The digital receipt in Bangla helped my mother understand the medicines clearly!"
+            </p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-teal-600 text-white font-bold flex items-center justify-center text-xs">TR</div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Tanvir Rahman</p>
+              <p class="text-[10px] text-slate-400">Dhanmondi, Dhaka</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex text-amber-400 text-xs gap-1 mb-3">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed italic">
+              "The mobile OTP login is so convenient. I can manage both my children's dental appointments from my single phone number."
+            </p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-cyan-600 text-white font-bold flex items-center justify-center text-xs">SA</div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Sharmeen Akhter</p>
+              <p class="text-[10px] text-slate-400">Banani, Dhaka</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200/70 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex text-amber-400 text-xs gap-1 mb-3">
+              <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed italic">
+              "Complete transparency in equipment. The checklist showed exactly what materials were being used for my dental implant fixture."
+            </p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200 flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-xs">MK</div>
+            <div>
+              <p class="text-xs font-bold text-slate-900">Mahmudul Karim</p>
+              <p class="text-[10px] text-slate-400">Uttara, Dhaka</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PATIENT REGISTRATION MODAL WITH MEDICAL & ALLERGY HISTORY -->
+  <div id="registerModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-slate-100">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 mb-5">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-brand-600 bg-brand-50 px-2 py-0.5 rounded">Medical Safety Protocol</span>
+          <h3 class="text-lg font-extrabold text-slate-900 mt-1">Complete Patient Dental Profile</h3>
+          <p class="text-xs text-slate-500">Essential health history for dental & anesthetic safety.</p>
+        </div>
+        <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-slate-600 text-lg p-2 rounded-xl hover:bg-slate-100 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handlePatientRegistration(event)" class="space-y-5">
+        <input type="hidden" id="regPhone">
+        <input type="hidden" id="regOtp">
+
+        <!-- Personal Info -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (as per NID/Passport) *</label>
+            <input type="text" id="regFullName" required placeholder="Mohammad Rahim" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Date of Birth *</label>
+            <input type="date" id="regDob" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Gender *</label>
+            <select id="regGender" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Blood Group</label>
+            <select id="regBloodGroup" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+              <option value="">Select Blood Group</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Address in Bangladesh -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Division *</label>
+            <select id="regDivision" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+              <option value="Dhaka">Dhaka</option>
+              <option value="Chittagong">Chittagong</option>
+              <option value="Rajshahi">Rajshahi</option>
+              <option value="Khulna">Khulna</option>
+              <option value="Barisal">Barisal</option>
+              <option value="Sylhet">Sylhet</option>
+              <option value="Rangpur">Rangpur</option>
+              <option value="Mymensingh">Mymensingh</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">District *</label>
+            <input type="text" id="regDistrict" required placeholder="e.g. Dhaka" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Upazila / Thana</label>
+            <input type="text" id="regUpazila" placeholder="e.g. Dhanmondi" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-brand-500">
+          </div>
+        </div>
+
+        <!-- Emergency Contact -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Emergency Contact Person *</label>
+            <input type="text" id="regEmergName" required placeholder="e.g. Spouse / Parent" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Emergency Contact Phone *</label>
+            <input type="tel" id="regEmergPhone" required placeholder="01XXXXXXXXX" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm">
+          </div>
+        </div>
+
+        <!-- DENTAL CLINICAL SAFETY: MEDICAL HISTORY CHECKLIST -->
+        <div class="bg-rose-50/70 border border-rose-200 rounded-2xl p-5 space-y-3">
+          <div class="flex items-center gap-2 text-xs font-extrabold text-rose-900 uppercase tracking-wider">
+            <i class="fa-solid fa-triangle-exclamation text-rose-600"></i>
+            Medical Conditions & Drug Allergies (Required for Dental Safety)
+          </div>
+          <p class="text-[11px] text-rose-700 leading-relaxed">
+            Please check any existing conditions to ensure safe local anesthesia (adrenaline infiltration) and antibiotic selection:
+          </p>
+          
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs text-slate-700">
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input type="checkbox" id="regDiabetes" class="rounded text-brand-600 focus:ring-brand-500">
+              <span class="font-medium">Diabetes</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input type="checkbox" id="regHypertension" class="rounded text-brand-600 focus:ring-brand-500">
+              <span class="font-medium">High Blood Pressure</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input type="checkbox" id="regCardiac" class="rounded text-brand-600 focus:ring-brand-500">
+              <span class="font-medium">Heart Condition</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input type="checkbox" id="regBleeding" class="rounded text-brand-600 focus:ring-brand-500">
+              <span class="font-medium">Bleeding Disorder</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input type="checkbox" id="regPregnant" class="rounded text-brand-600 focus:ring-brand-500">
+              <span class="font-medium">Currently Pregnant</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer text-rose-800 font-bold">
+              <input type="checkbox" id="regPenicillin" class="rounded text-rose-600 focus:ring-rose-500">
+              <span>Allergy: Penicillin</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer text-rose-800 font-bold">
+              <input type="checkbox" id="regAnesthetics" class="rounded text-rose-600 focus:ring-rose-500">
+              <span>Allergy: Local Anesthetic</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input type="checkbox" id="regAspirin" class="rounded text-brand-600 focus:ring-brand-500">
+              <span class="font-medium">Allergy: Aspirin / NSAID</span>
+            </label>
+            <label class="flex items-center space-x-2 cursor-pointer">
+              <input type="checkbox" id="regLatex" class="rounded text-brand-600 focus:ring-brand-500">
+              <span class="font-medium">Allergy: Latex</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <input type="text" id="regMeds" placeholder="Regular medications (e.g. Metformin, Amlodipine)" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+            <input type="text" id="regOtherAllergies" placeholder="Other known allergies or remarks" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs bg-white">
+          </div>
+        </div>
+
+        <!-- Informed Surgical / Treatment Consent Checkbox -->
+        <div class="flex items-start space-x-2 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <input type="checkbox" id="regConsent" required class="mt-0.5 rounded text-brand-600 focus:ring-brand-500">
+          <label for="regConsent">
+            I confirm that the above health history is accurate. I consent to clinical examination, digital charting, and treatment planning by licensed BMDC practitioners.
+          </label>
+        </div>
+
+        <button type="submit" id="btnSubmitProfile" class="w-full bg-gradient-to-r from-brand-600 to-teal-600 hover:from-brand-700 hover:to-teal-700 text-white font-extrabold py-3.5 rounded-xl text-sm shadow-xl shadow-brand-600/25 transition">
+          Save Profile & Access Patient Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODERN FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 text-xs py-12 px-4 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+      <div class="space-y-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 bg-brand-500 rounded-xl flex items-center justify-center text-white">
+            <i class="fa-solid fa-tooth"></i>
+          </div>
+          <span class="text-base font-bold text-white tracking-tight">SmileCare <span class="text-brand-400">Dental</span></span>
+        </div>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Modern dental clinic management and patient portal platform designed for the healthcare ecosystem of Bangladesh.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Dental Operatories</h4>
+        <ul class="space-y-2 text-[11px]">
+          <li><i class="fa-solid fa-location-dot text-brand-400 mr-1.5"></i> <strong>Dhanmondi Operatory:</strong> Road 27, Dhaka</li>
+          <li><i class="fa-solid fa-location-dot text-brand-400 mr-1.5"></i> <strong>Banani Operatory:</strong> Road 11, Block D, Dhaka</li>
+          <li><i class="fa-solid fa-envelope text-brand-400 mr-1.5"></i> care@smilecare.bd</li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Quick Navigation</h4>
+        <ul class="space-y-2 text-[11px]">
+          <li><a href="/patient" class="hover:text-teal-300">Patient Dashboard</a></li>
+          <li><a href="/doctor" class="hover:text-teal-300">Doctor Clinical Portal</a></li>
+          <li><a href="/admin" class="hover:text-teal-300">Practice Admin</a></li>
+          <li><a href="#roster" class="hover:text-teal-300">Doctors Live Roster</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold text-white uppercase tracking-wider mb-3">Regulatory Compliance</h4>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          All clinical records, prescriptions, and procedures must be authored by a dental practitioner registered with the <strong>Bangladesh Medical & Dental Council (BMDC)</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-slate-500">
+      <span>© 2026 SmileCare Dental. Production Edition for Bangladesh.</span>
+      <div class="flex items-center space-x-4">
+        <span>Privacy Policy</span>
+        <span>Terms of Clinical Care</span>
+        <span>BMDC Registration Verification</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOTION GRAPHICS PARTICLE CANVAS ENGINE & APP LOGIC -->
+  <script>
+    let activePhone = '';
+    let currentOtp = '';
+    let cachedDoctors = [];
+
+    // Particle Animation Engine
+    (function initParticles() {
+      const canvas = document.getElementById('particleCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width, height;
+      let particles = [];
+
+      function resize() {
+        width = canvas.width = canvas.parentElement.offsetWidth;
+        height = canvas.height = canvas.parentElement.offsetHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      class Particle {
+        constructor() {
+          this.x = Math.random() * width;
+          this.y = Math.random() * height;
+          this.size = Math.random() * 2.5 + 0.5;
+          this.speedX = (Math.random() - 0.5) * 0.4;
+          this.speedY = (Math.random() - 0.5) * 0.4;
+          this.opacity = Math.random() * 0.5 + 0.2;
+        }
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          if (this.x < 0) this.x = width;
+          if (this.x > width) this.x = 0;
+          if (this.y < 0) this.y = height;
+          if (this.y > height) this.y = 0;
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(45, 212, 191, ${this.opacity})`;
+          ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < 45; i++) {
+        particles.push(new Particle());
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        particles.forEach(p => {
+          p.update();
+          p.draw();
+        });
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+
+    // Check Active Session
+    document.addEventListener('DOMContentLoaded', async () => {
+      loadDoctorsRoster();
+      initLiveSseStream();
+      checkAuthSession();
+    });
+
+    async function checkAuthSession() {
+      try {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+          const u = data.user;
+          const box = document.getElementById('navAuthBox');
+          let link = '/patient';
+          if (u.role === 'doctor') link = '/doctor';
+          if (u.role === 'admin') link = '/admin';
+
+          box.innerHTML = `
+            <a href="${link}" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md transition inline-flex items-center gap-2">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>Go to ${u.role.toUpperCase()} Dashboard</span>
+            </a>
+          `;
+        }
+      } catch (e) {}
+    }
+
+    function switchAuthTab(tab) {
+      const pTab = document.getElementById('tabBtnPatient');
+      const sTab = document.getElementById('tabBtnStaff');
+      const pPane = document.getElementById('patientAuthPane');
+      const sPane = document.getElementById('staffAuthPane');
+      hideAlert();
+
+      if (tab === 'patient') {
+        pTab.className = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-700 shadow-sm transition-all duration-200 flex items-center justify-center gap-1.5';
+        sTab.className = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 transition-all duration-200 flex items-center justify-center gap-1.5';
+        pPane.classList.remove('hidden');
+        sPane.classList.add('hidden');
+      } else {
+        sTab.className = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-700 shadow-sm transition-all duration-200 flex items-center justify-center gap-1.5';
+        pTab.className = 'flex-1 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-500 hover:text-slate-900 transition-all duration-200 flex items-center justify-center gap-1.5';
+        sPane.classList.remove('hidden');
+        pPane.classList.add('hidden');
+      }
+    }
+
+    function scrollToAuth(tab) {
+      switchAuthTab(tab);
+      document.getElementById('authSection').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Step 1: Request OTP
+    async function requestPatientOtp() {
+      const phoneInput = document.getElementById('patientPhoneInput');
+      const phone = phoneInput.value.trim();
+      hideAlert();
+
+      if (!/^01[3-9]\d{8}$/.test(phone)) {
+        showAlert('Please enter a valid 11-digit Bangladeshi mobile number (013-019...).', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnRequestOtp');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Sending Code...';
+
+      try {
+        const res = await fetch('/api/auth/patient/request-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone })
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          showAlert(data.error || 'Failed to send OTP.', 'error');
+          return;
+        }
+
+        activePhone = data.phone;
+        document.getElementById('displayPhoneTarget').innerText = activePhone;
+        document.getElementById('otpStep1').classList.add('hidden');
+        document.getElementById('otpStep2').classList.remove('hidden');
+
+        // Show dev OTP banner if in sandbox
+        if (data.devOtp) {
+          document.getElementById('devOtpCode').innerText = data.devOtp;
+          document.getElementById('devOtpBanner').classList.remove('hidden');
+          document.getElementById('patientOtpInput').value = data.devOtp;
+        }
+
+        showAlert(data.message, 'success');
+      } catch (err) {
+        showAlert('Network error. Please try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Send OTP Verification Code</span><i class="fa-solid fa-arrow-right ml-2 text-xs"></i>';
+      }
+    }
+
+    function resetOtpStep() {
+      document.getElementById('otpStep1').classList.remove('hidden');
+      document.getElementById('otpStep2').classList.add('hidden');
+      document.getElementById('devOtpBanner').classList.add('hidden');
+      hideAlert();
+    }
+
+    // Step 2: Verify OTP
+    async function verifyPatientOtp() {
+      const otp = document.getElementById('patientOtpInput').value.trim();
+      hideAlert();
+
+      if (otp.length !== 6) {
+        showAlert('Please enter the 6-digit OTP code.', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnVerifyOtp');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Verifying...';
+
+      try {
+        const res = await fetch('/api/auth/patient/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: activePhone, otp })
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          showAlert(data.error || 'Verification failed.', 'error');
+          return;
+        }
+
+        if (data.isRegistered) {
+          window.location.href = '/patient';
+        } else {
+          currentOtp = otp;
+          document.getElementById('regPhone').value = activePhone;
+          document.getElementById('regOtp').value = otp;
+          document.getElementById('registerModal').classList.remove('hidden');
+        }
+      } catch (err) {
+        showAlert('Network error. Please try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Verify OTP & Continue';
+      }
+    }
+
+    function closeRegisterModal() {
+      document.getElementById('registerModal').classList.add('hidden');
+    }
+
+    // Step 3: Handle Patient Registration Submission
+    async function handlePatientRegistration(e) {
+      e.preventDefault();
+      const payload = {
+        phone: document.getElementById('regPhone').value,
+        otp: document.getElementById('regOtp').value,
+        full_name: document.getElementById('regFullName').value.trim(),
+        date_of_birth: document.getElementById('regDob').value,
+        gender: document.getElementById('regGender').value,
+        blood_group: document.getElementById('regBloodGroup').value,
+        address_division: document.getElementById('regDivision').value,
+        address_district: document.getElementById('regDistrict').value.trim(),
+        address_upazila: document.getElementById('regUpazila').value.trim(),
+        emergency_contact_name: document.getElementById('regEmergName').value.trim(),
+        emergency_contact_phone: document.getElementById('regEmergPhone').value.trim(),
+        has_diabetes: document.getElementById('regDiabetes').checked,
+        has_hypertension: document.getElementById('regHypertension').checked,
+        has_cardiac_disease: document.getElementById('regCardiac').checked,
+        has_bleeding_disorders: document.getElementById('regBleeding').checked,
+        is_pregnant: document.getElementById('regPregnant').checked,
+        allergy_penicillin: document.getElementById('regPenicillin').checked,
+        allergy_anesthetics: document.getElementById('regAnesthetics').checked,
+        allergy_aspirin: document.getElementById('regAspirin').checked,
+        allergy_latex: document.getElementById('regLatex').checked,
+        current_medications: document.getElementById('regMeds').value.trim(),
+        allergy_other: document.getElementById('regOtherAllergies').value.trim(),
+        surgical_consent_signed: document.getElementById('regConsent').checked
+      };
+
+      const btn = document.getElementById('btnSubmitProfile');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Registering Dental Profile...';
+
+      try {
+        const res = await fetch('/api/auth/patient/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          alert(data.error || 'Registration failed.');
+          return;
+        }
+
+        window.location.href = '/patient';
+      } catch (err) {
+        alert('Failed to submit registration. Check connection.');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Save Profile & Access Patient Dashboard';
+      }
+    }
+
+    // Staff Login (Doctor / Admin)
+    async function handleStaffLogin(e) {
+      e.preventDefault();
+      hideAlert();
+
+      const identifier = document.getElementById('staffIdentifier').value.trim();
+      const password = document.getElementById('staffPassword').value;
+
+      const btn = document.getElementById('btnStaffLogin');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Authenticating...';
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, password })
+        });
+        const data = await res.json();
+
+        if (!data.success) {
+          showAlert(data.error || 'Authentication failed.', 'error');
+          return;
+        }
+
+        if (data.user.role === 'doctor') {
+          window.location.href = '/doctor';
+        } else if (data.user.role === 'admin') {
+          window.location.href = '/admin';
+        } else {
+          window.location.href = '/patient';
+        }
+      } catch (err) {
+        showAlert('Login error. Please try again.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Log In to Clinical Dashboard';
+      }
+    }
+
+    function togglePatientPasswordLogin() {
+      const box = document.getElementById('patientPasswordBox');
+      box.classList.toggle('hidden');
+    }
+
+    async function loginPatientWithPassword() {
+      const phone = document.getElementById('patientPhoneInput').value.trim();
+      const password = document.getElementById('patientPasswordInput').value;
+      if (!phone || !password) {
+        showAlert('Enter both your phone number and password.', 'error');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: phone, password })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showAlert(data.error || 'Login failed.', 'error');
+          return;
+        }
+        window.location.href = '/patient';
+      } catch (e) {
+        showAlert('Network error.', 'error');
+      }
+    }
+
+    function showAlert(msg, type) {
+      const alert = document.getElementById('authAlert');
+      alert.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'border-rose-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+      if (type === 'error') {
+        alert.classList.add('bg-rose-50', 'text-rose-700', 'border', 'border-rose-200');
+      } else {
+        alert.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+      }
+      alert.innerText = msg;
+    }
+
+    function hideAlert() {
+      document.getElementById('authAlert').classList.add('hidden');
+    }
+
+    // Load Live Doctor Roster
+    async function loadDoctorsRoster() {
+      const grid = document.getElementById('doctorsGrid');
+      try {
+        const res = await fetch('/api/roster/doctors');
+        const data = await res.json();
+        if (!data.success || !data.doctors.length) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400">No doctors currently registered in roster.</div>';
+          return;
+        }
+
+        cachedDoctors = data.doctors;
+        renderDoctorCards(cachedDoctors);
+      } catch (err) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12 text-rose-500">Failed to load doctor roster.</div>';
+      }
+    }
+
+    function filterDoctorSpecialty(specialty) {
+      document.querySelectorAll('.spec-filter-btn').forEach(b => {
+        b.className = 'spec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 hover:bg-slate-50 border border-slate-200 transition';
+      });
+      event.target.className = 'spec-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition';
+
+      if (specialty === 'all') {
+        renderDoctorCards(cachedDoctors);
+      } else {
+        const filtered = cachedDoctors.filter(d => d.specialty.toLowerCase().includes(specialty.toLowerCase()));
+        renderDoctorCards(filtered);
+      }
+    }
+
+    function renderDoctorCards(docs) {
+      const grid = document.getElementById('doctorsGrid');
+      if (!docs.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-12 text-slate-400">No doctors matching this specialty.</div>';
+        return;
+      }
+      grid.innerHTML = docs.map(d => renderSingleDoctorCard(d)).join('');
+    }
+
+    function renderSingleDoctorCard(doc) {
+      const statusMap = {
+        available: { label: 'Available Now', color: 'bg-emerald-50 text-emerald-800 border-emerald-300 ring-1 ring-emerald-400/40', dot: 'bg-emerald-500 animate-pulse' },
+        busy: { label: 'Busy (In Procedure)', color: 'bg-amber-50 text-amber-800 border-amber-300 ring-1 ring-amber-400/40', dot: 'bg-amber-500' },
+        off_today: { label: 'Off Today', color: 'bg-slate-100 text-slate-600 border-slate-300', dot: 'bg-slate-400' },
+        on_leave: { label: 'On Leave', color: 'bg-rose-50 text-rose-800 border-rose-300', dot: 'bg-rose-500' }
+      };
+
+      const st = statusMap[doc.live_status] || statusMap.available;
+
+      return `
+        <div id="doc-card-${doc.id}" class="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-6 flex flex-col justify-between group">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <span class="inline-block text-[11px] font-extrabold text-brand-700 bg-brand-50 border border-brand-200 px-2.5 py-0.5 rounded-lg uppercase tracking-wider mb-1.5">
+                  ${doc.specialty}
+                </span>
+                <h3 class="text-base font-extrabold text-slate-900 group-hover:text-brand-600 transition-colors">${doc.full_name}</h3>
+                <p class="text-xs text-slate-500 font-medium">${doc.degrees}</p>
+              </div>
+              <span id="doc-badge-${doc.id}" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border ${st.color} shadow-xs">
+                <span class="w-2 h-2 rounded-full ${st.dot}"></span>
+                ${st.label}
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-600 line-clamp-2 mb-4 leading-relaxed">${doc.bio || 'Consultant dental practitioner delivering pain-free modern restorative and surgical treatments.'}</p>
+            
+            <div class="space-y-2 text-xs text-slate-500 border-t border-slate-100 pt-3.5">
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">BMDC Reg No:</span>
+                <strong class="text-slate-800 font-mono bg-slate-50 px-2 py-0.5 rounded border border-slate-200">${doc.bmdc_number}</strong>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Consultation Fee:</span>
+                <strong class="text-slate-900 font-extrabold text-sm">৳ ${doc.consultation_fee_bdt} <span class="text-xs font-normal text-slate-500">BDT</span></strong>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-slate-400">Clinical Experience:</span>
+                <span class="text-slate-700 font-semibold">${doc.experience_years} Years Practice</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-3.5 border-t border-slate-100">
+            <button onclick="scrollToAuth('patient')" class="w-full bg-slate-900 hover:bg-brand-600 text-white text-xs font-extrabold py-3 rounded-xl transition-all duration-200 shadow-sm flex items-center justify-center gap-2">
+              <i class="fa-regular fa-calendar-check"></i>
+              <span>Book Appointment</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Connect to Server-Sent Events (SSE) for Real-Time Live Status
+    function initLiveSseStream() {
+      try {
+        const evtSource = new EventSource('/api/roster/live-stream');
+        evtSource.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.type === 'STATUS_UPDATE') {
+              updateDoctorBadgeDom(data.doctorId, data.liveStatus);
+            }
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    function updateDoctorBadgeDom(docId, newStatus) {
+      const badge = document.getElementById(`doc-badge-${docId}`);
+      if (!badge) return;
+
+      const statusMap = {
+        available: { label: 'Available Now', color: 'bg-emerald-50 text-emerald-800 border-emerald-300 ring-1 ring-emerald-400/40', dot: 'bg-emerald-500 animate-pulse' },
+        busy: { label: 'Busy (In Procedure)', color: 'bg-amber-50 text-amber-800 border-amber-300 ring-1 ring-amber-400/40', dot: 'bg-amber-500' },
+        off_today: { label: 'Off Today', color: 'bg-slate-100 text-slate-600 border-slate-300', dot: 'bg-slate-400' },
+        on_leave: { label: 'On Leave', color: 'bg-rose-50 text-rose-800 border-rose-300', dot: 'bg-rose-500' }
+      };
+
+      const s = statusMap[newStatus] || statusMap.available;
+      badge.className = `inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border ${s.color} shadow-xs`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${s.dot}"></span> ${s.label}`;
+    }
+  </script>
+</body>
+</html>

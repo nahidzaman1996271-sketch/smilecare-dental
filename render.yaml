@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: smilecare-dental
+    env: node
+    plan: free
+    rootDir: smilecare
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      - key: JWT_SECRET
+        generateValue: true
