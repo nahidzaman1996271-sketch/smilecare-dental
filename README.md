@@ -4,7 +4,7 @@
 
 ![SmileCare Dental Banner](https://img.shields.io/badge/SmileCare-Dental%20Clinic%20Platform-00BCD4?style=for-the-badge&logo=medscape&logoColor=white)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://a27d36ceb6856d.lhr.life/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://68fe1c25a31a64.lhr.life/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%7C%2022%20%7C%2024-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Framework-Express%205-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
 [![Database](https://img.shields.io/badge/Database-Better--SQLite3%20WAL%20%2B%20Postgres%20Ready-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
@@ -26,11 +26,11 @@
 
 The application is deployed live and can be tested from any desktop, tablet, or smartphone without localhost:
 
-- 🏠 **Public Landing & Live Doctor Roster:** [https://a27d36ceb6856d.lhr.life/](https://a27d36ceb6856d.lhr.life/)
-- 📱 **Patient Portal & Booking:** [https://a27d36ceb6856d.lhr.life/patient](https://a27d36ceb6856d.lhr.life/patient) *(includes 1-click Demo Patient button)*
-- 👨‍⚕️ **Doctor Clinical Workspace:** [https://a27d36ceb6856d.lhr.life/doctor](https://a27d36ceb6856d.lhr.life/doctor) *(includes 1-click Demo Doctor button)*
-- ⚙️ **Practice Administration:** [https://a27d36ceb6856d.lhr.life/admin](https://a27d36ceb6856d.lhr.life/admin) *(includes 1-click Demo Admin button)*
-- 🔍 **Public QR Verification Portal:** [https://a27d36ceb6856d.lhr.life/verify](https://a27d36ceb6856d.lhr.life/verify) *(scannable via mobile camera)*
+- 🏠 **Public Landing & Live Doctor Roster:** [https://68fe1c25a31a64.lhr.life/](https://68fe1c25a31a64.lhr.life/)
+- 📱 **Patient Portal & Booking:** [https://68fe1c25a31a64.lhr.life/patient](https://68fe1c25a31a64.lhr.life/patient) *(includes 1-click Demo Patient button)*
+- 👨‍⚕️ **Doctor Clinical Workspace:** [https://68fe1c25a31a64.lhr.life/doctor](https://68fe1c25a31a64.lhr.life/doctor) *(includes 1-click Demo Doctor button)*
+- ⚙️ **Practice Administration:** [https://68fe1c25a31a64.lhr.life/admin](https://68fe1c25a31a64.lhr.life/admin) *(includes 1-click Demo Admin button)*
+- 🔍 **Public QR Verification Portal:** [https://68fe1c25a31a64.lhr.life/verify](https://68fe1c25a31a64.lhr.life/verify) *(scannable via mobile camera)*
 
 ### 🔑 Pre-Seeded Demonstration Credentials
 
@@ -228,6 +228,26 @@ The repository includes comprehensive automated integration test suites:
   - Tests zero-dependency SVG QR Code generation and public digital verification (`/api/prescriptions/verify/:code`).
   - Tests patient EHR retrieval of official prescriptions and payment receipts.
 
+- **`test/step6-billing-payments.test.js`**:
+  - Tests itemized invoice creation with multi-procedure lines, VAT and discounts.
+  - Tests simulated bKash and Nagad MFS tokenized mobile checkout.
+  - Tests multi-sitting treatment plan installment tracking and partial dues recalculation.
+  - Tests counter payment collection desk (Cash voucher and POS Card swipe).
+  - Tests DGHS-compliant official printable money receipt document builder (`REC-YYYY-XXXX`).
+  - Tests strict overpayment prevention and financial RBAC guards.
+
+- **`test/step7-analytics-audit.test.js`**:
+  - Tests executive overview calculation (primary patients, dependents, active BMDC dentists, clinical visits, today's appointments, billed vs collected turnover).
+  - Tests financial analytics with MFS gateway distribution (bKash, Nagad, Cash, Card totals, counts, percentages) and daily timelines.
+  - Tests clinical operatory analytics (top procedures ranked by volume and revenue, doctor caseload and chair productivity).
+  - Tests dental pathology distribution across FDI chart records and multi-sitting plan stats.
+  - Tests filterable compliance audit trail logging with actor attribution and IP tracking.
+  - Tests one-click DGHS practice report export (`DGHS-DNT-2024-8921`).
+
+- **`test/step8-e2e-verification.test.js`**:
+  - Master end-to-end integration test validating the complete patient, doctor, cashier, and admin clinical journey in a single automated lifecycle.
+  - Verifies 10 core milestones: Health check -> Directory discovery -> Patient OTP registration -> Dependent family account -> Concurrency-safe booking -> Admin doctor onboarding & password change -> Clinical visit & FDI charting -> Digitally signed prescription with SVG QR -> Multi-channel billing (bKash + Counter Cash) -> Executive practice analytics.
+
 ---
 
 ## 📁 Repository Structure
@@ -241,20 +261,22 @@ smilecare-dental/
     │   ├── index.html               # Public landing, motion graphics & auth gate
     │   ├── patient.html             # Patient portal, family accounts, booking & receipts
     │   ├── doctor.html              # Doctor clinical workspace, dental chart & Rx builder
-    │   ├── admin.html               # Practice administration & BMDC onboarding
+    │   ├── admin.html               # Practice administration, analytics & cashier desk
     │   └── verify.html              # Public QR verification page for scanned receipts
     ├── src/
     │   ├── config/                  # Environment variables & JWT secrets
     │   ├── db/
     │   │   ├── connection.js        # SQLite WAL mode connection with FK enforcement
     │   │   ├── schema.sql           # Complete 20-table clinical database DDL
-    │   │   └── migrate.js           # Idempotent migration runner & base seed
+    │   │   ├── migrate.js           # Idempotent migration runner & base catalogs
+    │   │   └── seedDemoData.js      # Rich realistic Bangladesh clinical demo dataset
     │   ├── middleware/
     │   │   ├── authMiddleware.js    # Strict RBAC guard & doctor password checker
     │   │   └── rateLimiter.js       # IP sliding-window rate limiter for OTP/login
     │   ├── routes/
     │   │   ├── authRoutes.js        # Mobile OTP, registration & credential auth
     │   │   ├── adminRoutes.js       # Doctor provisioning & clinic metrics
+    │   │   ├── analyticsRoutes.js   # Practice analytics, financial reports & audit feed
     │   │   ├── patientRoutes.js     # Patient profile & family account management
     │   │   ├── doctorRoutes.js      # Doctor live status & consultation queue
     │   │   ├── rosterRoutes.js      # Public directory & Server-Sent Events (SSE)
@@ -269,6 +291,7 @@ smilecare-dental/
     │   │   ├── clinicalService.js   # Dental chart engine & procedure catalog
     │   │   ├── prescriptionService.js# Drug allergy safety engine & visit document compiler
     │   │   ├── paymentGateway.js    # bKash/Nagad MFS engine, dues breakdown & receipts
+    │   │   ├── analyticsService.js  # Executive KPIs, financial analytics & audit logs
     │   │   ├── smsGateway.js        # Abstracted BD SMS gateway & OTP store
     │   │   └── auditService.js      # Compliance & security audit logger
     │   └── utils/
@@ -278,7 +301,9 @@ smilecare-dental/
     │   ├── step3-booking-concurrency.test.js # Concurrency & booking tests
     │   ├── step4-clinical-chart.test.js      # FDI charting & clinical procedures
     │   ├── step5-prescription-receipt.test.js# Prescriptions, allergy checks & QR receipts
-    │   └── step6-billing-payments.test.js   # Invoicing, bKash/Nagad MFS & money receipts
+    │   ├── step6-billing-payments.test.js   # Invoicing, bKash/Nagad MFS & money receipts
+    │   ├── step7-analytics-audit.test.js     # Practice analytics, turnover & audit trail
+    │   └── step8-e2e-verification.test.js   # Master end-to-end verification
     ├── Dockerfile                   # Multi-stage production container build
     ├── package.json                 # Node.js dependencies & scripts
     └── server.js                    # Express 5 entrypoint & route orchestrator

@@ -4,7 +4,8 @@
   "description": "",
   "main": "server.js",
   "scripts": {
-    "test": "node test/step2-auth-rbac.test.js",
+    "test": "node test/step2-auth-rbac.test.js && node test/step3-booking-concurrency.test.js && node test/step4-clinical-chart.test.js && node test/step5-prescription-receipt.test.js && node test/step6-billing-payments.test.js && node test/step7-analytics-audit.test.js && node test/step8-e2e-verification.test.js",
+    "seed": "node src/db/seedDemoData.js",
     "start": "node server.js"
   },
   "keywords": [],

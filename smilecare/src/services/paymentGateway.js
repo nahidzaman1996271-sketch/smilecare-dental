@@ -42,7 +42,7 @@ function createInvoice({ patientId, visitId = null, treatmentSittingId = null, i
   let subtotal = 0;
   items.forEach(it => {
     const qty = it.quantity || 1;
-    const unitPrice = parseFloat(it.unit_price_bdt) || 0;
+    const unitPrice = parseFloat(it.unit_price_bdt !== undefined ? it.unit_price_bdt : it.unitPriceBdt) || 0;
     subtotal += qty * unitPrice;
   });
 
@@ -73,9 +73,9 @@ function createInvoice({ patientId, visitId = null, treatmentSittingId = null, i
 
     for (const it of items) {
       const qty = it.quantity || 1;
-      const unit = parseFloat(it.unit_price_bdt) || 0;
+      const unit = parseFloat(it.unit_price_bdt !== undefined ? it.unit_price_bdt : it.unitPriceBdt) || 0;
       const itemTotal = qty * unit;
-      insertItem.run(invoiceId, it.item_type || 'other', it.description || it.item_name || 'Clinical service', qty, unit, itemTotal);
+      insertItem.run(invoiceId, it.item_type || it.itemType || 'other', it.description || it.item_name || 'Clinical service', qty, unit, itemTotal);
     }
 
     if (treatmentSittingId) {

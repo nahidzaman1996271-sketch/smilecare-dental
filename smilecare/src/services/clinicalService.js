@@ -299,15 +299,16 @@ function saveDentalChartEntries({
 
   // Pre-validate all entries to guarantee atomic consistency
   for (const item of entries) {
-    if (!isValidFDITooth(item.tooth_number)) {
-      throw new Error(`Invalid tooth number [${item.tooth_number}]. Must be valid FDI two-digit notation (11-48 permanent, 51-85 primary).`);
+    const toothNum = item.tooth_number !== undefined ? item.tooth_number : item.toothNumber;
+    if (!isValidFDITooth(toothNum)) {
+      throw new Error(`Invalid tooth number [${toothNum}]. Must be valid FDI two-digit notation (11-48 permanent, 51-85 primary).`);
     }
     if (!isValidCondition(item.condition)) {
-      throw new Error(`Invalid condition [${item.condition}] for tooth ${item.tooth_number}.`);
+      throw new Error(`Invalid condition [${item.condition}] for tooth ${toothNum}.`);
     }
     const surface = item.surface || 'full';
     if (!isValidSurface(surface)) {
-      throw new Error(`Invalid surface [${surface}] for tooth ${item.tooth_number}.`);
+      throw new Error(`Invalid surface [${surface}] for tooth ${toothNum}.`);
     }
   }
 
@@ -319,15 +320,16 @@ function saveDentalChartEntries({
 
     const inserted = [];
     for (const item of entries) {
+      const toothNum = item.tooth_number !== undefined ? item.tooth_number : item.toothNumber;
       const res = insertEntry.run(
         visitId || null,
         patientId,
-        item.tooth_number,
+        toothNum,
         item.condition,
         item.surface || 'full',
         item.notes || ''
       );
-      inserted.push({ id: res.lastInsertRowid, ...item });
+      inserted.push({ id: res.lastInsertRowid, ...item, tooth_number: toothNum });
     }
 
     auditService.log({
