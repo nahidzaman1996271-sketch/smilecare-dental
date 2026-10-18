@@ -35,6 +35,7 @@ const bookingRoutes = require('./src/routes/bookingRoutes');
 const scheduleRoutes = require('./src/routes/scheduleRoutes');
 const clinicalRoutes = require('./src/routes/clinicalRoutes');
 const prescriptionRoutes = require('./src/routes/prescriptionRoutes');
+const paymentRoutes = require('./src/routes/paymentRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
@@ -45,6 +46,7 @@ app.use('/api/roster', rosterRoutes);
 app.use('/api/booking', bookingRoutes);
 app.use('/api/clinical', clinicalRoutes);
 app.use('/api/prescriptions', prescriptionRoutes);
+app.use('/api/payments', paymentRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

@@ -17,6 +17,44 @@ function runMigrations() {
   try {
     db.exec('ALTER TABLE visits ADD COLUMN procedure_id INTEGER REFERENCES procedures(id)');
   } catch (e) {}
+  try {
+    db.exec('ALTER TABLE treatment_sittings ADD COLUMN invoice_id INTEGER REFERENCES invoices(id)');
+  } catch (e) {}
+  try {
+    db.exec('ALTER TABLE invoices ADD COLUMN treatment_sitting_id INTEGER REFERENCES treatment_sittings(id)');
+  } catch (e) {}
+
+  // Step 6: Billing & Payment Gateway Tables
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS invoice_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+      item_type TEXT NOT NULL CHECK(item_type IN ('consultation', 'procedure', 'medicine', 'xray', 'material', 'sitting', 'other')),
+      description TEXT NOT NULL,
+      quantity INTEGER NOT NULL DEFAULT 1,
+      unit_price_bdt REAL NOT NULL,
+      total_price_bdt REAL NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice ON invoice_items(invoice_id);
+
+    CREATE TABLE IF NOT EXISTS payment_transactions (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      invoice_id INTEGER NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+      gateway TEXT NOT NULL CHECK(gateway IN ('bkash', 'nagad', 'rocket', 'card', 'cash')),
+      gateway_payment_id TEXT UNIQUE NOT NULL,
+      amount_bdt REAL NOT NULL,
+      currency TEXT NOT NULL DEFAULT 'BDT',
+      status TEXT NOT NULL DEFAULT 'initiated' CHECK(status IN ('initiated', 'pending_otp', 'completed', 'failed', 'cancelled', 'refunded')),
+      transaction_reference TEXT,
+      customer_phone TEXT,
+      merchant_invoice_number TEXT,
+      created_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP),
+      completed_at TEXT,
+      gateway_response_json TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_pay_tx_invoice ON payment_transactions(invoice_id);
+    CREATE INDEX IF NOT EXISTS idx_pay_tx_gateway_id ON payment_transactions(gateway_payment_id);
+  `);
 
   // Seed default admin if none exists
   const existingAdmin = db.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").get();

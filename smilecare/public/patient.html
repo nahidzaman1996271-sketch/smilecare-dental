@@ -175,13 +175,19 @@
         <p class="text-[11px] text-slate-500 mt-1">Confirmed appointments</p>
       </div>
 
-      <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
-          <span class="text-xs font-bold uppercase tracking-wider">Outstanding Dues</span>
-          <i class="fa-solid fa-receipt text-emerald-600 text-lg"></i>
+      <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider">Outstanding Dues</span>
+            <i class="fa-solid fa-receipt text-emerald-600 text-lg"></i>
+          </div>
+          <p id="statOutstandingDues" class="text-3xl font-extrabold text-slate-900">৳ 0.00</p>
+          <p class="text-[11px] text-emerald-600 font-semibold mt-1">bKash • Nagad • Cash</p>
         </div>
-        <p id="statOutstandingDues" class="text-3xl font-extrabold text-slate-900">৳ 0.00</p>
-        <p class="text-[11px] text-emerald-600 font-semibold mt-1">bKash / Nagad / Cash</p>
+        <button onclick="switchPatientRecordTab('billing')" class="mt-3 text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-extrabold py-1.5 px-3 rounded-xl border border-emerald-200 transition flex items-center justify-between cursor-pointer">
+          <span>Pay Online / View Dues</span>
+          <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </button>
       </div>
 
       <div class="bg-white p-5 rounded-3xl border border-slate-200/90 shadow-sm">
@@ -342,6 +348,10 @@
           <button onclick="switchPatientRecordTab('rx')" id="ptTabBtnRx" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">
             Prescriptions & Receipts
           </button>
+          <button onclick="switchPatientRecordTab('billing')" id="ptTabBtnBilling" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-credit-card text-emerald-600"></i>
+            <span>Billing & bKash / Nagad</span>
+          </button>
           <button onclick="switchPatientRecordTab('plans')" id="ptTabBtnPlans" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">
             Treatment Roadmap
           </button>
@@ -402,6 +412,67 @@
         <div id="ptRxContainer" class="space-y-3">
           <div class="text-center py-8 text-slate-400 text-xs">Loading official prescriptions & visit receipts...</div>
         </div>
+      </div>
+
+      <!-- Tab: Billing & Payments (Step 6) -->
+      <div id="ptTabContentBilling" class="space-y-6 hidden">
+        
+        <!-- Financial Overview Banner -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Invoiced</span>
+            <strong id="billingStatTotal" class="text-2xl font-black text-slate-900 mt-1 block">৳ 0.00</strong>
+            <span class="text-[10px] text-slate-400">Consultations & Procedures</span>
+          </div>
+          <div class="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200">
+            <span class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider block">Total Settled / Paid</span>
+            <strong id="billingStatPaid" class="text-2xl font-black text-emerald-700 mt-1 block">৳ 0.00</strong>
+            <span class="text-[10px] text-emerald-600">bKash, Nagad, Cash Vouchers</span>
+          </div>
+          <div class="bg-amber-50/60 p-4 rounded-2xl border border-amber-200">
+            <span class="text-[11px] font-bold text-amber-900 uppercase tracking-wider block">Outstanding Due Balance</span>
+            <strong id="billingStatDue" class="text-2xl font-black text-amber-800 mt-1 block">৳ 0.00</strong>
+            <span class="text-[10px] text-amber-700 font-semibold">Pay online via bKash / Nagad</span>
+          </div>
+        </div>
+
+        <!-- Multi-Sitting Treatment Plan Roadmap Dues -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div>
+              <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-timeline text-teal-600"></i>
+                Multi-Sitting Treatment Plan Dues Tracker
+              </h4>
+              <p class="text-xs text-slate-500">Track procedural costs and pay per sitting (e.g. Root Canal Sitting 1, Sitting 2, Crown).</p>
+            </div>
+          </div>
+          <div id="billingSittingsContainer" class="space-y-2.5">
+            <div class="py-4 text-center text-slate-400 text-xs">No multi-sitting treatment plans currently recorded.</div>
+          </div>
+        </div>
+
+        <!-- Itemized Invoices & Payment Receipts -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div>
+              <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i>
+                Official Invoices & Payment Receipts
+              </h4>
+              <p class="text-xs text-slate-500">Itemized bills, instant online payment checkout, and official receipt vouchers.</p>
+            </div>
+            <button onclick="loadPatientDuesAndBilling()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl border border-slate-200 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          <div id="billingInvoicesContainer" class="space-y-3">
+            <div class="py-6 text-center text-slate-400 text-xs">Loading billing records...</div>
+          </div>
+        </div>
+
       </div>
 
       <!-- Tab 2: Treatment Plans -->
@@ -857,6 +928,353 @@
     </div>
   </div>
 
+  <!-- MFS ONLINE PAYMENT CHECKOUT MODAL (bKash & Nagad Tokenized Checkout) -->
+  <div id="mfsCheckoutModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200 transition-all">
+      
+      <!-- Modal Header (Dynamic Brand Colors: bKash pink / Nagad orange) -->
+      <div id="mfsHeader" class="bg-[#e2136e] text-white p-5 transition-colors duration-300">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span id="mfsBrandBadge" class="bg-white text-[#e2136e] font-black text-xs px-2.5 py-1 rounded-lg uppercase tracking-wider shadow-xs">
+              bKash
+            </span>
+            <div>
+              <h3 id="mfsHeaderTitle" class="font-extrabold text-sm sm:text-base leading-tight">bKash Payment Gateway</h3>
+              <p class="text-[11px] text-white/80">SmileCare Dental Clinic Ltd. • Merchant</p>
+            </div>
+          </div>
+          <button onclick="closeMfsModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between">
+          <div>
+            <span class="text-[10px] text-white/70 uppercase font-bold tracking-wider block">Invoice Number</span>
+            <span id="mfsInvNumberBadge" class="font-mono font-bold text-xs text-white">INV-2026-0001</span>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-white/70 uppercase font-bold tracking-wider block">Payable Amount</span>
+            <span id="mfsAmountBadge" class="text-xl font-black text-white">৳ 0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Body Steps -->
+      <div class="p-5 sm:p-6 space-y-4">
+        
+        <!-- STEP 1: Gateway Selection & Phone Confirmation -->
+        <div id="mfsStep1" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Select Payment Method</label>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="selectMfsGateway('bkash')" id="btnSelectBkash" class="p-3 rounded-2xl border-2 border-[#e2136e] bg-pink-50/50 flex flex-col items-center gap-1 transition">
+                <span class="font-black text-sm text-[#e2136e]">bKash (বিকাশ)</span>
+                <span class="text-[10px] text-slate-500 font-medium">Instant Tokenized</span>
+              </button>
+              <button type="button" onclick="selectMfsGateway('nagad')" id="btnSelectNagad" class="p-3 rounded-2xl border-2 border-slate-200 hover:border-[#f7941d] bg-white flex flex-col items-center gap-1 transition">
+                <span class="font-black text-sm text-[#f7941d]">Nagad (নগদ)</span>
+                <span class="text-[10px] text-slate-500 font-medium">Fast Postal Pay</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">MFS Wallet Mobile Number</label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-slate-400 font-mono text-sm">+88</span>
+              <input type="text" id="mfsCustomerPhone" placeholder="017XXXXXXXX" maxlength="11" class="w-full pl-12 pr-3 py-2.5 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#e2136e]">
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">11-digit personal Bangladeshi wallet number.</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Payment Amount (BDT)</label>
+            <div class="relative">
+              <span class="absolute left-3 top-2.5 text-slate-400 font-bold text-sm">৳</span>
+              <input type="number" id="mfsPaymentAmount" step="1" min="1" class="w-full pl-8 pr-3 py-2.5 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#e2136e]">
+            </div>
+            <p id="mfsDueNotice" class="text-[11px] text-slate-500 mt-1">Outstanding due: ৳ 0</p>
+          </div>
+
+          <div id="mfsAlert1" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs"></div>
+
+          <button type="button" onclick="handleMfsProceedToOtp()" id="btnMfsStep1" class="w-full py-3 bg-[#e2136e] hover:brightness-95 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>Proceed to Verification</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- STEP 2: OTP Verification -->
+        <div id="mfsStep2" class="space-y-4 hidden">
+          <div class="text-center space-y-1">
+            <span class="inline-block p-2 rounded-full bg-pink-100 text-[#e2136e] mb-1">
+              <i class="fa-solid fa-comment-sms text-xl"></i>
+            </span>
+            <h4 class="font-bold text-slate-900 text-sm">Enter Verification Code (OTP)</h4>
+            <p class="text-xs text-slate-500">Sent to <strong id="mfsOtpPhoneDisplay" class="font-mono text-slate-800"></strong></p>
+          </div>
+
+          <div class="p-2.5 bg-amber-50 rounded-xl border border-amber-200 flex items-center justify-between text-xs">
+            <span class="text-amber-800 font-medium">🧪 Sandbox Auto-Code:</span>
+            <span class="font-mono font-black text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded">123456</span>
+          </div>
+
+          <div>
+            <input type="text" id="mfsOtpInput" maxlength="6" placeholder="123456" class="w-full text-center tracking-[0.5em] font-mono text-2xl font-black py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e2136e]">
+          </div>
+
+          <div id="mfsAlert2" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs"></div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="backToMfsStep1()" class="w-1/3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition cursor-pointer">
+              Back
+            </button>
+            <button type="button" onclick="handleMfsVerifyOtp()" id="btnMfsStep2" class="w-2/3 py-2.5 bg-[#e2136e] hover:brightness-95 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>Verify OTP</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 3: PIN Input -->
+        <div id="mfsStep3" class="space-y-4 hidden">
+          <div class="text-center space-y-1">
+            <span class="inline-block p-2 rounded-full bg-pink-100 text-[#e2136e] mb-1">
+              <i class="fa-solid fa-lock text-xl"></i>
+            </span>
+            <h4 class="font-bold text-slate-900 text-sm">Enter Wallet PIN</h4>
+            <p class="text-xs text-slate-500">To authorize BDT <strong id="mfsPinAmountDisplay" class="font-mono text-slate-800"></strong></p>
+          </div>
+
+          <div class="p-2.5 bg-amber-50 rounded-xl border border-amber-200 flex items-center justify-between text-xs">
+            <span class="text-amber-800 font-medium">🧪 Sandbox Default PIN:</span>
+            <span class="font-mono font-black text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded">1234</span>
+          </div>
+
+          <div>
+            <input type="password" id="mfsPinInput" maxlength="5" placeholder="••••" class="w-full text-center tracking-[0.4em] font-mono text-2xl font-black py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#e2136e]">
+          </div>
+
+          <div id="mfsAlert3" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs"></div>
+
+          <div class="flex gap-2">
+            <button type="button" onclick="backToMfsStep2()" class="w-1/3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition cursor-pointer">
+              Back
+            </button>
+            <button type="button" onclick="handleMfsConfirmPayment()" id="btnMfsStep3" class="w-2/3 py-2.5 bg-[#e2136e] hover:brightness-95 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>Confirm Payment</span>
+              <i class="fa-solid fa-check"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- STEP 4: Success Confirmation -->
+        <div id="mfsStep4" class="space-y-4 py-3 text-center hidden">
+          <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+
+          <div>
+            <h4 class="font-black text-lg text-slate-900">Payment Completed!</h4>
+            <p class="text-xs text-slate-500">Your dental clinic account has been instantly credited.</p>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs text-left space-y-2">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Transaction ID (TrxID):</span>
+              <strong id="mfsSuccessTrxId" class="font-mono text-slate-900"></strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Official Receipt #:</span>
+              <strong id="mfsSuccessReceiptNo" class="font-mono text-teal-700"></strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Amount Paid:</span>
+              <strong id="mfsSuccessAmount" class="font-mono text-emerald-700 font-black"></strong>
+            </div>
+            <div class="flex justify-between border-t border-slate-200 pt-1.5">
+              <span class="text-slate-500">Remaining Balance Due:</span>
+              <strong id="mfsSuccessDue" class="font-mono text-slate-900 font-bold"></strong>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-2">
+            <button type="button" onclick="viewCurrentMfsReceipt()" class="w-1/2 py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-1 cursor-pointer">
+              <i class="fa-solid fa-receipt"></i>
+              <span>View Receipt</span>
+            </button>
+            <button type="button" onclick="closeMfsModal()" class="w-1/2 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs rounded-xl transition cursor-pointer">
+              Done
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Disclaimer -->
+      <div class="p-3 bg-slate-50 border-t border-slate-200 text-[10px] text-slate-400 text-center flex items-center justify-center gap-2">
+        <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+        <span>256-Bit SSL Encrypted • Bangladesh Bank MFS Compliance</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- OFFICIAL DENTAL PAYMENT RECEIPT MODAL (DGHS-Compliant) -->
+  <div id="billingReceiptModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 max-h-[95vh] overflow-y-auto border border-slate-200">
+      
+      <!-- Top Action Bar -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 print:hidden">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-md">
+            Official Payment Receipt
+          </span>
+          <span id="recVoucherBadge" class="font-mono text-xs font-bold text-slate-600"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-print"></i>
+            <span>Print</span>
+          </button>
+          <button onclick="shareBillingReceiptWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1 cursor-pointer">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>Share</span>
+          </button>
+          <button onclick="closeReceiptModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Document Canvas -->
+      <div id="printableReceiptCanvas" class="pt-4 space-y-4">
+        
+        <!-- Clinic Letterhead -->
+        <div class="flex justify-between items-start pb-4 border-b-2 border-slate-900">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center font-black text-sm">🦷</span>
+              <h2 class="text-lg font-black text-slate-900 tracking-tight">SmileCare Dental Clinic Ltd.</h2>
+            </div>
+            <p class="text-[11px] text-slate-600 font-medium mt-0.5">Advanced Dental Surgery & Comprehensive Oral Healthcare</p>
+            <p class="text-[10px] text-slate-500 font-mono">DGHS Reg: DGHS-DNT-2024-8921 • Banani, Dhaka-1213</p>
+          </div>
+          <div class="text-right">
+            <strong class="font-black text-base text-teal-800 uppercase tracking-wider block">MONEY RECEIPT</strong>
+            <span id="recDocNumber" class="font-mono font-bold text-xs text-slate-800 block">REC-2026-0001</span>
+            <span id="recDocDate" class="text-[10px] text-slate-500 block"></span>
+          </div>
+        </div>
+
+        <!-- Patient & Invoice Meta -->
+        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Received With Thanks From</span>
+            <strong id="recPatientName" class="text-slate-900 text-sm font-extrabold block"></strong>
+            <span id="recPatientMeta" class="text-slate-600 text-[11px] font-mono"></span>
+          </div>
+          <div class="text-right space-y-0.5">
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Invoice Reference:</span>
+              <strong id="recInvoiceRef" class="font-mono text-slate-900 text-xs ml-1"></strong>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Payment Status:</span>
+              <span id="recPaymentStatusTag" class="font-bold text-[10px] uppercase ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">PAID</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Itemized Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-extrabold">
+              <tr>
+                <th class="py-2.5 px-3">Description / Clinical Service</th>
+                <th class="py-2.5 px-3 text-center">Type</th>
+                <th class="py-2.5 px-3 text-center">Qty</th>
+                <th class="py-2.5 px-3 text-right">Unit Price</th>
+                <th class="py-2.5 px-3 text-right">Line Total</th>
+              </tr>
+            </thead>
+            <tbody id="recItemsTableBody" class="divide-y divide-slate-100">
+              <!-- Dynamically populated line items -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Financial Breakdown & Payment Particulars -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          
+          <!-- Payment Particulars -->
+          <div class="p-3 bg-teal-50/50 rounded-xl border border-teal-200 text-xs space-y-1.5">
+            <span class="text-[10px] font-black uppercase tracking-wider text-teal-800 block">Payment Particulars</span>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Payment Method:</span>
+              <strong id="recDocMethod" class="font-bold text-teal-900"></strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Transaction Reference:</span>
+              <strong id="recDocTrxId" class="font-mono text-slate-900"></strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Collected By:</span>
+              <span id="recDocCollector" class="font-medium text-slate-700"></span>
+            </div>
+            <p id="recDocNotes" class="text-[10px] text-slate-500 italic pt-1"></p>
+          </div>
+
+          <!-- Totals -->
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>Gross Subtotal:</span>
+              <span id="recSubtotal" class="font-mono font-bold"></span>
+            </div>
+            <div class="flex justify-between text-rose-600">
+              <span>Discount Allowed:</span>
+              <span id="recDiscount" class="font-mono font-bold"></span>
+            </div>
+            <div class="flex justify-between text-slate-900 font-extrabold text-sm border-t border-slate-200 pt-1.5">
+              <span>Net Bill Total:</span>
+              <span id="recNetTotal" class="font-mono text-teal-800"></span>
+            </div>
+            <div class="flex justify-between text-emerald-700 font-bold">
+              <span>This Receipt Amount:</span>
+              <span id="recThisPaid" class="font-mono font-black text-sm"></span>
+            </div>
+            <div class="flex justify-between text-slate-700 font-medium border-t border-dashed border-slate-200 pt-1">
+              <span>Total Paid to Date:</span>
+              <span id="recTotalPaid" class="font-mono"></span>
+            </div>
+            <div class="flex justify-between text-amber-900 font-bold">
+              <span>Outstanding Due:</span>
+              <span id="recRemainingDue" class="font-mono"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seal & Signature -->
+        <div class="pt-6 flex justify-between items-end border-t border-slate-200">
+          <div class="text-[9px] text-slate-400 space-y-0.5">
+            <p>1. Computer-generated receipt; valid without manual signature if verified online.</p>
+            <p>2. Keep this receipt for tax rebate and dental insurance claims.</p>
+          </div>
+          <div class="text-center min-w-[140px]">
+            <div class="border-b border-slate-800 pb-1">
+              <span id="recSignatureLine" class="font-serif italic text-xs font-bold text-slate-800">Authorized Cashier</span>
+            </div>
+            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">SmileCare Accounts</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
   <script>
     let patientData = null;
     let doctorsList = [];
@@ -1043,6 +1461,7 @@
         loadAvailableDoctors();
         loadMyAppointments();
         loadPatientClinicalRecords();
+        loadPatientDuesAndBilling();
       } catch (e) {
         document.getElementById('patientDashboardSection').classList.add('hidden');
         document.getElementById('patientLoginSection').classList.remove('hidden');
@@ -1405,7 +1824,7 @@
     let receiptDocLang = 'en';
 
     function switchPatientRecordTab(tab) {
-      const tabs = ['chart', 'rx', 'plans', 'visits', 'xrays'];
+      const tabs = ['chart', 'rx', 'billing', 'plans', 'visits', 'xrays'];
       tabs.forEach(t => {
         const content = document.getElementById(`ptTabContent${capitalize(t)}`);
         const btn = document.getElementById(`ptTabBtn${capitalize(t)}`);
@@ -1417,6 +1836,10 @@
       const activeBtn = document.getElementById(`ptTabBtn${capitalize(tab)}`);
       if (activeContent) activeContent.classList.remove('hidden');
       if (activeBtn) activeBtn.className = 'px-3.5 py-1.5 rounded-xl bg-white text-teal-800 shadow-xs font-bold';
+
+      if (tab === 'billing') {
+        loadPatientDuesAndBilling();
+      }
     }
 
     async function loadPatientClinicalRecords() {
@@ -1776,6 +2199,480 @@
     function capitalize(str) {
       if (!str) return '';
       return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // ==============================================
+    // STEP 6: BILLING, bKASH / NAGAD CHECKOUT & RECEIPTS
+    // ==============================================
+    let currentCheckoutInvoice = null;
+    let currentCheckoutGateway = 'bkash';
+    let currentActiveMfsTx = null;
+    let currentLastReceiptNumber = null;
+
+    async function loadPatientDuesAndBilling() {
+      if (!patientData || !patientData.user_id) return;
+      const patientId = patientData.user_id;
+
+      try {
+        const res = await authFetch(`/api/payments/dues/patient/${patientId}`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        // Financial Overview Banner
+        const totalEl = document.getElementById('billingStatTotal');
+        const paidEl = document.getElementById('billingStatPaid');
+        const dueEl = document.getElementById('billingStatDue');
+        const topDueEl = document.getElementById('statOutstandingDues');
+
+        if (totalEl) totalEl.innerText = `৳ ${Number(data.totalBilledBdt || 0).toLocaleString()}`;
+        if (paidEl) paidEl.innerText = `৳ ${Number(data.totalPaidBdt || 0).toLocaleString()}`;
+        if (dueEl) dueEl.innerText = `৳ ${Number(data.totalOutstandingDueBdt || 0).toLocaleString()}`;
+        if (topDueEl) topDueEl.innerText = `৳ ${Number(data.totalOutstandingDueBdt || 0).toLocaleString()}`;
+
+        // Treatment Sittings Roadmap
+        const sittingsBox = document.getElementById('billingSittingsContainer');
+        if (sittingsBox) {
+          if (data.treatmentSittings && data.treatmentSittings.length > 0) {
+            sittingsBox.innerHTML = data.treatmentSittings.map(s => {
+              const sittingDue = Number(s.sitting_due || 0);
+              const hasDue = sittingDue > 0;
+              return `
+                <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 flex items-center justify-center font-black text-xs shrink-0">
+                      #${s.sitting_number}
+                    </span>
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <strong class="text-xs font-bold text-slate-900">${s.procedure_name}</strong>
+                        <span class="text-[10px] font-medium bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded">${s.plan_title}</span>
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-0.5">
+                        Sitting Cost: <strong class="text-slate-800">৳ ${Number(s.sitting_cost_bdt || 0).toLocaleString()}</strong> • 
+                        Status: <span class="capitalize font-semibold ${s.status === 'completed' ? 'text-emerald-700' : 'text-slate-600'}">${s.status}</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-3 self-end sm:self-auto">
+                    <div class="text-right">
+                      <span class="text-[10px] uppercase font-bold text-slate-400 block">Due Amount</span>
+                      <span class="font-mono font-bold text-xs ${hasDue ? 'text-amber-800' : 'text-emerald-700'}">৳ ${sittingDue.toLocaleString()}</span>
+                    </div>
+                    ${hasDue && s.invoice_id ? `
+                      <button onclick="openMfsCheckout(${s.invoice_id}, 'bkash', ${sittingDue})" class="bg-[#e2136e] hover:brightness-95 text-white font-extrabold text-xs px-3 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1 cursor-pointer">
+                        <i class="fa-solid fa-bolt"></i>
+                        <span>Pay Sitting</span>
+                      </button>
+                    ` : s.status === 'completed' ? `
+                      <span class="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg">Settled</span>
+                    ` : `
+                      <span class="text-[10px] text-slate-400">Scheduled</span>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('');
+          } else {
+            sittingsBox.innerHTML = '<div class="py-4 text-center text-slate-400 text-xs">No multi-sitting treatment plans currently recorded.</div>';
+          }
+        }
+
+        // Invoices list
+        const invoicesBox = document.getElementById('billingInvoicesContainer');
+        if (invoicesBox) {
+          if (data.invoices && data.invoices.length > 0) {
+            invoicesBox.innerHTML = data.invoices.map(inv => {
+              const due = Number(inv.due_amount_bdt || 0);
+              const hasDue = due > 0;
+              let badge = `<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">PAID IN FULL</span>`;
+              if (inv.payment_status === 'partially_paid') {
+                badge = `<span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">PARTIAL (Due: ৳${due.toLocaleString()})</span>`;
+              } else if (inv.payment_status === 'unpaid') {
+                badge = `<span class="bg-rose-100 text-rose-800 px-2 py-0.5 rounded text-[10px] font-extrabold uppercase">UNPAID (৳${due.toLocaleString()})</span>`;
+              }
+
+              const itemsSummary = inv.items && inv.items.length > 0
+                ? inv.items.map(it => `${it.item_name} (৳${Number(it.line_total_bdt).toLocaleString()})`).join(', ')
+                : 'Clinical services';
+
+              return `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs hover:border-teal-300 transition space-y-3">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center text-xs font-black">
+                        <i class="fa-solid fa-file-invoice"></i>
+                      </span>
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <strong class="font-mono font-bold text-slate-900 text-xs">${inv.invoice_number}</strong>
+                          ${badge}
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                          Issued: <span class="text-slate-700 font-medium">${new Date(inv.created_at).toLocaleDateString('en-GB')}</span>
+                          ${inv.procedure_name ? ` • <span class="font-bold text-teal-800">${inv.procedure_name}</span>` : ''}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                      ${hasDue ? `
+                        <button onclick="openMfsCheckout(${inv.id}, 'bkash', ${due})" class="bg-[#e2136e] hover:brightness-95 text-white font-extrabold text-xs px-3.5 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                          <i class="fa-solid fa-mobile-screen"></i>
+                          <span>Pay bKash / Nagad</span>
+                        </button>
+                      ` : ''}
+                      ${inv.payments && inv.payments.length > 0 ? `
+                        <button onclick="openReceiptDocModal('${inv.payments[0].receipt_number}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1 cursor-pointer">
+                          <i class="fa-solid fa-receipt text-teal-600"></i>
+                          <span>Receipt</span>
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+
+                  <!-- Itemized line summary -->
+                  <div class="text-xs text-slate-600 bg-slate-50/70 p-2.5 rounded-xl border border-slate-100">
+                    <span class="text-[10px] font-bold uppercase text-slate-400 block mb-0.5">Billed Items</span>
+                    <p class="text-[11px] text-slate-700 font-medium">${itemsSummary}</p>
+                  </div>
+
+                  <!-- Financial Row -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                    <div class="flex items-center gap-4 text-slate-600">
+                      <span>Subtotal: <strong class="text-slate-900 font-mono">৳ ${Number(inv.subtotal_bdt || 0).toLocaleString()}</strong></span>
+                      ${Number(inv.discount_bdt || 0) > 0 ? `<span class="text-rose-600">Discount: <strong class="font-mono">- ৳ ${Number(inv.discount_bdt).toLocaleString()}</strong></span>` : ''}
+                      <span>Net Total: <strong class="text-teal-900 font-mono font-bold">৳ ${Number(inv.total_bdt || 0).toLocaleString()}</strong></span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <span class="text-emerald-700 font-bold">Paid: ৳ ${Number(inv.paid_amount_bdt || 0).toLocaleString()}</span>
+                      ${hasDue ? `<span class="text-amber-800 font-black">Due: ৳ ${due.toLocaleString()}</span>` : '<span class="text-emerald-700 font-bold">Balance ৳ 0</span>'}
+                    </div>
+                  </div>
+
+                  <!-- Payment transaction history -->
+                  ${inv.payments && inv.payments.length > 0 ? `
+                    <div class="pt-2 border-t border-slate-100 space-y-1">
+                      <span class="text-[10px] uppercase font-bold text-slate-400">Payment History</span>
+                      <div class="space-y-1">
+                        ${inv.payments.map(p => `
+                          <div class="flex items-center justify-between text-[11px] bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
+                            <div class="flex items-center gap-2">
+                              <strong class="uppercase text-teal-800 font-bold">${p.payment_method}</strong>
+                              <span class="font-mono text-slate-500">${p.transaction_reference}</span>
+                              <span class="text-slate-400">(${new Date(p.paid_at).toLocaleDateString('en-GB')})</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                              <strong class="font-mono text-emerald-700 font-bold">৳ ${Number(p.amount_bdt).toLocaleString()}</strong>
+                              <button onclick="openReceiptDocModal('${p.receipt_number}')" class="text-teal-700 hover:text-teal-900 font-bold text-[10px] underline ml-1 cursor-pointer">
+                                #${p.receipt_number}
+                              </button>
+                            </div>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('');
+          } else {
+            invoicesBox.innerHTML = '<div class="py-6 text-center text-slate-400 text-xs">No billing invoices found.</div>';
+          }
+        }
+      } catch (err) {
+        console.error('Error loading dues and billing:', err);
+      }
+    }
+
+    function openMfsCheckout(invoiceId, defaultGateway = 'bkash', maxAmount = null) {
+      currentCheckoutInvoice = invoiceId;
+      currentActiveMfsTx = null;
+      selectMfsGateway(defaultGateway);
+
+      document.getElementById('mfsInvNumberBadge').innerText = `INV-${invoiceId}`;
+      const phone = (patientData && patientData.phone) || '';
+      document.getElementById('mfsCustomerPhone').value = phone;
+
+      const amtInput = document.getElementById('mfsPaymentAmount');
+      if (maxAmount !== null) {
+        amtInput.value = maxAmount;
+        amtInput.max = maxAmount;
+        document.getElementById('mfsAmountBadge').innerText = `৳ ${Number(maxAmount).toLocaleString()}`;
+        document.getElementById('mfsDueNotice').innerText = `Outstanding due: ৳ ${Number(maxAmount).toLocaleString()}`;
+      }
+
+      // Reset steps
+      document.getElementById('mfsStep1').classList.remove('hidden');
+      document.getElementById('mfsStep2').classList.add('hidden');
+      document.getElementById('mfsStep3').classList.add('hidden');
+      document.getElementById('mfsStep4').classList.add('hidden');
+
+      document.getElementById('mfsAlert1').classList.add('hidden');
+      document.getElementById('mfsAlert2').classList.add('hidden');
+      document.getElementById('mfsAlert3').classList.add('hidden');
+
+      document.getElementById('mfsCheckoutModal').classList.remove('hidden');
+    }
+
+    function closeMfsModal() {
+      document.getElementById('mfsCheckoutModal').classList.add('hidden');
+    }
+
+    function selectMfsGateway(gw) {
+      currentCheckoutGateway = gw;
+      const header = document.getElementById('mfsHeader');
+      const badge = document.getElementById('mfsBrandBadge');
+      const title = document.getElementById('mfsHeaderTitle');
+      const btnBkash = document.getElementById('btnSelectBkash');
+      const btnNagad = document.getElementById('btnSelectNagad');
+      const btnStep1 = document.getElementById('btnMfsStep1');
+      const btnStep2 = document.getElementById('btnMfsStep2');
+      const btnStep3 = document.getElementById('btnMfsStep3');
+
+      if (gw === 'nagad') {
+        header.className = 'bg-[#f7941d] text-white p-5 transition-colors duration-300';
+        badge.className = 'bg-white text-[#f7941d] font-black text-xs px-2.5 py-1 rounded-lg uppercase tracking-wider shadow-xs';
+        badge.innerText = 'Nagad';
+        title.innerText = 'Nagad Payment Gateway';
+
+        btnNagad.className = 'p-3 rounded-2xl border-2 border-[#f7941d] bg-orange-50/50 flex flex-col items-center gap-1 transition';
+        btnBkash.className = 'p-3 rounded-2xl border-2 border-slate-200 hover:border-[#e2136e] bg-white flex flex-col items-center gap-1 transition';
+
+        btnStep1.className = 'w-full py-3 bg-[#f7941d] hover:brightness-95 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer';
+        btnStep2.className = 'w-2/3 py-2.5 bg-[#f7941d] hover:brightness-95 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer';
+        btnStep3.className = 'w-2/3 py-2.5 bg-[#f7941d] hover:brightness-95 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer';
+      } else {
+        header.className = 'bg-[#e2136e] text-white p-5 transition-colors duration-300';
+        badge.className = 'bg-white text-[#e2136e] font-black text-xs px-2.5 py-1 rounded-lg uppercase tracking-wider shadow-xs';
+        badge.innerText = 'bKash';
+        title.innerText = 'bKash Payment Gateway';
+
+        btnBkash.className = 'p-3 rounded-2xl border-2 border-[#e2136e] bg-pink-50/50 flex flex-col items-center gap-1 transition';
+        btnNagad.className = 'p-3 rounded-2xl border-2 border-slate-200 hover:border-[#f7941d] bg-white flex flex-col items-center gap-1 transition';
+
+        btnStep1.className = 'w-full py-3 bg-[#e2136e] hover:brightness-95 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer';
+        btnStep2.className = 'w-2/3 py-2.5 bg-[#e2136e] hover:brightness-95 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer';
+        btnStep3.className = 'w-2/3 py-2.5 bg-[#e2136e] hover:brightness-95 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer';
+      }
+    }
+
+    async function handleMfsProceedToOtp() {
+      const phone = document.getElementById('mfsCustomerPhone').value.trim();
+      const amount = parseFloat(document.getElementById('mfsPaymentAmount').value);
+      const alertBox = document.getElementById('mfsAlert1');
+      alertBox.classList.add('hidden');
+
+      if (!/^01[3-9]\d{8}$/.test(phone)) {
+        alertBox.innerText = 'Please enter a valid 11-digit Bangladeshi mobile number.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      if (isNaN(amount) || amount <= 0) {
+        alertBox.innerText = 'Please enter a valid payment amount.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('btnMfsStep1');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Initiating Gateway...</span>';
+
+      try {
+        const res = await authFetch('/api/payments/mfs/initiate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            invoiceId: currentCheckoutInvoice,
+            gateway: currentCheckoutGateway,
+            amount,
+            customerPhone: phone
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          alertBox.innerText = data.error || 'Failed to initialize payment gateway session.';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+
+        currentActiveMfsTx = data;
+        document.getElementById('mfsOtpPhoneDisplay').innerText = data.customerPhone;
+        document.getElementById('mfsOtpInput').value = data.devSandboxOtp || '123456';
+        document.getElementById('mfsAmountBadge').innerText = `৳ ${Number(data.amount).toLocaleString()}`;
+        document.getElementById('mfsPinAmountDisplay').innerText = `৳ ${Number(data.amount).toLocaleString()}`;
+
+        document.getElementById('mfsStep1').classList.add('hidden');
+        document.getElementById('mfsStep2').classList.remove('hidden');
+      } catch (err) {
+        alertBox.innerText = 'Network error communicating with payment gateway.';
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Proceed to Verification</span><i class="fa-solid fa-arrow-right"></i>';
+      }
+    }
+
+    function backToMfsStep1() {
+      document.getElementById('mfsStep2').classList.add('hidden');
+      document.getElementById('mfsStep1').classList.remove('hidden');
+    }
+
+    function handleMfsVerifyOtp() {
+      const otp = document.getElementById('mfsOtpInput').value.trim();
+      const alertBox = document.getElementById('mfsAlert2');
+      alertBox.classList.add('hidden');
+
+      if (otp.length < 6) {
+        alertBox.innerText = 'Please enter the 6-digit verification code.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('mfsPinInput').value = '1234';
+      document.getElementById('mfsStep2').classList.add('hidden');
+      document.getElementById('mfsStep3').classList.remove('hidden');
+    }
+
+    function backToMfsStep2() {
+      document.getElementById('mfsStep3').classList.add('hidden');
+      document.getElementById('mfsStep2').classList.remove('hidden');
+    }
+
+    async function handleMfsConfirmPayment() {
+      const pin = document.getElementById('mfsPinInput').value.trim();
+      const otp = document.getElementById('mfsOtpInput').value.trim();
+      const alertBox = document.getElementById('mfsAlert3');
+      alertBox.classList.add('hidden');
+
+      if (pin.length < 4) {
+        alertBox.innerText = 'Please enter your 4 or 5 digit PIN.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('btnMfsStep3');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Authorizing Charge...</span>';
+
+      try {
+        const res = await authFetch('/api/payments/mfs/execute', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gatewayPaymentId: currentActiveMfsTx.gatewayPaymentId,
+            otp,
+            pin
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          alertBox.innerText = data.error || 'Payment execution failed.';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+
+        currentLastReceiptNumber = data.receiptNumber;
+        document.getElementById('mfsSuccessTrxId').innerText = data.trxId;
+        document.getElementById('mfsSuccessReceiptNo').innerText = data.receiptNumber;
+        document.getElementById('mfsSuccessAmount').innerText = `৳ ${Number(data.amountPaidBdt).toLocaleString()}`;
+        document.getElementById('mfsSuccessDue').innerText = `৳ ${Number(data.remainingDueBdt).toLocaleString()}`;
+
+        document.getElementById('mfsStep3').classList.add('hidden');
+        document.getElementById('mfsStep4').classList.remove('hidden');
+
+        // Reload billing records and dues
+        loadPatientDuesAndBilling();
+        loadPatientClinicalRecords();
+      } catch (err) {
+        alertBox.innerText = 'Network error during transaction processing.';
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Confirm Payment</span><i class="fa-solid fa-check"></i>';
+      }
+    }
+
+    function viewCurrentMfsReceipt() {
+      if (currentLastReceiptNumber) {
+        closeMfsModal();
+        openReceiptDocModal(currentLastReceiptNumber);
+      }
+    }
+
+    async function openReceiptDocModal(receiptNumber) {
+      try {
+        const res = await authFetch(`/api/payments/receipts/${receiptNumber}`);
+        const data = await res.json();
+        if (!data.success || !data.document) {
+          alert('Unable to retrieve official receipt document.');
+          return;
+        }
+
+        const doc = data.document;
+        currentReceiptDoc = doc;
+
+        document.getElementById('recVoucherBadge').innerText = doc.receiptNumber;
+        document.getElementById('recDocNumber').innerText = doc.receiptNumber;
+        document.getElementById('recDocDate').innerText = `Date: ${new Date(doc.paymentDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+
+        document.getElementById('recPatientName').innerText = doc.patient.name;
+        document.getElementById('recPatientMeta').innerText = `${doc.patient.age || 'Adult'} Yrs / ${(doc.patient.gender || 'Unknown').toUpperCase()} • Phone: ${doc.patient.phone}`;
+        document.getElementById('recInvoiceRef').innerText = doc.invoiceNumber;
+
+        const statusTag = document.getElementById('recPaymentStatusTag');
+        statusTag.innerText = doc.invoiceSummary.paymentStatus;
+        if (doc.invoiceSummary.paymentStatus === 'PAID') {
+          statusTag.className = 'font-bold text-[10px] uppercase ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        } else {
+          statusTag.className = 'font-bold text-[10px] uppercase ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+        }
+
+        // Line items
+        const tbody = document.getElementById('recItemsTableBody');
+        if (doc.invoiceSummary.items && doc.invoiceSummary.items.length > 0) {
+          tbody.innerHTML = doc.invoiceSummary.items.map(it => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-medium text-slate-800">${it.item_name}</td>
+              <td class="py-2 px-3 text-center capitalize text-slate-500 font-mono text-[10px]">${it.item_type}</td>
+              <td class="py-2 px-3 text-center font-mono">${it.quantity}</td>
+              <td class="py-2 px-3 text-right font-mono">৳ ${Number(it.unit_price_bdt).toLocaleString()}</td>
+              <td class="py-2 px-3 text-right font-mono font-bold text-slate-900">৳ ${Number(it.line_total_bdt).toLocaleString()}</td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-3 text-center text-slate-400">Dental examination & procedure</td></tr>';
+        }
+
+        // Financial numbers
+        document.getElementById('recDocMethod').innerText = doc.payment.method;
+        document.getElementById('recDocTrxId').innerText = doc.payment.transactionReference || 'N/A';
+        document.getElementById('recDocCollector').innerText = `${doc.collector.name} (${doc.collector.role})`;
+        document.getElementById('recDocNotes').innerText = doc.payment.notes || '';
+
+        document.getElementById('recSubtotal').innerText = `৳ ${Number(doc.invoiceSummary.totalBdt).toLocaleString()}`;
+        document.getElementById('recDiscount').innerText = `- ৳ 0.00`;
+        document.getElementById('recNetTotal').innerText = `৳ ${Number(doc.invoiceSummary.totalBdt).toLocaleString()}`;
+        document.getElementById('recThisPaid').innerText = `৳ ${Number(doc.payment.amountBdt).toLocaleString()}`;
+        document.getElementById('recTotalPaid').innerText = `৳ ${Number(doc.invoiceSummary.totalPaidBdt).toLocaleString()}`;
+        document.getElementById('recRemainingDue').innerText = `৳ ${Number(doc.invoiceSummary.remainingDueBdt).toLocaleString()}`;
+
+        document.getElementById('billingReceiptModal').classList.remove('hidden');
+      } catch (err) {
+        alert('Network error retrieving receipt.');
+      }
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('billingReceiptModal').classList.add('hidden');
+    }
+
+    function shareBillingReceiptWhatsApp() {
+      if (!currentReceiptDoc) return;
+      const doc = currentReceiptDoc;
+      const msg = `🦷 SmileCare Dental (Bangladesh) Official Payment Receipt\nReceipt: ${doc.receiptNumber}\nInvoice: ${doc.invoiceNumber}\nPatient: ${doc.patient.name}\nAmount Paid: ৳ ${Number(doc.payment.amountBdt).toLocaleString()} via ${doc.payment.method}\nTrxID: ${doc.payment.transactionReference}\nRemaining Balance: ৳ ${Number(doc.invoiceSummary.remainingDueBdt).toLocaleString()}\nVerify at: ${window.location.origin}`;
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     async function handleLogout() {

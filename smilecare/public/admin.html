@@ -171,6 +171,46 @@
       </div>
     </div>
 
+    <!-- Clinic Invoicing & Counter Collections Desk (Step 6) -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mt-6">
+      <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-cash-register text-emerald-600"></i>
+            Clinic Invoicing & Counter Collection Desk (ক্যাশ ও পিওএস কাউন্টার)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Collect cash at reception counter, swipe POS debit/credit cards, and issue official DGHS payment receipt vouchers.</p>
+        </div>
+        <button onclick="loadClinicInvoices()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto border border-slate-200 cursor-pointer">
+          <i class="fa-solid fa-arrows-rotate"></i>
+          <span>Refresh Invoices</span>
+        </button>
+      </div>
+
+      <!-- Invoices Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-500 font-semibold uppercase tracking-wider border-b border-slate-200">
+            <tr>
+              <th class="py-3 px-4">Invoice #</th>
+              <th class="py-3 px-4">Date</th>
+              <th class="py-3 px-4">Patient Name & Phone</th>
+              <th class="py-3 px-4 text-right">Net Bill</th>
+              <th class="py-3 px-4 text-right">Paid Amount</th>
+              <th class="py-3 px-4 text-right">Outstanding Due</th>
+              <th class="py-3 px-4 text-center">Payment Status</th>
+              <th class="py-3 px-4 text-right">Counter Actions</th>
+            </tr>
+          </thead>
+          <tbody id="invoicesTableBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="8" class="py-8 text-center text-slate-400">Loading clinic invoices...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </main>
 
   <!-- ONBOARD DOCTOR MODAL -->
@@ -256,6 +296,228 @@
     </div>
   </div>
 
+  <!-- COUNTER PAYMENT COLLECTION MODAL (Reception / Cashier Desk) -->
+  <div id="counterCollectModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full p-6 sm:p-8 border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-cash-register text-emerald-600"></i>
+            Record Counter Collection
+          </h3>
+          <p class="text-xs text-slate-500">Collect cash, swipe POS card, or verify direct merchant transfer.</p>
+        </div>
+        <button onclick="closeCounterCollectModal()" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleCounterCollectSubmit(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="ccInvoiceId">
+
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Invoice Reference:</span>
+            <strong id="ccInvNum" class="font-mono text-slate-900"></strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Patient:</span>
+            <span id="ccPatientName" class="font-bold text-slate-800"></span>
+          </div>
+          <div class="flex justify-between border-t border-slate-200 pt-1">
+            <span class="text-amber-800 font-bold">Outstanding Balance:</span>
+            <strong id="ccDueAmount" class="font-mono text-amber-900 font-black text-sm"></strong>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Collection Amount (BDT) *</label>
+          <input type="number" id="ccAmount" step="1" min="1" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Payment Method *</label>
+          <select id="ccMethod" required class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900">
+            <option value="cash">Counter Cash Collection (ক্যাশ)</option>
+            <option value="card">POS Debit / Credit Card Swipe (পিওএস কার্ড)</option>
+            <option value="bkash">bKash Direct Merchant (বিকাশ মার্চেন্ট)</option>
+            <option value="nagad">Nagad Direct Merchant (নগদ মার্চেন্ট)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Transaction Ref / POS Slip #</label>
+          <input type="text" id="ccRef" placeholder="e.g. POS-SLIP-8921 or Cash Voucher" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono text-xs">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">Cashier Notes</label>
+          <input type="text" id="ccNotes" placeholder="Received at banani reception desk" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs">
+        </div>
+
+        <div id="ccAlert" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs"></div>
+
+        <button type="submit" id="btnSubmitCounter" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl shadow-md transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-receipt"></i>
+          <span>Confirm Collection & Issue Receipt</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- OFFICIAL DENTAL PAYMENT RECEIPT MODAL (Admin View) -->
+  <div id="adminReceiptModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-6 sm:p-8 max-h-[95vh] overflow-y-auto border border-slate-200">
+      
+      <!-- Top Action Bar -->
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 print:hidden">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-md">
+            Official Payment Receipt
+          </span>
+          <span id="admRecVoucherBadge" class="font-mono text-xs font-bold text-slate-600"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+            <i class="fa-solid fa-print"></i>
+            <span>Print</span>
+          </button>
+          <button onclick="shareAdminReceiptWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition flex items-center gap-1 cursor-pointer">
+            <i class="fa-brands fa-whatsapp"></i>
+            <span>Share</span>
+          </button>
+          <button onclick="closeAdminReceiptModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition cursor-pointer">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Printable Document Canvas -->
+      <div class="pt-4 space-y-4">
+        
+        <!-- Clinic Letterhead -->
+        <div class="flex justify-between items-start pb-4 border-b-2 border-slate-900">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-teal-600 text-white flex items-center justify-center font-black text-sm">🦷</span>
+              <h2 class="text-lg font-black text-slate-900 tracking-tight">SmileCare Dental Clinic Ltd.</h2>
+            </div>
+            <p class="text-[11px] text-slate-600 font-medium mt-0.5">Advanced Dental Surgery & Comprehensive Oral Healthcare</p>
+            <p class="text-[10px] text-slate-500 font-mono">DGHS Reg: DGHS-DNT-2024-8921 • Banani, Dhaka-1213</p>
+          </div>
+          <div class="text-right">
+            <strong class="font-black text-base text-teal-800 uppercase tracking-wider block">MONEY RECEIPT</strong>
+            <span id="admRecDocNumber" class="font-mono font-bold text-xs text-slate-800 block">REC-2026-0001</span>
+            <span id="admRecDocDate" class="text-[10px] text-slate-500 block"></span>
+          </div>
+        </div>
+
+        <!-- Patient & Invoice Meta -->
+        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Received With Thanks From</span>
+            <strong id="admRecPatientName" class="text-slate-900 text-sm font-extrabold block"></strong>
+            <span id="admRecPatientMeta" class="text-slate-600 text-[11px] font-mono"></span>
+          </div>
+          <div class="text-right space-y-0.5">
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Invoice Reference:</span>
+              <strong id="admRecInvoiceRef" class="font-mono text-slate-900 text-xs ml-1"></strong>
+            </div>
+            <div>
+              <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Payment Status:</span>
+              <span id="admRecPaymentStatusTag" class="font-bold text-[10px] uppercase ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">PAID</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Itemized Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-extrabold">
+              <tr>
+                <th class="py-2.5 px-3">Description / Clinical Service</th>
+                <th class="py-2.5 px-3 text-center">Type</th>
+                <th class="py-2.5 px-3 text-center">Qty</th>
+                <th class="py-2.5 px-3 text-right">Unit Price</th>
+                <th class="py-2.5 px-3 text-right">Line Total</th>
+              </tr>
+            </thead>
+            <tbody id="admRecItemsTableBody" class="divide-y divide-slate-100">
+              <!-- Dynamically populated line items -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Financial Breakdown & Payment Particulars -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          
+          <!-- Payment Particulars -->
+          <div class="p-3 bg-teal-50/50 rounded-xl border border-teal-200 text-xs space-y-1.5">
+            <span class="text-[10px] font-black uppercase tracking-wider text-teal-800 block">Payment Particulars</span>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Payment Method:</span>
+              <strong id="admRecDocMethod" class="font-bold text-teal-900"></strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Transaction Reference:</span>
+              <strong id="admRecDocTrxId" class="font-mono text-slate-900"></strong>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-600">Collected By:</span>
+              <span id="admRecDocCollector" class="font-medium text-slate-700"></span>
+            </div>
+            <p id="admRecDocNotes" class="text-[10px] text-slate-500 italic pt-1"></p>
+          </div>
+
+          <!-- Totals -->
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between text-slate-600">
+              <span>Gross Subtotal:</span>
+              <span id="admRecSubtotal" class="font-mono font-bold"></span>
+            </div>
+            <div class="flex justify-between text-rose-600">
+              <span>Discount Allowed:</span>
+              <span id="admRecDiscount" class="font-mono font-bold"></span>
+            </div>
+            <div class="flex justify-between text-slate-900 font-extrabold text-sm border-t border-slate-200 pt-1.5">
+              <span>Net Bill Total:</span>
+              <span id="admRecNetTotal" class="font-mono text-teal-800"></span>
+            </div>
+            <div class="flex justify-between text-emerald-700 font-bold">
+              <span>This Receipt Amount:</span>
+              <span id="admRecThisPaid" class="font-mono font-black text-sm"></span>
+            </div>
+            <div class="flex justify-between text-slate-700 font-medium border-t border-dashed border-slate-200 pt-1">
+              <span>Total Paid to Date:</span>
+              <span id="admRecTotalPaid" class="font-mono"></span>
+            </div>
+            <div class="flex justify-between text-amber-900 font-bold">
+              <span>Outstanding Due:</span>
+              <span id="admRecRemainingDue" class="font-mono"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seal & Signature -->
+        <div class="pt-6 flex justify-between items-end border-t border-slate-200">
+          <div class="text-[9px] text-slate-400 space-y-0.5">
+            <p>1. Computer-generated receipt; valid without manual signature if verified online.</p>
+            <p>2. Keep this receipt for tax rebate and dental insurance claims.</p>
+          </div>
+          <div class="text-center min-w-[140px]">
+            <div class="border-b border-slate-800 pb-1">
+              <span id="admRecSignatureLine" class="font-serif italic text-xs font-bold text-slate-800">Authorized Cashier</span>
+            </div>
+            <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider block mt-0.5">SmileCare Accounts</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
   <script>
     function authFetch(url, options = {}) {
       const token = localStorage.getItem('smilecare_token');
@@ -282,6 +544,7 @@
         if (data.success) {
           showAdminDashboard(data.stats);
           loadDoctors();
+          loadClinicInvoices();
         } else {
           showAdminLogin();
         }
@@ -464,6 +727,231 @@
           alert(data.error || 'Failed to update doctor.');
         }
       } catch (e) {}
+    }
+
+    // ==============================================
+    // STEP 6: CLINIC BILLING & CASHIER COUNTER DESK
+    // ==============================================
+    let currentAdminReceiptDoc = null;
+
+    async function loadClinicInvoices() {
+      const tbody = document.getElementById('invoicesTableBody');
+      try {
+        const res = await authFetch('/api/payments/all-invoices');
+        const data = await res.json();
+        if (!data.success || !data.invoices || !data.invoices.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No clinic invoices generated yet.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = data.invoices.map(inv => {
+          const due = Number(inv.due_amount_bdt || 0);
+          const hasDue = due > 0;
+          let statusBadge = `<span class="bg-emerald-100 text-emerald-800 font-extrabold px-2 py-0.5 rounded text-[10px] uppercase">PAID</span>`;
+          if (inv.payment_status === 'partially_paid') {
+            statusBadge = `<span class="bg-amber-100 text-amber-800 font-extrabold px-2 py-0.5 rounded text-[10px] uppercase">PARTIAL</span>`;
+          } else if (inv.payment_status === 'unpaid') {
+            statusBadge = `<span class="bg-rose-100 text-rose-800 font-extrabold px-2 py-0.5 rounded text-[10px] uppercase">UNPAID</span>`;
+          }
+
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3 px-4 font-mono font-bold text-slate-900">${inv.invoice_number}</td>
+              <td class="py-3 px-4 text-slate-600">${new Date(inv.created_at).toLocaleDateString('en-GB')}</td>
+              <td class="py-3 px-4">
+                <strong class="text-slate-900 block">${inv.patient_name}</strong>
+                <span class="font-mono text-[11px] text-slate-500">${inv.patient_phone}</span>
+              </td>
+              <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">৳ ${Number(inv.total_bdt).toLocaleString()}</td>
+              <td class="py-3 px-4 text-right font-mono text-emerald-700 font-bold">৳ ${Number(inv.paid_amount_bdt).toLocaleString()}</td>
+              <td class="py-3 px-4 text-right font-mono ${hasDue ? 'text-amber-800 font-black' : 'text-slate-400'}">৳ ${due.toLocaleString()}</td>
+              <td class="py-3 px-4 text-center">${statusBadge}</td>
+              <td class="py-3 px-4 text-right">
+                <div class="flex items-center justify-end gap-1.5">
+                  ${hasDue ? `
+                    <button onclick="openCounterCollectModal(${inv.id}, '${inv.invoice_number}', '${inv.patient_name.replace(/'/g, "\\'")}', ${due})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-2.5 py-1 rounded-lg transition flex items-center gap-1 cursor-pointer">
+                      <i class="fa-solid fa-money-bill-wave"></i>
+                      <span>Collect</span>
+                    </button>
+                  ` : ''}
+                  <button onclick="fetchLatestInvoiceReceipt(${inv.id})" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-2.5 py-1 rounded-lg border border-slate-200 transition flex items-center gap-1 cursor-pointer" title="View Latest Receipt">
+                    <i class="fa-solid fa-receipt text-teal-600"></i>
+                    <span>Receipt</span>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-rose-500">Failed to load invoices.</td></tr>`;
+      }
+    }
+
+    function openCounterCollectModal(invoiceId, invoiceNumber, patientName, due) {
+      document.getElementById('ccInvoiceId').value = invoiceId;
+      document.getElementById('ccInvNum').innerText = invoiceNumber;
+      document.getElementById('ccPatientName').innerText = patientName;
+      document.getElementById('ccDueAmount').innerText = `৳ ${Number(due).toLocaleString()}`;
+      
+      const amtInput = document.getElementById('ccAmount');
+      amtInput.value = due;
+      amtInput.max = due;
+
+      document.getElementById('ccRef').value = '';
+      document.getElementById('ccNotes').value = '';
+      document.getElementById('ccAlert').classList.add('hidden');
+      document.getElementById('counterCollectModal').classList.remove('hidden');
+    }
+
+    function closeCounterCollectModal() {
+      document.getElementById('counterCollectModal').classList.add('hidden');
+    }
+
+    async function handleCounterCollectSubmit(e) {
+      e.preventDefault();
+      const invoiceId = document.getElementById('ccInvoiceId').value;
+      const amount = parseFloat(document.getElementById('ccAmount').value);
+      const paymentMethod = document.getElementById('ccMethod').value;
+      const transactionReference = document.getElementById('ccRef').value.trim();
+      const notes = document.getElementById('ccNotes').value.trim();
+      const alertBox = document.getElementById('ccAlert');
+      alertBox.classList.add('hidden');
+
+      if (isNaN(amount) || amount <= 0) {
+        alertBox.innerText = 'Please specify a valid collection amount.';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitCounter');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Recording Payment...</span>';
+
+      try {
+        const res = await authFetch('/api/payments/counter', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            invoiceId,
+            amount,
+            paymentMethod,
+            transactionReference,
+            notes
+          })
+        });
+
+        const data = await res.json();
+        if (!data.success) {
+          alertBox.innerText = data.error || 'Failed to record counter payment.';
+          alertBox.classList.remove('hidden');
+          return;
+        }
+
+        closeCounterCollectModal();
+        loadClinicInvoices();
+        loadStats();
+
+        // Immediately open official receipt
+        if (data.receiptNumber) {
+          openAdminReceiptModal(data.receiptNumber);
+        }
+      } catch (err) {
+        alertBox.innerText = 'Network error recording counter payment.';
+        alertBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-receipt"></i><span>Confirm Collection & Issue Receipt</span>';
+      }
+    }
+
+    async function fetchLatestInvoiceReceipt(invoiceId) {
+      try {
+        const res = await authFetch(`/api/payments/invoices/${invoiceId}`);
+        const data = await res.json();
+        if (data.success && data.invoice && data.invoice.payments && data.invoice.payments.length > 0) {
+          const latestReceiptNo = data.invoice.payments[0].receipt_number;
+          openAdminReceiptModal(latestReceiptNo);
+        } else {
+          alert('No payment receipt recorded yet for this invoice. Collect cash or MFS first.');
+        }
+      } catch (err) {
+        alert('Network error fetching invoice details.');
+      }
+    }
+
+    async function openAdminReceiptModal(receiptNumber) {
+      try {
+        const res = await authFetch(`/api/payments/receipts/${receiptNumber}`);
+        const data = await res.json();
+        if (!data.success || !data.document) {
+          alert('Unable to retrieve official receipt document.');
+          return;
+        }
+
+        const doc = data.document;
+        currentAdminReceiptDoc = doc;
+
+        document.getElementById('admRecVoucherBadge').innerText = doc.receiptNumber;
+        document.getElementById('admRecDocNumber').innerText = doc.receiptNumber;
+        document.getElementById('admRecDocDate').innerText = `Date: ${new Date(doc.paymentDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`;
+
+        document.getElementById('admRecPatientName').innerText = doc.patient.name;
+        document.getElementById('admRecPatientMeta').innerText = `${doc.patient.age || 'Adult'} Yrs / ${(doc.patient.gender || 'Unknown').toUpperCase()} • Phone: ${doc.patient.phone}`;
+        document.getElementById('admRecInvoiceRef').innerText = doc.invoiceNumber;
+
+        const statusTag = document.getElementById('admRecPaymentStatusTag');
+        statusTag.innerText = doc.invoiceSummary.paymentStatus;
+        if (doc.invoiceSummary.paymentStatus === 'PAID') {
+          statusTag.className = 'font-bold text-[10px] uppercase ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        } else {
+          statusTag.className = 'font-bold text-[10px] uppercase ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+        }
+
+        // Line items
+        const tbody = document.getElementById('admRecItemsTableBody');
+        if (doc.invoiceSummary.items && doc.invoiceSummary.items.length > 0) {
+          tbody.innerHTML = doc.invoiceSummary.items.map(it => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-3 font-medium text-slate-800">${it.item_name}</td>
+              <td class="py-2 px-3 text-center capitalize text-slate-500 font-mono text-[10px]">${it.item_type}</td>
+              <td class="py-2 px-3 text-center font-mono">${it.quantity}</td>
+              <td class="py-2 px-3 text-right font-mono">৳ ${Number(it.unit_price_bdt).toLocaleString()}</td>
+              <td class="py-2 px-3 text-right font-mono font-bold text-slate-900">৳ ${Number(it.line_total_bdt).toLocaleString()}</td>
+            </tr>
+          `).join('');
+        } else {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-3 text-center text-slate-400">Dental examination & procedure</td></tr>';
+        }
+
+        // Financial numbers
+        document.getElementById('admRecDocMethod').innerText = doc.payment.method;
+        document.getElementById('admRecDocTrxId').innerText = doc.payment.transactionReference || 'N/A';
+        document.getElementById('admRecDocCollector').innerText = `${doc.collector.name} (${doc.collector.role})`;
+        document.getElementById('admRecDocNotes').innerText = doc.payment.notes || '';
+
+        document.getElementById('admRecSubtotal').innerText = `৳ ${Number(doc.invoiceSummary.totalBdt).toLocaleString()}`;
+        document.getElementById('admRecDiscount').innerText = `- ৳ 0.00`;
+        document.getElementById('admRecNetTotal').innerText = `৳ ${Number(doc.invoiceSummary.totalBdt).toLocaleString()}`;
+        document.getElementById('admRecThisPaid').innerText = `৳ ${Number(doc.payment.amountBdt).toLocaleString()}`;
+        document.getElementById('admRecTotalPaid').innerText = `৳ ${Number(doc.invoiceSummary.totalPaidBdt).toLocaleString()}`;
+        document.getElementById('admRecRemainingDue').innerText = `৳ ${Number(doc.invoiceSummary.remainingDueBdt).toLocaleString()}`;
+
+        document.getElementById('adminReceiptModal').classList.remove('hidden');
+      } catch (err) {
+        alert('Network error retrieving receipt.');
+      }
+    }
+
+    function closeAdminReceiptModal() {
+      document.getElementById('adminReceiptModal').classList.add('hidden');
+    }
+
+    function shareAdminReceiptWhatsApp() {
+      if (!currentAdminReceiptDoc) return;
+      const doc = currentAdminReceiptDoc;
+      const msg = `🦷 SmileCare Dental (Bangladesh) Official Payment Receipt\nReceipt: ${doc.receiptNumber}\nInvoice: ${doc.invoiceNumber}\nPatient: ${doc.patient.name}\nAmount Paid: ৳ ${Number(doc.payment.amountBdt).toLocaleString()} via ${doc.payment.method}\nTrxID: ${doc.payment.transactionReference}\nRemaining Balance: ৳ ${Number(doc.invoiceSummary.remainingDueBdt).toLocaleString()}\nVerify at: ${window.location.origin}`;
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     async function handleLogout() {
