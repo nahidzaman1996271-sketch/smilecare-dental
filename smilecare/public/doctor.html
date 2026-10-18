@@ -1452,8 +1452,18 @@
       mobile: { bg: 'bg-red-100 text-red-900 border-2 border-red-500 font-bold', icon: 'fa-arrows-left-right', badge: 'bg-red-100 text-red-900' }
     };
 
+    function getDoctorToken() {
+      const docToken = localStorage.getItem('smilecare_doctor_token');
+      if (docToken) return docToken;
+      const role = localStorage.getItem('smilecare_role');
+      if (role === 'doctor') {
+        return localStorage.getItem('smilecare_token');
+      }
+      return null;
+    }
+
     function authFetch(url, options = {}) {
-      const token = localStorage.getItem('smilecare_token');
+      const token = getDoctorToken();
       const headers = { ...(options.headers || {}) };
       if (token) {
         headers['Authorization'] = 'Bearer ' + token;
@@ -1501,6 +1511,7 @@
           return;
         }
 
+        localStorage.setItem('smilecare_doctor_token', data.token);
         localStorage.setItem('smilecare_token', data.token);
         localStorage.setItem('smilecare_role', data.user.role);
 
@@ -1516,9 +1527,17 @@
 
     async function loadDoctorProfile() {
       try {
+        const token = getDoctorToken();
+        if (!token) {
+          document.getElementById('doctorWorkspaceSection').classList.add('hidden');
+          document.getElementById('doctorLoginSection').classList.remove('hidden');
+          return;
+        }
+
         const res = await authFetch('/api/doctor/profile');
         if (res.status === 401 || res.status === 403) {
-          // Show doctor login section, hide workspace
+          // Clear mismatched token and prompt doctor login
+          localStorage.removeItem('smilecare_doctor_token');
           document.getElementById('doctorWorkspaceSection').classList.add('hidden');
           document.getElementById('doctorLoginSection').classList.remove('hidden');
           return;
@@ -1581,6 +1600,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ status: newStatus })
         });
+        if (res.status === 401 || res.status === 403) {
+          alert('Doctor session required. Please sign in with doctor credentials.');
+          document.getElementById('doctorWorkspaceSection').classList.add('hidden');
+          document.getElementById('doctorLoginSection').classList.remove('hidden');
+          return;
+        }
         const data = await res.json();
         if (data.success) {
           highlightActiveStatusButton(newStatus);
@@ -2588,6 +2613,7 @@
     }
 
     async function handleLogout() {
+      localStorage.removeItem('smilecare_doctor_token');
       localStorage.removeItem('smilecare_token');
       localStorage.removeItem('smilecare_role');
       try {

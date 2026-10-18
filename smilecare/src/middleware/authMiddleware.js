@@ -8,17 +8,19 @@ const db = require('../db/connection');
 function authenticate(req, res, next) {
   let token = null;
 
-  // 1. Check HttpOnly cookie
-  if (req.cookies && req.cookies.tok) {
-    token = req.cookies.tok;
-  } else if (req.headers.cookie) {
-    const match = req.headers.cookie.split(/;\s*/).find(c => c.startsWith('tok='));
-    if (match) token = match.split('=')[1];
+  // 1. Check Authorization header FIRST (explicit token from client portal)
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    token = req.headers.authorization.slice(7).trim();
   }
 
-  // 2. Check Authorization header
-  if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
-    token = req.headers.authorization.slice(7);
+  // 2. Fall back to HttpOnly cookie if no Bearer header is present
+  if (!token) {
+    if (req.cookies && req.cookies.tok) {
+      token = req.cookies.tok;
+    } else if (req.headers.cookie) {
+      const match = req.headers.cookie.split(/;\s*/).find(c => c.startsWith('tok='));
+      if (match) token = match.split('=')[1];
+    }
   }
 
   if (!token) {

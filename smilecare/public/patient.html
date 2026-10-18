@@ -1281,8 +1281,18 @@
     let doctorsList = [];
     let allAppointments = [];
 
+    function getPatientToken() {
+      const patToken = localStorage.getItem('smilecare_patient_token');
+      if (patToken) return patToken;
+      const role = localStorage.getItem('smilecare_role');
+      if (role === 'patient') {
+        return localStorage.getItem('smilecare_token');
+      }
+      return null;
+    }
+
     function authFetch(url, options = {}) {
-      const token = localStorage.getItem('smilecare_token');
+      const token = getPatientToken();
       const headers = { ...(options.headers || {}) };
       if (token) {
         headers['Authorization'] = 'Bearer ' + token;
@@ -1404,6 +1414,7 @@
           });
           const regData = await regRes.json();
           if (regData.success) {
+            localStorage.setItem('smilecare_patient_token', regData.token);
             localStorage.setItem('smilecare_token', regData.token);
             localStorage.setItem('smilecare_role', 'patient');
             await loadPatientProfile();
@@ -1411,6 +1422,7 @@
           }
         }
 
+        localStorage.setItem('smilecare_patient_token', data.token);
         localStorage.setItem('smilecare_token', data.token);
         localStorage.setItem('smilecare_role', 'patient');
         await loadPatientProfile();
@@ -2678,6 +2690,7 @@
     }
 
     async function handleLogout() {
+      localStorage.removeItem('smilecare_patient_token');
       localStorage.removeItem('smilecare_token');
       localStorage.removeItem('smilecare_role');
       localStorage.removeItem('smilecare_phone');

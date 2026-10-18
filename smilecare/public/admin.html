@@ -828,8 +828,18 @@
   </div>
 
   <script>
+    function getAdminToken() {
+      const admToken = localStorage.getItem('smilecare_admin_token');
+      if (admToken) return admToken;
+      const role = localStorage.getItem('smilecare_role');
+      if (role === 'admin') {
+        return localStorage.getItem('smilecare_token');
+      }
+      return null;
+    }
+
     function authFetch(url, options = {}) {
-      const token = localStorage.getItem('smilecare_token');
+      const token = getAdminToken();
       const headers = { ...(options.headers || {}) };
       if (token) {
         headers['Authorization'] = 'Bearer ' + token;
@@ -1208,6 +1218,7 @@
           return;
         }
 
+        localStorage.setItem('smilecare_admin_token', data.token);
         localStorage.setItem('smilecare_token', data.token);
         localStorage.setItem('smilecare_role', 'admin');
         await checkAdminAuth();
@@ -1565,6 +1576,7 @@
       try {
         await authFetch('/api/auth/logout', { method: 'POST' });
       } catch (e) {}
+      localStorage.removeItem('smilecare_admin_token');
       localStorage.removeItem('smilecare_token');
       localStorage.removeItem('smilecare_role');
       showAdminLogin();
