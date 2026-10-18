@@ -15,6 +15,8 @@ function seedDemoData() {
 
   const passwordHash = bcrypt.hashSync('Doctor@123', 10);
   const patientHash = bcrypt.hashSync('Patient@123', 10);
+  const adminUser = db.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").get();
+  const adminId = adminUser ? adminUser.id : 1;
 
   db.transaction(() => {
     // -------------------------------------------------------------
@@ -60,6 +62,7 @@ function seedDemoData() {
     ];
 
     const doctorIds = [];
+    const doctorUserIds = [];
 
     for (const d of doctorsData) {
       let user = db.prepare('SELECT id FROM users WHERE phone = ?').get(d.phone);
@@ -87,6 +90,7 @@ function seedDemoData() {
         docId = doc.id;
       }
       doctorIds.push(docId);
+      doctorUserIds.push(userId);
 
       // Seed weekly schedules (Sat to Thu: 10:00 to 18:00, lunch break 13:00 to 14:00)
       const insertSched = db.prepare(`
@@ -436,8 +440,8 @@ function seedDemoData() {
       { user_id: adminId, action: 'create', entity: 'doctor_account', id: doctorIds[0], ip: '127.0.0.1', details: { doctor: 'Dr. Tanvir Ahmed', bmdc: 'BMDC-A-48921' } },
       { user_id: adminId, action: 'create', entity: 'doctor_account', id: doctorIds[1], ip: '127.0.0.1', details: { doctor: 'Dr. Nusrat Jahan', bmdc: 'BMDC-A-51204' } },
       { user_id: adminId, action: 'create', entity: 'doctor_account', id: doctorIds[2], ip: '127.0.0.1', details: { doctor: 'Dr. Arifur Rahman', bmdc: 'BMDC-A-39844' } },
-      { user_id: doctorIds[2], action: 'create', entity: 'dental_chart', id: visit1Id, ip: '192.168.1.104', details: { teeth_recorded: 4, patient_phone: '01712345678' } },
-      { user_id: doctorIds[2], action: 'create', entity: 'prescription', id: presc1Id || 1, ip: '192.168.1.104', details: { qr: qrCode1, allergy_override_acknowledged: true } },
+      { user_id: doctorUserIds[2] || adminId, action: 'create', entity: 'dental_chart', id: visit1Id, ip: '192.168.1.104', details: { teeth_recorded: 4, patient_phone: '01712345678' } },
+      { user_id: doctorUserIds[2] || adminId, action: 'create', entity: 'prescription', id: presc1Id || 1, ip: '192.168.1.104', details: { qr: qrCode1, allergy_override_acknowledged: true } },
       { user_id: adminId, action: 'create', entity: 'invoice', id: inv1Id || 1, ip: '127.0.0.1', details: { invoice_number: 'INV-2026-0001', amount: 5500 } },
       { user_id: adminId, action: 'update', entity: 'invoice', id: inv1Id || 1, ip: '127.0.0.1', details: { payment: 'paid', settled_via: ['bkash', 'cash'] } }
     ];

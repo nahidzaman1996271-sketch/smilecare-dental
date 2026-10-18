@@ -87,8 +87,9 @@ async function runStep5Tests() {
 
     // Create a clinical visit for this patient
     const proc = clinicalService.listProcedures()[0]; // Root Canal Treatment
+    const docId = docLogin.doctorProfile?.id || docLogin.user?.doctorId || 1;
     const visit = clinicalService.createVisit({
-      doctorId: docLogin.user.doctorId || 1,
+      doctorId: docId,
       patientId: patientUserId,
       chiefComplaint: 'Severe spontaneous throbbing pain in lower left molar',
       examinationNotes: 'Deep occlusal dentinal caries, non-vital on electric pulp test',

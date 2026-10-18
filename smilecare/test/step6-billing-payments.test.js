@@ -229,21 +229,26 @@ async function runStep6Tests() {
     // Test 6: Multi-Sitting Treatment Plan Dues Breakdown
     // =========================================================================
     console.log('\n▶ Test 6: Multi-Sitting Treatment Plan Dues Breakdown');
+    const docRow = db.prepare("SELECT id FROM doctors LIMIT 1").get();
+    const procRow = db.prepare("SELECT id FROM procedures LIMIT 1").get();
+    const testDocId = docRow ? docRow.id : 1;
+    const testProcId = procRow ? procRow.id : 1;
+
     const planRes = db.prepare(`
       INSERT INTO treatment_plans (patient_id, doctor_id, title, total_estimated_cost_bdt, total_sittings, current_sitting, status)
-      VALUES (?, 1, 'Endodontic Therapy - Mandibular Molar', 4500.00, 3, 2, 'in_progress')
-    `).run(testPatientId);
+      VALUES (?, ?, 'Endodontic Therapy - Mandibular Molar', 4500.00, 3, 2, 'in_progress')
+    `).run(testPatientId, testDocId);
     const planId = planRes.lastInsertRowid;
 
     const sit1 = db.prepare(`
       INSERT INTO treatment_sittings (treatment_plan_id, sitting_number, procedure_id, status, cost_bdt, clinical_notes)
-      VALUES (?, 1, 1, 'completed', 2000.00, 'Canal extirpation')
-    `).run(planId);
+      VALUES (?, 1, ?, 'completed', 2000.00, 'Canal extirpation')
+    `).run(planId, testProcId);
 
     const sit2 = db.prepare(`
       INSERT INTO treatment_sittings (treatment_plan_id, sitting_number, procedure_id, status, cost_bdt, clinical_notes)
-      VALUES (?, 2, 1, 'pending', 1500.00, 'Canal obturation')
-    `).run(planId);
+      VALUES (?, 2, ?, 'pending', 1500.00, 'Canal obturation')
+    `).run(planId, testProcId);
 
     paymentGateway.createInvoice({
       patientId: testPatientId,

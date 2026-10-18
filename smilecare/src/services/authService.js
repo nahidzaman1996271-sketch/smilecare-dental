@@ -309,6 +309,8 @@ async function loginWithCredentials(identifier, password, reqMeta = {}) {
       phone: user.phone,
       email: user.email,
       name: profileName,
+      doctorId: doctorProfile ? doctorProfile.id : undefined,
+      patientId: patientProfile ? patientProfile.id : undefined,
       mustChangePassword: Boolean(user.must_change_password)
     },
     doctorProfile,

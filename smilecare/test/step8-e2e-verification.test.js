@@ -127,6 +127,8 @@ async function runStep8MasterTest() {
     // -----------------------------------------------------------------
     console.log('\n▶ Test 5: Concurrency-Safe Appointment Booking');
     const bookDate = '2026-11-15';
+    // Ensure test date is clean for idempotent runs
+    try { db.prepare("DELETE FROM appointments WHERE appointment_date = ? AND doctor_id = ?").run(bookDate, targetDoc.id); } catch(e) {}
     const slotsRes = await makeRequest('GET', `/api/booking/slots?doctorId=${targetDoc.id}&date=${bookDate}`);
     assert.strictEqual(slotsRes.status, 200);
     const availableSlot = slotsRes.body.slots.find(s => s.isAvailable);

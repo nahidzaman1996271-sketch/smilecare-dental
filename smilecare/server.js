@@ -3,6 +3,7 @@ const cookieParser = require('cookie-parser');
 const path = require('path');
 const config = require('./src/config');
 const { runMigrations } = require('./src/db/migrate');
+const { pullFromTurso, triggerCloudSync } = require('./src/db/tursoClient');
 
 // Initialize database schema and base seed
 try {
@@ -17,6 +18,9 @@ try {
     seedDemoData();
     console.log('[SmileCare] Initial demonstration clinical records seeded.');
   }
+
+  // Restore latest persistent records from Turso Cloud if available
+  pullFromTurso().catch(e => console.warn('[Turso Sync Notice]', e.message));
 } catch (err) {
   console.error('[SmileCare DB Error]', err);
   process.exit(1);
@@ -24,6 +28,18 @@ try {
 
 const app = express();
 app.set('trust proxy', 1);
+
+// Auto-sync write operations to Turso Cloud for permanent persistence across deployments
+app.use((req, res, next) => {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && req.path.startsWith('/api/')) {
+    res.on('finish', () => {
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        triggerCloudSync();
+      }
+    });
+  }
+  next();
+});
 
 // Standard HTTP middleware
 app.use(express.json({ limit: '1mb' }));
