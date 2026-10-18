@@ -30,15 +30,81 @@
     <p class="text-xs text-slate-400 mt-1">Ministry of Health & DGHS Licensed Dental Healthcare Facility • Dhaka, Bangladesh</p>
   </header>
 
-  <!-- Verification Card -->
+  <!-- Main Container -->
   <main class="max-w-xl mx-auto w-full flex-1">
-    <div id="loadingState" class="bg-slate-800/80 border border-slate-700 rounded-3xl p-8 text-center backdrop-blur-sm shadow-2xl">
+
+    <!-- 1. Search / Manual Entry State (Default when no code in URL) -->
+    <div id="searchState" class="bg-slate-800/80 border border-slate-700/80 rounded-3xl p-6 sm:p-8 backdrop-blur-sm shadow-2xl space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 rounded-2xl flex items-center justify-center text-xl mx-auto shadow-md">
+          <i class="fa-solid fa-qrcode"></i>
+        </div>
+        <h2 class="text-lg font-bold text-white">Prescription & Document Authenticator</h2>
+        <p class="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+          Scan the SVG QR code on any printed or digital SmileCare prescription, or manually enter the verification reference code below to authenticate the doctor's BMDC registration and clinical record.
+        </p>
+      </div>
+
+      <!-- Search Bar -->
+      <form id="verifyForm" onsubmit="event.preventDefault(); handleManualVerify();" class="space-y-3">
+        <label for="manualCodeInput" class="block text-xs font-bold text-slate-300">Enter Verification Code</label>
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input type="text" id="manualCodeInput" placeholder="e.g. SCD-RX-3A925E-DWE1T" 
+            class="w-full pl-11 pr-4 py-3 bg-slate-900 border border-slate-700 focus:border-cyan-400 rounded-xl text-sm text-white placeholder-slate-500 outline-none font-mono transition shadow-inner" />
+        </div>
+        <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3 rounded-xl text-sm transition shadow-lg flex items-center justify-center gap-2">
+          <i class="fa-solid fa-shield-check"></i>
+          <span>Verify Document Authenticity</span>
+        </button>
+      </form>
+
+      <!-- Demo Codes Quick Pick -->
+      <div class="border-t border-slate-700/60 pt-4">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-flask text-cyan-400"></i>
+          <span>Click to Test With Demo Seeded Codes:</span>
+        </span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <button type="button" onclick="quickVerify('SCD-RX-3A925E-DWE1T')" class="text-left p-3 rounded-xl bg-slate-900/60 hover:bg-slate-700/60 border border-slate-700 hover:border-cyan-500 transition group">
+            <div class="font-bold text-cyan-300 group-hover:text-cyan-200 font-mono text-[11px] flex items-center justify-between">
+              <span>SCD-RX-3A925E-DWE1T</span>
+              <i class="fa-solid fa-arrow-right opacity-0 group-hover:opacity-100 transition text-[10px]"></i>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Dr. Arifur Rahman • Endodontics (RCT)</div>
+          </button>
+          <button type="button" onclick="quickVerify('SCD-RX-5920D0-DWA0F')" class="text-left p-3 rounded-xl bg-slate-900/60 hover:bg-slate-700/60 border border-slate-700 hover:border-cyan-500 transition group">
+            <div class="font-bold text-cyan-300 group-hover:text-cyan-200 font-mono text-[11px] flex items-center justify-between">
+              <span>SCD-RX-5920D0-DWA0F</span>
+              <i class="fa-solid fa-arrow-right opacity-0 group-hover:opacity-100 transition text-[10px]"></i>
+            </div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Dr. Tanvir Ahmed • Oral Surgery</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compliance Info Card -->
+      <div class="bg-cyan-950/30 border border-cyan-800/40 rounded-2xl p-4 text-xs space-y-2">
+        <div class="font-semibold text-cyan-300 flex items-center gap-2">
+          <i class="fa-solid fa-stamp"></i>
+          <span>Bangladesh Healthcare Transparency Standard</span>
+        </div>
+        <ul class="text-[11px] text-slate-400 space-y-1.5 list-disc pl-4">
+          <li><strong>BMDC Doctor Validation:</strong> Real-time lookup against licensed dental practitioners in Bangladesh.</li>
+          <li><strong>HMAC-SHA256 Digital Seal:</strong> Cryptographically guarantees prescription details haven't been modified.</li>
+          <li><strong>Pharmacy Dispensation:</strong> Dispensing chemists can verify authentic clinical origin before dispensing medicines.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 2. Loading State -->
+    <div id="loadingState" class="hidden bg-slate-800/80 border border-slate-700 rounded-3xl p-8 text-center backdrop-blur-sm shadow-2xl">
       <div class="w-12 h-12 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-      <p class="text-sm font-semibold text-slate-300">Querying SmileCare Blockchain/EHR Verification Ledger...</p>
+      <p class="text-sm font-semibold text-slate-300">Querying SmileCare Verification Ledger...</p>
       <p class="text-xs text-slate-500 mt-1">Verifying cryptographic digital seal & BMDC license integrity</p>
     </div>
 
-    <!-- Verified Container (Hidden initially) -->
+    <!-- 3. Verified State Container -->
     <div id="verifiedState" class="hidden bg-slate-800/90 border border-emerald-500/30 rounded-3xl p-6 sm:p-8 backdrop-blur-md shadow-2xl space-y-6">
       
       <!-- Status Badge -->
@@ -108,22 +174,33 @@
         <p id="digitalSeal" class="font-mono text-[10px] text-slate-500 break-all"></p>
       </div>
 
-      <!-- Action Button -->
-      <a href="/" class="block w-full text-center bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-bold py-3 rounded-xl text-xs transition shadow-lg">
-        Visit SmileCare Dental Portal
-      </a>
+      <!-- Action Buttons -->
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="resetSearch()" class="w-full text-center bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-xl text-xs transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Verify Another
+        </button>
+        <a href="/" class="block w-full text-center bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold py-3 rounded-xl text-xs transition shadow-lg">
+          <i class="fa-solid fa-house mr-1"></i> Clinic Home
+        </a>
+      </div>
     </div>
 
-    <!-- Error State -->
+    <!-- 4. Error State -->
     <div id="errorState" class="hidden bg-slate-800/90 border border-rose-500/50 rounded-3xl p-8 text-center backdrop-blur-md shadow-2xl space-y-4">
       <div class="w-14 h-14 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center text-2xl mx-auto shadow-md">
         <i class="fa-solid fa-triangle-exclamation"></i>
       </div>
       <h3 class="text-lg font-bold text-white">Verification Failed</h3>
       <p id="errorMessage" class="text-xs text-rose-300">The scanned verification code is invalid, expired, or does not match any official clinical record issued by SmileCare Dental.</p>
-      <a href="/" class="inline-block mt-4 text-xs text-cyan-400 hover:text-cyan-300 underline">
-        Return to SmileCare Dental Home
-      </a>
+      
+      <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button onclick="resetSearch()" class="w-full sm:w-auto px-6 py-2.5 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-semibold transition">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Try Another Code
+        </button>
+        <a href="/" class="w-full sm:w-auto px-6 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 rounded-xl text-xs font-bold transition">
+          Return to Clinic Home
+        </a>
+      </div>
     </div>
 
   </main>
@@ -134,7 +211,7 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      // Extract QR code from URL path: /verify/:qrCode or ?code=...
+      // Check if code was passed in URL (/verify/:qrCode or ?code=...)
       const pathParts = window.location.pathname.split('/');
       let qrCode = pathParts[pathParts.length - 1];
       if (!qrCode || qrCode === 'verify') {
@@ -142,28 +219,85 @@
         qrCode = urlParams.get('code') || '';
       }
 
-      if (!qrCode) {
-        showError('No verification code was provided.');
+      if (qrCode) {
+        // Automatically verify if code provided in URL
+        runVerification(qrCode);
+      } else {
+        // Show manual search input by default
+        showSearch();
+      }
+    });
+
+    async function runVerification(code) {
+      if (!code || !code.trim()) {
+        showError('Please enter a valid verification code.');
         return;
       }
 
+      showLoading();
+
       try {
-        const res = await fetch(`/api/prescriptions/verify/${encodeURIComponent(qrCode)}`);
+        const res = await fetch(`/api/prescriptions/verify/${encodeURIComponent(code.trim())}`);
         const data = await res.json();
 
         if (!data.success || !data.verified) {
-          showError(data.message || 'Verification record not found.');
+          showError(data.message || 'Verification record not found or code invalid.');
           return;
         }
 
         renderVerified(data);
       } catch (err) {
-        showError('Network error connecting to verification gateway.');
+        showError('Network error connecting to verification gateway. Please try again.');
       }
-    });
+    }
+
+    function handleManualVerify() {
+      const code = document.getElementById('manualCodeInput').value;
+      if (!code || !code.trim()) {
+        alert('Please enter a verification code from a prescription or invoice.');
+        return;
+      }
+      runVerification(code.trim());
+    }
+
+    function quickVerify(code) {
+      document.getElementById('manualCodeInput').value = code;
+      runVerification(code);
+    }
+
+    function showSearch() {
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('verifiedState').classList.add('hidden');
+      document.getElementById('errorState').classList.add('hidden');
+      document.getElementById('searchState').classList.remove('hidden');
+    }
+
+    function showLoading() {
+      document.getElementById('searchState').classList.add('hidden');
+      document.getElementById('verifiedState').classList.add('hidden');
+      document.getElementById('errorState').classList.add('hidden');
+      document.getElementById('loadingState').classList.remove('hidden');
+    }
+
+    function showError(msg) {
+      document.getElementById('searchState').classList.add('hidden');
+      document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('verifiedState').classList.add('hidden');
+      document.getElementById('errorState').classList.remove('hidden');
+      if (msg) document.getElementById('errorMessage').innerText = msg;
+    }
+
+    function resetSearch() {
+      showSearch();
+      const input = document.getElementById('manualCodeInput');
+      input.value = '';
+      input.focus();
+    }
 
     function renderVerified(data) {
       document.getElementById('loadingState').classList.add('hidden');
+      document.getElementById('searchState').classList.add('hidden');
+      document.getElementById('errorState').classList.add('hidden');
       document.getElementById('verifiedState').classList.remove('hidden');
 
       const d = data.bmdcCredential;
@@ -197,12 +331,6 @@
       } else {
         medsContainer.innerHTML = '<p class="text-xs text-slate-400">No oral medications prescribed for this sitting.</p>';
       }
-    }
-
-    function showError(msg) {
-      document.getElementById('loadingState').classList.add('hidden');
-      document.getElementById('errorState').classList.remove('hidden');
-      if (msg) document.getElementById('errorMessage').innerText = msg;
     }
   </script>
 </body>
