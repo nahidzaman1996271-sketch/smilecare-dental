@@ -2678,7 +2678,12 @@
     }
 
     async function handleLogout() {
-      await authFetch('/api/auth/logout', { method: 'POST' });
+      localStorage.removeItem('smilecare_token');
+      localStorage.removeItem('smilecare_role');
+      localStorage.removeItem('smilecare_phone');
+      try {
+        await authFetch('/api/auth/logout', { method: 'POST' });
+      } catch (e) {}
       window.location.href = '/';
     }
   </script>

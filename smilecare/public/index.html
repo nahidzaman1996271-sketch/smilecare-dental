@@ -1043,25 +1043,50 @@
       checkAuthSession();
     });
 
+    function authFetch(url, options = {}) {
+      const token = localStorage.getItem('smilecare_token');
+      const headers = { ...(options.headers || {}) };
+      if (token) {
+        headers['Authorization'] = 'Bearer ' + token;
+      }
+      return fetch(url, { ...options, headers, credentials: 'include' });
+    }
+
     async function checkAuthSession() {
       try {
-        const res = await fetch('/api/auth/me');
+        const res = await authFetch('/api/auth/me');
         const data = await res.json();
         if (data.authenticated && data.user) {
           const u = data.user;
           const box = document.getElementById('navAuthBox');
           let link = '/patient';
-          if (u.role === 'doctor') link = '/doctor';
-          if (u.role === 'admin') link = '/admin';
+          let roleTitle = 'Patient';
+          if (u.role === 'doctor') { link = '/doctor'; roleTitle = 'Doctor'; }
+          if (u.role === 'admin') { link = '/admin'; roleTitle = 'Admin'; }
 
           box.innerHTML = `
-            <a href="${link}" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md transition inline-flex items-center gap-2">
-              <i class="fa-solid fa-gauge-high"></i>
-              <span>Go to ${u.role.toUpperCase()} Dashboard</span>
-            </a>
+            <div class="flex items-center gap-2">
+              <a href="${link}" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-md transition inline-flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high"></i>
+                <span>My ${roleTitle} Dashboard</span>
+              </a>
+              <button onclick="handleIndexLogout()" class="text-xs text-rose-500 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-2.5 py-2 rounded-xl transition font-semibold" title="Sign Out">
+                <i class="fa-solid fa-right-from-bracket"></i>
+              </button>
+            </div>
           `;
         }
       } catch (e) {}
+    }
+
+    async function handleIndexLogout() {
+      localStorage.removeItem('smilecare_token');
+      localStorage.removeItem('smilecare_role');
+      localStorage.removeItem('smilecare_phone');
+      try {
+        await authFetch('/api/auth/logout', { method: 'POST' });
+      } catch (e) {}
+      window.location.reload();
     }
 
     function switchAuthTab(tab) {
@@ -1187,6 +1212,7 @@
         const res = await fetch('/api/auth/patient/verify-otp', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ phone: activePhone, otp })
         });
         const data = await res.json();
@@ -1194,6 +1220,12 @@
         if (!data.success) {
           showAlert(data.error || 'Verification failed.', 'error');
           return;
+        }
+
+        if (data.token) {
+          localStorage.setItem('smilecare_token', data.token);
+          localStorage.setItem('smilecare_role', 'patient');
+          localStorage.setItem('smilecare_phone', activePhone);
         }
 
         if (data.isRegistered) {
@@ -1253,6 +1285,7 @@
         const res = await fetch('/api/auth/patient/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify(payload)
         });
         const data = await res.json();
@@ -1260,6 +1293,12 @@
         if (!data.success) {
           alert(data.error || 'Registration failed.');
           return;
+        }
+
+        if (data.token) {
+          localStorage.setItem('smilecare_token', data.token);
+          localStorage.setItem('smilecare_role', 'patient');
+          localStorage.setItem('smilecare_phone', payload.phone);
         }
 
         window.location.href = '/patient';
@@ -1287,6 +1326,7 @@
         const res = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ identifier, password })
         });
         const data = await res.json();
@@ -1294,6 +1334,11 @@
         if (!data.success) {
           showAlert(data.error || 'Authentication failed.', 'error');
           return;
+        }
+
+        if (data.token) {
+          localStorage.setItem('smilecare_token', data.token);
+          localStorage.setItem('smilecare_role', data.user.role);
         }
 
         if (data.user.role === 'doctor') {
@@ -1328,6 +1373,7 @@
         const res = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ identifier: phone, password })
         });
         const data = await res.json();
@@ -1335,6 +1381,13 @@
           showAlert(data.error || 'Login failed.', 'error');
           return;
         }
+
+        if (data.token) {
+          localStorage.setItem('smilecare_token', data.token);
+          localStorage.setItem('smilecare_role', data.user.role || 'patient');
+          localStorage.setItem('smilecare_phone', phone);
+        }
+
         window.location.href = '/patient';
       } catch (e) {
         showAlert('Network error.', 'error');

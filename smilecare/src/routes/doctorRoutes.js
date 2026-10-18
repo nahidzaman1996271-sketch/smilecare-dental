@@ -97,7 +97,10 @@ router.patch('/status', (req, res) => {
 
 /**
  * GET /api/doctor/queue
- * Today's consultation queue with patient allergy alerts
+ * Doctor's consultation queue with patient allergy alerts
+ * Supports query params:
+ *   - filter: 'upcoming' | 'today' | 'tomorrow' | 'all'
+ *   - date: 'YYYY-MM-DD'
  */
 router.get('/queue', checkDoctorPasswordStatus, (req, res) => {
   try {
@@ -107,9 +110,34 @@ router.get('/queue', checkDoctorPasswordStatus, (req, res) => {
     }
 
     const today = new Date().toISOString().slice(0, 10);
-    const queue = db.prepare(`
+    const tomorrowDate = new Date();
+    tomorrowDate.setDate(tomorrowDate.getDate() + 1);
+    const tomorrow = tomorrowDate.toISOString().slice(0, 10);
+
+    const filter = (req.query.filter || '').trim().toLowerCase();
+    const date = (req.query.date || '').trim();
+
+    // Calculate queue counts for doctor
+    const todayCount = db.prepare(
+      `SELECT COUNT(*) as count FROM appointments WHERE doctor_id = ? AND appointment_date = ? AND status != 'cancelled'`
+    ).get(doctor.id, today).count;
+
+    const tomorrowCount = db.prepare(
+      `SELECT COUNT(*) as count FROM appointments WHERE doctor_id = ? AND appointment_date = ? AND status != 'cancelled'`
+    ).get(doctor.id, tomorrow).count;
+
+    const upcomingCount = db.prepare(
+      `SELECT COUNT(*) as count FROM appointments WHERE doctor_id = ? AND appointment_date >= ? AND status != 'cancelled'`
+    ).get(doctor.id, today).count;
+
+    const allCount = db.prepare(
+      `SELECT COUNT(*) as count FROM appointments WHERE doctor_id = ?`
+    ).get(doctor.id).count;
+
+    let querySql = `
       SELECT 
         a.id AS appointment_id,
+        a.appointment_date,
         a.serial_number,
         a.time_slot,
         a.reason_for_visit,
@@ -122,9 +150,49 @@ router.get('/queue', checkDoctorPasswordStatus, (req, res) => {
         p.medical_history
       FROM appointments a
       JOIN patients p ON p.user_id = a.patient_id
-      WHERE a.doctor_id = ? AND a.appointment_date = ?
-      ORDER BY a.serial_number ASC
-    `).all(doctor.id, today);
+    `;
+    let params = [];
+    let activeFilter = 'today';
+    let queryDate = today;
+
+    if (date) {
+      activeFilter = 'date';
+      queryDate = date;
+      querySql += ` WHERE a.doctor_id = ? AND a.appointment_date = ? ORDER BY a.serial_number ASC, a.time_slot ASC`;
+      params = [doctor.id, date];
+    } else if (filter === 'upcoming') {
+      activeFilter = 'upcoming';
+      querySql += ` WHERE a.doctor_id = ? AND a.appointment_date >= ? AND a.status != 'cancelled' ORDER BY a.appointment_date ASC, a.serial_number ASC, a.time_slot ASC`;
+      params = [doctor.id, today];
+    } else if (filter === 'tomorrow') {
+      activeFilter = 'tomorrow';
+      queryDate = tomorrow;
+      querySql += ` WHERE a.doctor_id = ? AND a.appointment_date = ? AND a.status != 'cancelled' ORDER BY a.serial_number ASC, a.time_slot ASC`;
+      params = [doctor.id, tomorrow];
+    } else if (filter === 'all') {
+      activeFilter = 'all';
+      querySql += ` WHERE a.doctor_id = ? ORDER BY a.appointment_date DESC, a.serial_number ASC`;
+      params = [doctor.id];
+    } else if (filter === 'today') {
+      activeFilter = 'today';
+      queryDate = today;
+      querySql += ` WHERE a.doctor_id = ? AND a.appointment_date = ? ORDER BY a.serial_number ASC, a.time_slot ASC`;
+      params = [doctor.id, today];
+    } else {
+      // Default: If today has 0 patients but upcoming has appointments, default to upcoming
+      if (todayCount === 0 && upcomingCount > 0) {
+        activeFilter = 'upcoming';
+        querySql += ` WHERE a.doctor_id = ? AND a.appointment_date >= ? AND a.status != 'cancelled' ORDER BY a.appointment_date ASC, a.serial_number ASC, a.time_slot ASC`;
+        params = [doctor.id, today];
+      } else {
+        activeFilter = 'today';
+        queryDate = today;
+        querySql += ` WHERE a.doctor_id = ? AND a.appointment_date = ? ORDER BY a.serial_number ASC, a.time_slot ASC`;
+        params = [doctor.id, today];
+      }
+    }
+
+    const queue = db.prepare(querySql).all(...params);
 
     // Parse medical history to extract instant allergy alerts for doctor screen
     const enriched = queue.map(item => {
@@ -150,7 +218,18 @@ router.get('/queue', checkDoctorPasswordStatus, (req, res) => {
       };
     });
 
-    return res.json({ success: true, date: today, queue: enriched });
+    return res.json({
+      success: true,
+      activeFilter,
+      date: queryDate,
+      counts: {
+        today: todayCount,
+        tomorrow: tomorrowCount,
+        upcoming: upcomingCount,
+        all: allCount
+      },
+      queue: enriched
+    });
   } catch (err) {
     return res.status(500).json({ success: false, error: err.message });
   }

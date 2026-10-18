@@ -234,20 +234,52 @@
       </div>
     </div>
 
-    <!-- TODAY'S PATIENT CONSULTATION QUEUE -->
+    <!-- PATIENT CONSULTATION QUEUE & APPOINTMENTS -->
     <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-      <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="p-6 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <h3 id="queueTitleHeading" class="text-base font-extrabold text-slate-900 flex items-center gap-2">
             <i class="fa-solid fa-clipboard-user text-teal-600"></i>
-            Today's Patient Queue & Clinical Triaging
+            <span>Consultation Queue & Upcoming Appointments</span>
           </h3>
-          <p class="text-xs text-slate-500 mt-0.5">Real-time serial order with patient allergy cross-check alerts.</p>
+          <p id="queueSubHeading" class="text-xs text-slate-500 mt-0.5">Real-time serial order with patient allergy cross-check alerts.</p>
         </div>
-        <button onclick="loadDoctorQueue()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto">
-          <i class="fa-solid fa-arrows-rotate"></i>
-          <span>Refresh Queue</span>
-        </button>
+
+        <!-- Filter Pill Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200 text-xs">
+            <button type="button" id="tabQueueUpcoming" onclick="loadDoctorQueue('upcoming')" class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 bg-white text-teal-700 shadow-xs">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>All Upcoming</span>
+              <span id="badgeUpcomingCount" class="bg-teal-100 text-teal-800 text-[10px] px-1.5 py-0.2 rounded-full ml-0.5 font-mono">0</span>
+            </button>
+            <button type="button" id="tabQueueToday" onclick="loadDoctorQueue('today')" class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+              <i class="fa-regular fa-clock"></i>
+              <span>Today</span>
+              <span id="badgeTodayCount" class="bg-slate-200 text-slate-700 text-[10px] px-1.5 py-0.2 rounded-full ml-0.5 font-mono">0</span>
+            </button>
+            <button type="button" id="tabQueueTomorrow" onclick="loadDoctorQueue('tomorrow')" class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+              <i class="fa-regular fa-sun"></i>
+              <span>Tomorrow</span>
+              <span id="badgeTomorrowCount" class="bg-slate-200 text-slate-700 text-[10px] px-1.5 py-0.2 rounded-full ml-0.5 font-mono">0</span>
+            </button>
+            <button type="button" id="tabQueueAll" onclick="loadDoctorQueue('all')" class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+              <span>All History</span>
+            </button>
+          </div>
+
+          <!-- Date Picker -->
+          <div class="flex items-center gap-1.5 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 text-xs">
+            <i class="fa-regular fa-calendar text-slate-500"></i>
+            <input type="date" id="queueDatePicker" onchange="loadDoctorQueue('date', this.value)" class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
+          </div>
+
+          <!-- Refresh Button -->
+          <button onclick="loadDoctorQueue(currentQueueFilter, currentQueueParamDate)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-2 rounded-xl transition flex items-center gap-1.5" title="Refresh Queue">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span class="hidden sm:inline">Refresh</span>
+          </button>
+        </div>
       </div>
 
       <!-- Queue Table -->
@@ -256,7 +288,7 @@
           <thead class="bg-slate-50 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
             <tr>
               <th class="py-3.5 px-5">Serial</th>
-              <th class="py-3.5 px-5">Slot</th>
+              <th class="py-3.5 px-5">Date & Slot</th>
               <th class="py-3.5 px-5">Patient Name</th>
               <th class="py-3.5 px-5">Demographics</th>
               <th class="py-3.5 px-5">Chief Complaint</th>
@@ -1550,44 +1582,134 @@
       }
     }
 
-    async function loadDoctorQueue() {
+    let currentQueueFilter = 'upcoming';
+    let currentQueueParamDate = '';
+
+    async function loadDoctorQueue(filter = currentQueueFilter, specificDate = '') {
+      currentQueueFilter = filter;
+      currentQueueParamDate = specificDate;
       const tbody = document.getElementById('queueTableBody');
+      tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading consultation queue...</td></tr>`;
+
+      // Update button active state styling
+      const tabs = {
+        upcoming: document.getElementById('tabQueueUpcoming'),
+        today: document.getElementById('tabQueueToday'),
+        tomorrow: document.getElementById('tabQueueTomorrow'),
+        all: document.getElementById('tabQueueAll')
+      };
+      for (const [key, btn] of Object.entries(tabs)) {
+        if (!btn) continue;
+        if (key === filter) {
+          btn.className = 'px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 bg-white text-teal-700 shadow-xs';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900';
+        }
+      }
+
       try {
-        const res = await authFetch('/api/doctor/queue');
+        let url = '/api/doctor/queue';
+        if (filter === 'date' && specificDate) {
+          url += `?date=${encodeURIComponent(specificDate)}`;
+        } else if (filter) {
+          url += `?filter=${encodeURIComponent(filter)}`;
+        }
+
+        const res = await authFetch(url);
         if (res.status === 403) {
           tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-amber-600 font-medium">Please set your permanent password to unlock the consultation queue.</td></tr>`;
           return;
         }
 
         const data = await res.json();
-        if (!data.success || !data.queue.length) {
-          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No scheduled appointments in today's consultation queue.</td></tr>`;
-          document.getElementById('statQueueCount').innerText = '0 Patients';
+        if (!data.success) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-500">Failed to load consultation queue.</td></tr>`;
           return;
         }
 
-        document.getElementById('statQueueCount').innerText = `${data.queue.length} Patients`;
-        tbody.innerHTML = data.queue.map(item => `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-3.5 px-5 font-mono font-extrabold text-teal-700">#${item.serial_number}</td>
-            <td class="py-3.5 px-5 font-mono font-bold text-slate-700">${item.time_slot}</td>
-            <td class="py-3.5 px-5 font-extrabold text-slate-900">${item.patient_name}</td>
-            <td class="py-3.5 px-5 text-slate-500">${item.patient_age || 30}Y / ${(item.patient_gender || 'M').toUpperCase()} ${item.blood_group ? '• ' + item.blood_group : ''}</td>
-            <td class="py-3.5 px-5 text-slate-700 font-medium">${item.reason_for_visit}</td>
-            <td class="py-3.5 px-5">
-              <div class="flex flex-wrap gap-1">
-                ${item.allergies.map(a => `<span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">⚠️ ${a}</span>`).join('')}
-                ${item.highRiskConditions.map(c => `<span class="bg-amber-100 text-amber-800 text-[10px] font-medium px-2 py-0.5 rounded">${c}</span>`).join('')}
-                ${!item.allergies.length && !item.highRiskConditions.length ? '<span class="text-slate-400 text-[11px]">No alerts</span>' : ''}
-              </div>
-            </td>
-            <td class="py-3.5 px-5 text-right">
-              <button onclick="openClinicalWorkspace(${item.appointment_id}, ${item.patient_id}, '${escapeHtml(item.patient_name)}', '${escapeHtml(item.reason_for_visit)}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs shadow-xs transition">
-                Start Visit
-              </button>
-            </td>
-          </tr>
-        `).join('');
+        // Update counts badges if present
+        if (data.counts) {
+          const bUp = document.getElementById('badgeUpcomingCount');
+          const bTd = document.getElementById('badgeTodayCount');
+          const bTm = document.getElementById('badgeTomorrowCount');
+          if (bUp) bUp.innerText = data.counts.upcoming || 0;
+          if (bTd) bTd.innerText = data.counts.today || 0;
+          if (bTm) bTm.innerText = data.counts.tomorrow || 0;
+          document.getElementById('statQueueCount').innerText = `${data.counts.upcoming || 0} Upcoming (${data.counts.today || 0} Today)`;
+        }
+
+        // Subtitle dynamic text
+        const sub = document.getElementById('queueSubHeading');
+        if (sub) {
+          if (data.activeFilter === 'upcoming') {
+            sub.innerText = `Showing all upcoming scheduled appointments (${data.queue.length} found)`;
+          } else if (data.activeFilter === 'tomorrow') {
+            sub.innerText = `Showing scheduled appointments for tomorrow (${data.queue.length} found)`;
+          } else if (data.activeFilter === 'today') {
+            sub.innerText = `Showing appointments for today (${data.queue.length} found)`;
+          } else if (data.date) {
+            sub.innerText = `Showing appointments for date: ${data.date} (${data.queue.length} found)`;
+          }
+        }
+
+        if (!data.queue.length) {
+          if (filter === 'today' && data.counts && data.counts.upcoming > 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="7" class="py-10 text-center">
+                  <div class="max-w-md mx-auto space-y-3">
+                    <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mx-auto text-xl">
+                      <i class="fa-regular fa-calendar-xmark"></i>
+                    </div>
+                    <p class="text-sm font-bold text-slate-800">No appointments scheduled for today.</p>
+                    <p class="text-xs text-slate-500">You have <strong>${data.counts.upcoming} upcoming appointments</strong> scheduled for future dates!</p>
+                    <button type="button" onclick="loadDoctorQueue('upcoming')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-4 py-2 rounded-xl text-xs shadow-xs transition">
+                      <i class="fa-solid fa-calendar-days mr-1.5"></i> View All ${data.counts.upcoming} Upcoming Patients
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">No scheduled appointments found matching this filter.</td></tr>`;
+          }
+          return;
+        }
+
+        const todayStr = new Date().toISOString().slice(0, 10);
+        tbody.innerHTML = data.queue.map(item => {
+          const isToday = item.appointment_date === todayStr;
+          const dateBadge = isToday
+            ? '<span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded">Today</span>'
+            : `<span class="bg-teal-50 text-teal-800 font-bold px-1.5 py-0.5 rounded text-[10px] font-mono border border-teal-200">${item.appointment_date}</span>`;
+
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-3.5 px-5 font-mono font-extrabold text-teal-700">#${item.serial_number}</td>
+              <td class="py-3.5 px-5 font-mono">
+                <div class="flex items-center gap-1.5">
+                  ${dateBadge}
+                  <span class="font-bold text-slate-700">${item.time_slot}</span>
+                </div>
+              </td>
+              <td class="py-3.5 px-5 font-extrabold text-slate-900">${item.patient_name}</td>
+              <td class="py-3.5 px-5 text-slate-500">${item.patient_age || 30}Y / ${(item.patient_gender || 'M').toUpperCase()} ${item.blood_group ? '• ' + item.blood_group : ''}</td>
+              <td class="py-3.5 px-5 text-slate-700 font-medium">${item.reason_for_visit}</td>
+              <td class="py-3.5 px-5">
+                <div class="flex flex-wrap gap-1">
+                  ${item.allergies.map(a => `<span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">⚠️ ${a}</span>`).join('')}
+                  ${item.highRiskConditions.map(c => `<span class="bg-amber-100 text-amber-800 text-[10px] font-medium px-2 py-0.5 rounded">${c}</span>`).join('')}
+                  ${!item.allergies.length && !item.highRiskConditions.length ? '<span class="text-slate-400 text-[11px]">No alerts</span>' : ''}
+                </div>
+              </td>
+              <td class="py-3.5 px-5 text-right">
+                <button onclick="openClinicalWorkspace(${item.appointment_id}, ${item.patient_id}, '${escapeHtml(item.patient_name)}', '${escapeHtml(item.reason_for_visit)}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs shadow-xs transition">
+                  Start Visit
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
       } catch (e) {
         tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-500">Failed to load consultation queue.</td></tr>`;
       }
