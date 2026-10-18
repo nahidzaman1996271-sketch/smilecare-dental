@@ -4,7 +4,7 @@
 
 ![SmileCare Dental Banner](https://img.shields.io/badge/SmileCare-Dental%20Clinic%20Platform-00BCD4?style=for-the-badge&logo=medscape&logoColor=white)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://89d97ed2a56597.lhr.life/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://a27d36ceb6856d.lhr.life/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%7C%2022%20%7C%2024-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Framework-Express%205-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
 [![Database](https://img.shields.io/badge/Database-Better--SQLite3%20WAL%20%2B%20Postgres%20Ready-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
@@ -26,11 +26,11 @@
 
 The application is deployed live and can be tested from any desktop, tablet, or smartphone without localhost:
 
-- 🏠 **Public Landing & Live Doctor Roster:** [https://89d97ed2a56597.lhr.life/](https://89d97ed2a56597.lhr.life/)
-- 📱 **Patient Portal & Booking:** [https://89d97ed2a56597.lhr.life/patient](https://89d97ed2a56597.lhr.life/patient) *(includes 1-click Demo Patient button)*
-- 👨‍⚕️ **Doctor Clinical Workspace:** [https://89d97ed2a56597.lhr.life/doctor](https://89d97ed2a56597.lhr.life/doctor) *(includes 1-click Demo Doctor button)*
-- ⚙️ **Practice Administration:** [https://89d97ed2a56597.lhr.life/admin](https://89d97ed2a56597.lhr.life/admin) *(includes 1-click Demo Admin button)*
-- 🔍 **Public QR Verification Portal:** [https://89d97ed2a56597.lhr.life/verify](https://89d97ed2a56597.lhr.life/verify) *(scannable via mobile camera)*
+- 🏠 **Public Landing & Live Doctor Roster:** [https://a27d36ceb6856d.lhr.life/](https://a27d36ceb6856d.lhr.life/)
+- 📱 **Patient Portal & Booking:** [https://a27d36ceb6856d.lhr.life/patient](https://a27d36ceb6856d.lhr.life/patient) *(includes 1-click Demo Patient button)*
+- 👨‍⚕️ **Doctor Clinical Workspace:** [https://a27d36ceb6856d.lhr.life/doctor](https://a27d36ceb6856d.lhr.life/doctor) *(includes 1-click Demo Doctor button)*
+- ⚙️ **Practice Administration:** [https://a27d36ceb6856d.lhr.life/admin](https://a27d36ceb6856d.lhr.life/admin) *(includes 1-click Demo Admin button)*
+- 🔍 **Public QR Verification Portal:** [https://a27d36ceb6856d.lhr.life/verify](https://a27d36ceb6856d.lhr.life/verify) *(scannable via mobile camera)*
 
 ### 🔑 Pre-Seeded Demonstration Credentials
 
@@ -87,6 +87,12 @@ The application is deployed live and can be tested from any desktop, tablet, or 
 - **Zero-Dependency SVG QR Verification:** High-density ISO/IEC 18004 QR code generated in pure JavaScript and scannable via any smartphone camera to view verified records at `/verify/:qrCode`.
 - **Bilingual Instructions:** Instant toggle between English and Bengali (বাংলা) post-operative care advice.
 - **A4 / Half-A4 (A5) Print Layout:** One-click medical-grade print stylesheets and WhatsApp sharing.
+
+### 7. 💳 bKash & Nagad MFS Gateway, Multi-Sitting Dues & Money Receipts
+- **bKash & Nagad Tokenized Checkout:** Native simulated MFS checkout gateway adhering to Bangladesh Bank Mobile Financial Services compliance, featuring branded modal workflows, SMS OTP (`123456`) and PIN (`1234`) authorization.
+- **Multi-Sitting Treatment Plan Dues Roadmap:** Seamless tracking of phased surgical procedures (e.g., Root Canal Sitting 1, Sitting 2, Crown Prosthetics) with per-sitting billing and settlement.
+- **Receptionist Cashier Collection Desk:** Integrated counter ledger allowing clinic receptionists to record in-person cash payments, swipe POS debit/credit cards, and generate sequential official money receipt vouchers (`REC-YYYY-XXXXX`).
+- **Official DGHS-Compliant Money Receipts:** Itemized printable financial vouchers with DGHS registration numbers, cashier digital signatures, transaction references (TrxID), and 1-click WhatsApp receipt dispatch.
 
 ---
 
@@ -255,12 +261,14 @@ smilecare-dental/
     │   │   ├── bookingRoutes.js     # Slot inspection, booking & cancellations
     │   │   ├── scheduleRoutes.js    # Weekly shift templates & leave exceptions
     │   │   ├── clinicalRoutes.js    # FDI dental charting, visits & treatment plans
-    │   │   └── prescriptionRoutes.js# Formulary, Rx builder, versioning & QR verification
+    │   │   ├── prescriptionRoutes.js# Formulary, Rx builder, versioning & QR verification
+    │   │   └── paymentRoutes.js     # Invoicing, bKash/Nagad checkout & cashier counter
     │   ├── services/
     │   │   ├── authService.js       # Core authentication & role logic
     │   │   ├── bookingService.js    # Atomic booking & concurrency lock engine
     │   │   ├── clinicalService.js   # Dental chart engine & procedure catalog
     │   │   ├── prescriptionService.js# Drug allergy safety engine & visit document compiler
+    │   │   ├── paymentGateway.js    # bKash/Nagad MFS engine, dues breakdown & receipts
     │   │   ├── smsGateway.js        # Abstracted BD SMS gateway & OTP store
     │   │   └── auditService.js      # Compliance & security audit logger
     │   └── utils/
@@ -269,7 +277,8 @@ smilecare-dental/
     │   ├── step2-auth-rbac.test.js  # Auth & RBAC integration tests
     │   ├── step3-booking-concurrency.test.js # Concurrency & booking tests
     │   ├── step4-clinical-chart.test.js      # FDI charting & clinical procedures
-    │   └── step5-prescription-receipt.test.js# Prescriptions, allergy checks & QR receipts
+    │   ├── step5-prescription-receipt.test.js# Prescriptions, allergy checks & QR receipts
+    │   └── step6-billing-payments.test.js   # Invoicing, bKash/Nagad MFS & money receipts
     ├── Dockerfile                   # Multi-stage production container build
     ├── package.json                 # Node.js dependencies & scripts
     └── server.js                    # Express 5 entrypoint & route orchestrator
