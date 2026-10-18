@@ -430,8 +430,8 @@
           <div>
             <div class="flex items-center gap-2">
               <h2 id="cwPatientName" class="font-extrabold text-base text-white">Patient Name</h2>
-              <span id="cwPatientDemo" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-medium">35Y / M • B+</span>
-              <span id="cwPatientPhone" class="text-xs text-teal-400 font-mono">017XXXXXXXX</span>
+              <span id="cwPatientDemo" class="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded font-medium">Demographics</span>
+              <span id="cwPatientPhone" class="text-xs text-teal-400 font-mono"></span>
             </div>
             <p class="text-[11px] text-slate-400">FDI Two-Digit Dental Charting & Clinical Visit Management</p>
           </div>
@@ -1825,10 +1825,23 @@
       }
     }
 
+    function formatPatientDemographics(age, gender, bloodGroup) {
+      const parts = [];
+      if (age !== undefined && age !== null && age !== '') {
+        parts.push(`${age}Y`);
+      }
+      if (gender) {
+        parts.push(gender.toString().toUpperCase());
+      }
+      const demoStr = parts.join(' / ');
+      const bgStr = bloodGroup ? `• ${bloodGroup}` : '';
+      return [demoStr, bgStr].filter(Boolean).join(' ').trim() || 'Demographics recorded';
+    }
+
     function handleStartVisitClick(appointmentId) {
       const item = window.queueItemsMap && window.queueItemsMap[appointmentId];
       if (item) {
-        openClinicalWorkspace(item.appointment_id, item.patient_id, item.patient_name, item.reason_for_visit);
+        openClinicalWorkspace(item.appointment_id, item.patient_id, item.patient_name, item.reason_for_visit, item);
       }
     }
 
@@ -1859,11 +1872,12 @@
           window.patientSearchMap = window.patientSearchMap || {};
           resultsDropdown.innerHTML = data.patients.map(p => {
             window.patientSearchMap[p.user_id] = p;
+            const demoStr = formatPatientDemographics(p.age, p.gender, p.blood_group);
             return `
               <div onclick="handleSearchPatientClick(${p.user_id})" class="p-3 hover:bg-teal-50 cursor-pointer flex items-center justify-between text-xs transition">
                 <div>
                   <strong class="text-slate-900">${escapeHtml(p.full_name)}</strong>
-                  <span class="block text-[11px] text-slate-500 font-mono">${escapeHtml(p.phone)} • ${(p.gender || 'M').toUpperCase()}</span>
+                  <span class="block text-[11px] text-slate-500 font-mono">${escapeHtml(p.phone || '')} • ${demoStr}</span>
                 </div>
                 <button class="bg-teal-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">
                   Open Dental EHR
@@ -1879,14 +1893,14 @@
     function handleSearchPatientClick(userId) {
       const p = window.patientSearchMap && window.patientSearchMap[userId];
       if (p) {
-        openClinicalWorkspace(null, p.user_id, p.full_name, 'Clinical Examination');
+        openClinicalWorkspace(null, p.user_id, p.full_name, 'Clinical Examination', p);
       }
     }
 
     // ==============================================
     // CLINICAL WORKSPACE MODAL CONTROLLER
     // ==============================================
-    async function openClinicalWorkspace(appointmentId, patientId, patientName, complaint) {
+    async function openClinicalWorkspace(appointmentId, patientId, patientName, complaint, patientMeta = {}) {
       activeWorkspace.appointmentId = appointmentId;
       activeWorkspace.patientId = patientId;
       activeWorkspace.patientName = patientName;
@@ -1902,13 +1916,26 @@
       document.getElementById('patientSearchResults').classList.add('hidden');
       document.getElementById('clinicalWorkspaceModal').classList.remove('hidden');
 
-      document.getElementById('cwPatientName').innerText = patientName;
+      document.getElementById('cwPatientName').innerText = patientName || 'Patient';
       document.getElementById('cwChiefComplaint').value = complaint || '';
+
+      // Set demographic header immediately from queue/patient item to eliminate any stale/hardcoded placeholder
+      const ageVal = patientMeta.patient_age !== undefined ? patientMeta.patient_age : patientMeta.age;
+      const genderVal = patientMeta.patient_gender || patientMeta.gender;
+      const bloodVal = patientMeta.blood_group;
+      const phoneVal = patientMeta.patient_phone || patientMeta.phone;
+
+      if (ageVal !== undefined || genderVal || bloodVal) {
+        document.getElementById('cwPatientDemo').innerText = formatPatientDemographics(ageVal, genderVal, bloodVal);
+      } else {
+        document.getElementById('cwPatientDemo').innerText = 'Demographics recorded';
+      }
+      document.getElementById('cwPatientPhone').innerText = phoneVal || '';
 
       // Default Tab
       switchCwTab('chart');
 
-      // 1. Fetch Patient Clinical Safety Profile
+      // 1. Fetch Patient Clinical Safety Profile & refine demographic values
       await loadPatientSafetyProfile(patientId);
 
       // 2. Fetch Dental Chart
@@ -1971,8 +1998,18 @@
         if (!data.success) return;
 
         const p = data.patient;
-        document.getElementById('cwPatientDemo').innerText = `${p.gender.toUpperCase()} ${p.blood_group ? '• ' + p.blood_group : ''}`;
-        document.getElementById('cwPatientPhone').innerText = p.phone;
+        let age = p.age;
+        if ((age === undefined || age === null || age === '') && p.date_of_birth) {
+          const dob = new Date(p.date_of_birth);
+          if (!isNaN(dob.getTime())) {
+            const diff = Date.now() - dob.getTime();
+            age = Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+          }
+        }
+        document.getElementById('cwPatientDemo').innerText = formatPatientDemographics(age, p.gender, p.blood_group);
+        if (p.phone) {
+          document.getElementById('cwPatientPhone').innerText = p.phone;
+        }
 
         // Alerts Banner
         const alertBanner = document.getElementById('cwAlertBanner');

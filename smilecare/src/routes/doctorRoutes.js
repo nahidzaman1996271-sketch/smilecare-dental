@@ -147,9 +147,11 @@ router.get('/queue', checkDoctorPasswordStatus, (req, res) => {
         p.age AS patient_age,
         p.gender AS patient_gender,
         p.blood_group,
-        p.medical_history
+        p.medical_history,
+        u.phone AS patient_phone
       FROM appointments a
       JOIN patients p ON p.user_id = a.patient_id
+      JOIN users u ON u.id = p.user_id
     `;
     let params = [];
     let activeFilter = 'today';
@@ -243,7 +245,7 @@ router.get('/patients', checkDoctorPasswordStatus, (req, res) => {
   try {
     const search = req.query.search ? req.query.search.trim() : '';
     let query = `
-      SELECT p.user_id, p.full_name, p.gender, p.date_of_birth, p.blood_group,
+      SELECT p.user_id, p.full_name, p.gender, p.age, p.date_of_birth, p.blood_group,
              u.phone, u.email, p.medical_history,
              (SELECT COUNT(*) FROM visits WHERE patient_id = p.user_id) AS total_visits
       FROM patients p
