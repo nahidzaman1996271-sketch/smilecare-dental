@@ -165,7 +165,7 @@
     const q3 = lowerTeeth.filter(n => n >= 31 && n <= 38);
 
     container.innerHTML = `
-      <div class="space-y-5">
+      <div class="space-y-4">
         <!-- Controls Bar: Search & Status Filter -->
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs">
           <div class="relative flex-1 max-w-md">
@@ -191,9 +191,14 @@
           </div>
         </div>
 
-        <!-- Master Dental Arch Container -->
-        <div class="bg-slate-50/80 p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-2xs overflow-x-auto custom-scrollbar">
-          <div class="min-w-[880px] space-y-6">
+        <!-- Real-Time Interactive Tooth Inspector Bar (Always 100% visible, zero clipping) -->
+        <div id="${this.containerId}_liveInfoBar" class="tooth-live-infobar bg-white p-3 sm:p-3.5 rounded-2xl border border-slate-200 shadow-2xs transition-all duration-200">
+          <!-- Populated by resetLiveInfoBar() -->
+        </div>
+
+        <!-- Master Dental Arch Container (Zero Vertical Scrolling, 100% Visibility) -->
+        <div class="dental-chart-viewport bg-slate-50/90 p-4 sm:p-6 rounded-3xl border border-slate-200 shadow-2xs overflow-x-auto overflow-y-hidden custom-scrollbar" style="overflow-y: hidden !important; max-height: none !important;">
+          <div class="min-w-[940px] space-y-5">
 
             <!-- UPPER JAW (MAXILLA) HEADER -->
             <div class="flex items-center justify-between px-2">
@@ -225,7 +230,7 @@
             </div>
 
             <!-- HORIZONTAL OCCLUSAL PLANE MIDLINE -->
-            <div class="relative flex items-center justify-center my-6">
+            <div class="relative flex items-center justify-center my-4">
               <div class="border-t-2 border-dashed border-slate-300 w-full"></div>
               <span class="absolute bg-white border border-slate-200 text-slate-600 px-4 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-2xs flex items-center gap-2">
                 <i class="fa-solid fa-arrows-up-down text-teal-600 text-[10px]"></i>
@@ -268,10 +273,174 @@
     `;
 
     this.bindEvents();
+    this.resetLiveInfoBar();
   };
 
   /**
-   * Render individual Tooth Card with Anatomical SVG, Number, Badge & Hover Tooltip
+   * Reset Live Info Bar to Default 32-Tooth Permanent Overview
+   */
+  DentalChart.prototype.resetLiveInfoBar = function () {
+    const bar = document.getElementById(`${this.containerId}_liveInfoBar`);
+    if (!bar) return;
+
+    bar.innerHTML = `
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-sm shrink-0 border border-teal-200/60 shadow-2xs">
+            <i class="fa-solid fa-tooth"></i>
+          </span>
+          <div>
+            <div class="text-xs font-black text-slate-800 flex items-center gap-2">
+              <span>FDI Permanent Dentition</span>
+              <span class="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">32 Adult Teeth</span>
+            </div>
+            <div class="text-[11px] text-slate-500">
+              Hover over any tooth to view its complete anatomical name & details • Click to open 5-surface clinical record.
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span> Q1 Maxilla UR</span>
+          <span class="text-slate-300">•</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span> Q2 Maxilla UL</span>
+          <span class="text-slate-300">•</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span> Q3 Mandible LL</span>
+          <span class="text-slate-300">•</span>
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-teal-500"></span> Q4 Mandible LR</span>
+        </div>
+      </div>
+    `;
+  };
+
+  /**
+   * Update Live Info Bar on Tooth Hover / Focus with Full Anatomical Details
+   */
+  DentalChart.prototype.updateLiveInfoBar = function (fdi) {
+    const bar = document.getElementById(`${this.containerId}_liveInfoBar`);
+    if (!bar) return;
+
+    const t = this.getToothMergedRecord(fdi);
+    const style = t.style;
+
+    bar.innerHTML = `
+      <div class="flex items-center justify-between gap-3 flex-wrap animate-in fade-in duration-150">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-xl bg-teal-600 text-white font-mono font-black text-base flex items-center justify-center shadow-xs shrink-0">
+            #${t.fdiNumber}
+          </span>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h4 class="text-sm font-black text-slate-900">${this.escapeHtml(t.name)}</h4>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${style.pillClass} border ${style.badgeClass}">
+                <i class="fa-solid ${style.icon} text-[9px] mr-1"></i>${style.name}
+              </span>
+              ${t.surface && t.surface !== 'full' ? `
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-50 text-teal-800 border border-teal-200 font-mono">
+                  Surface: ${t.surface.toUpperCase()}
+                </span>
+              ` : ''}
+            </div>
+            <div class="text-[11px] text-slate-500 flex items-center gap-2 flex-wrap mt-0.5">
+              <span class="font-bold text-slate-700">${this.escapeHtml(t.jaw)}</span>
+              <span class="text-slate-300">•</span>
+              <span>${this.escapeHtml(t.quadrant)} (${t.quadrantCode || ''})</span>
+              <span class="text-slate-300">•</span>
+              <span>Category: <strong>${this.escapeHtml(t.toothType || '')}</strong></span>
+              <span class="text-slate-300">•</span>
+              <span>Roots: <strong>${t.rootsCount || 1}</strong></span>
+              <span class="text-slate-300">•</span>
+              <span>Eruption: <strong>${t.eruptionAge || 'Permanent'}</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="window.__activeDentalChart.openToothDetails(${t.fdiNumber})"
+            class="text-xs bg-teal-600 hover:bg-teal-700 text-white font-bold px-3 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+            <span>View Full Details</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </button>
+        </div>
+      </div>
+    `;
+  };
+
+  /**
+   * Display Unclipped Global Floating Tooltip on Document Body
+   */
+  DentalChart.prototype.showGlobalTooltip = function (fdi, targetEl) {
+    let tooltip = document.getElementById('smilecareGlobalToothTooltip');
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.id = 'smilecareGlobalToothTooltip';
+      tooltip.style.cssText = 'position: fixed; pointer-events: none; z-index: 999999; display: none; transition: opacity 0.15s ease-out;';
+      document.body.appendChild(tooltip);
+    }
+
+    const t = this.getToothMergedRecord(fdi);
+    const style = t.style;
+    const isUpper = (fdi >= 11 && fdi <= 28) || (fdi >= 51 && fdi <= 65);
+
+    tooltip.innerHTML = `
+      <div class="bg-slate-900/95 text-white backdrop-blur-md rounded-2xl p-3 shadow-2xl border border-slate-700/80 min-w-[210px] max-w-[260px] text-center">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1 mb-1.5 text-[10px]">
+          <span class="font-mono font-black text-teal-400 text-xs">#${t.fdiNumber}</span>
+          <span class="text-slate-400 text-[10px] uppercase font-bold tracking-wider">${t.quadrant}</span>
+        </div>
+        <div class="font-black text-xs text-slate-100 leading-snug mb-1.5">${this.escapeHtml(t.name)}</div>
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold ${style.pillClass}">
+          <i class="fa-solid ${style.icon} text-[9px]"></i>
+          <span>${style.name}</span>
+        </div>
+        ${t.surface && t.surface !== 'full' ? `
+          <div class="text-[9px] text-teal-300 mt-1 font-mono font-bold">Surface: ${t.surface.toUpperCase()}</div>
+        ` : ''}
+        <div class="text-[8px] text-teal-400 mt-1.5 border-t border-slate-800/80 pt-1 flex items-center justify-center gap-1 font-bold">
+          <i class="fa-solid fa-hand-pointer text-[8px]"></i> Click to view full clinical details
+        </div>
+      </div>
+    `;
+
+    tooltip.style.display = 'block';
+    tooltip.style.opacity = '1';
+
+    // Position calculation with viewport boundaries
+    const rect = targetEl.getBoundingClientRect();
+    const tooltipWidth = 230;
+    const tooltipHeight = 110;
+    let left = rect.left + (rect.width / 2) - (tooltipWidth / 2);
+    left = Math.max(12, Math.min(window.innerWidth - tooltipWidth - 12, left));
+
+    let top;
+    if (isUpper) {
+      top = rect.bottom + 8;
+    } else {
+      top = rect.top - tooltipHeight - 8;
+    }
+
+    if (top < 10) top = rect.bottom + 8;
+    if (top + tooltipHeight > window.innerHeight - 10) top = rect.top - tooltipHeight - 8;
+
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+
+    this.updateLiveInfoBar(fdi);
+  };
+
+  /**
+   * Hide Global Floating Tooltip
+   */
+  DentalChart.prototype.hideGlobalTooltip = function () {
+    const tooltip = document.getElementById('smilecareGlobalToothTooltip');
+    if (tooltip) {
+      tooltip.style.display = 'none';
+      tooltip.style.opacity = '0';
+    }
+    this.resetLiveInfoBar();
+  };
+
+  /**
+   * Render individual Tooth Card with Anatomical SVG, Number, & Clean Status Badge
    */
   DentalChart.prototype.renderToothCardHtml = function (fdi, isUpper) {
     const t = this.getToothMergedRecord(fdi);
@@ -283,7 +452,7 @@
     const matchesQuery = !q ||
       t.fdiNumber.toString().includes(q) ||
       t.name.toLowerCase().includes(q) ||
-      t.toothType?.toLowerCase().includes(q);
+      (t.toothType && t.toothType.toLowerCase().includes(q));
 
     const matchesStatus = (this.filterStatus === 'all') || (t.condition.toLowerCase() === this.filterStatus);
     const isMuted = !(matchesQuery && matchesStatus);
@@ -294,65 +463,66 @@
 
     // Render Anatomical SVG
     const svgHtml = window.ToothSvgGenerator
-      ? window.ToothSvgGenerator.render(fdi, t.condition, t.surface, { width: 50, height: 70 })
+      ? window.ToothSvgGenerator.render(fdi, t.condition, t.surface, { width: 48, height: 62 })
       : `<img src="/images/teeth/tooth-${fdi}.png" class="h-10 w-auto object-contain" alt="" />`;
 
-    const surfaceDisplay = t.surface && t.surface !== 'full' ? t.surface.toUpperCase() : t.condition.replace(/_/g, ' ').slice(0, 4);
+    // Readable short badge text that never overflows or truncates
+    let badgeLabel = 'Healthy';
+    if (t.condition === 'caries') {
+      badgeLabel = (t.surface && t.surface !== 'full') ? `Caries (${t.surface.charAt(0).toUpperCase()})` : 'Caries';
+    } else if (t.condition === 'filled') {
+      badgeLabel = (t.surface && t.surface !== 'full') ? `Filled (${t.surface.charAt(0).toUpperCase()})` : 'Filled';
+    } else if (t.condition === 'root_canal_treated') {
+      badgeLabel = 'RCT';
+    } else if (t.condition === 'crowned') {
+      badgeLabel = 'Crown';
+    } else if (t.condition === 'missing') {
+      badgeLabel = 'Missing';
+    } else if (t.condition === 'impacted') {
+      badgeLabel = 'Impacted';
+    } else if (t.condition === 'implant') {
+      badgeLabel = 'Implant';
+    } else if (t.condition === 'mobile') {
+      badgeLabel = 'Mobile';
+    }
 
     return `
-      <div class="tooth-wrapper relative inline-block group py-2" data-fdi="${fdi}">
+      <div class="tooth-wrapper relative inline-block group py-1" data-fdi="${fdi}">
         <button type="button"
           onclick="window.__activeDentalChart.openToothDetails(${fdi})"
-          class="tooth-card cond-${t.condition} ${selectedClass} ${mutedClass} relative overflow-hidden flex flex-col items-center justify-between w-11 sm:w-12 md:w-[52px] h-[98px] sm:h-[104px] p-1.5 rounded-2xl border ${style.badgeClass} cursor-pointer focus:outline-none select-none transition-all duration-300">
+          onmouseenter="window.__activeDentalChart.showGlobalTooltip(${fdi}, this)"
+          onmouseleave="window.__activeDentalChart.hideGlobalTooltip()"
+          onfocus="window.__activeDentalChart.showGlobalTooltip(${fdi}, this)"
+          onblur="window.__activeDentalChart.hideGlobalTooltip()"
+          class="tooth-card cond-${t.condition} ${selectedClass} ${mutedClass} relative overflow-hidden flex flex-col items-center justify-between w-12 sm:w-[54px] md:w-[58px] h-[106px] sm:h-[114px] p-1.5 rounded-2xl border ${style.badgeClass} cursor-pointer focus:outline-none select-none transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
           
           <!-- Enamel Specular Sweep Highlight -->
           <div class="tooth-sheen-sweep"></div>
 
           ${isUpper ? `
             <!-- Top: Prominent Bold FDI Number -->
-            <span class="font-mono font-black text-xs sm:text-[13px] text-slate-800 z-10">${fdi}</span>
+            <span class="font-mono font-black text-xs sm:text-[13px] text-slate-800 z-10 leading-none">#${fdi}</span>
             <!-- Center: Vector-Crisp Anatomical Tooth SVG (Roots Point UP) -->
             <div class="tooth-svg-box flex-1 flex items-center justify-center my-0.5 pointer-events-none">
               ${svgHtml}
             </div>
             <!-- Bottom: Surface / Clinical Status Badge -->
-            <span class="text-[8px] font-black uppercase tracking-tight truncate max-w-full px-1.5 py-0.5 rounded-md bg-white/80 border border-slate-200/60 shadow-2xs z-10">
-              ${surfaceDisplay}
+            <span class="text-[9px] font-black uppercase tracking-tight text-center max-w-full px-1.5 py-0.5 rounded-md bg-white/90 border border-slate-200/80 shadow-2xs z-10 leading-tight">
+              ${badgeLabel}
             </span>
           ` : `
             <!-- Top: Surface / Clinical Status Badge -->
-            <span class="text-[8px] font-black uppercase tracking-tight truncate max-w-full px-1.5 py-0.5 rounded-md bg-white/80 border border-slate-200/60 shadow-2xs z-10">
-              ${surfaceDisplay}
+            <span class="text-[9px] font-black uppercase tracking-tight text-center max-w-full px-1.5 py-0.5 rounded-md bg-white/90 border border-slate-200/80 shadow-2xs z-10 leading-tight">
+              ${badgeLabel}
             </span>
             <!-- Center: Vector-Crisp Anatomical Tooth SVG (Roots Point DOWN) -->
             <div class="tooth-svg-box flex-1 flex items-center justify-center my-0.5 pointer-events-none">
               ${svgHtml}
             </div>
             <!-- Bottom: Prominent Bold FDI Number -->
-            <span class="font-mono font-black text-xs sm:text-[13px] text-slate-800 z-10">${fdi}</span>
+            <span class="font-mono font-black text-xs sm:text-[13px] text-slate-800 z-10 leading-none">#${fdi}</span>
           `}
         </button>
-
-        <!-- Floating Anatomical Hover Tooltip -->
-        <div class="tooth-tooltip ${isUpper ? 'tooltip-upper' : 'tooltip-lower'}">
-          <div class="bg-slate-900/95 text-white backdrop-blur-md rounded-xl p-3 shadow-2xl border border-slate-700/80 min-w-[200px] max-w-[240px] text-center">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1 mb-1.5 text-[10px]">
-              <span class="font-mono font-black text-teal-400">#${fdi}</span>
-              <span class="text-slate-400 text-[9px] uppercase tracking-wider">${t.quadrant}</span>
-            </div>
-            <div class="font-black text-xs text-slate-100 leading-snug mb-1.5">${t.name}</div>
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] font-bold ${style.pillClass}">
-              <i class="fa-solid ${style.icon} text-[9px]"></i>
-              <span>${style.name}</span>
-            </div>
-            ${t.surface && t.surface !== 'full' ? `
-              <div class="text-[9px] text-teal-300 mt-1 font-mono">Surface: ${t.surface.toUpperCase()}</div>
-            ` : ''}
-            <div class="text-[8px] text-teal-400 mt-2 border-t border-slate-800/80 pt-1 flex items-center justify-center gap-1">
-              <i class="fa-solid fa-hand-pointer text-[8px]"></i> Click to view full clinical details
-            </div>
-          </div>
-        </div>
       </div>
     `;
   };
