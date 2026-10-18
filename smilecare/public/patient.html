@@ -1599,7 +1599,24 @@
         document.getElementById('headerPatientName').innerText = patientData.full_name;
         document.getElementById('headerPatientPhone').innerText = patientData.phone;
         document.getElementById('profName').innerText = patientData.full_name;
-        document.getElementById('profBio').innerText = `${patientData.age || '-'} Yrs / ${patientData.gender.toUpperCase()} / ${patientData.blood_group || 'N/A'}`;
+
+        // Calculate age robustly from age or date_of_birth
+        let patientAge = (patientData.age !== null && patientData.age !== undefined && patientData.age !== '' && patientData.age !== '-') ? Number(patientData.age) : null;
+        if ((patientAge === null || isNaN(patientAge)) && patientData.date_of_birth) {
+          const dob = new Date(patientData.date_of_birth);
+          if (!isNaN(dob.getTime())) {
+            const today = new Date();
+            let a = today.getFullYear() - dob.getFullYear();
+            const m = today.getMonth() - dob.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) a--;
+            if (a >= 0) patientAge = a;
+          }
+        }
+        const ageLabel = (patientAge !== null && !isNaN(patientAge)) ? `${patientAge} Yrs` : 'Adult';
+        const genderLabel = patientData.gender ? patientData.gender.toUpperCase() : 'N/A';
+        const bloodLabel = patientData.blood_group || 'N/A';
+
+        document.getElementById('profBio').innerText = `${ageLabel} / ${genderLabel} / ${bloodLabel}`;
         document.getElementById('profAddress').innerText = `${patientData.address_division}, ${patientData.address_district}`;
         document.getElementById('profEmergency').innerText = `${patientData.emergency_contact_name} (${patientData.emergency_contact_phone})`;
 

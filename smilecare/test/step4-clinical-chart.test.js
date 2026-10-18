@@ -104,8 +104,8 @@ async function runTests() {
     const existingPatient = db.prepare('SELECT user_id FROM patients WHERE user_id = ?').get(user.id);
     if (!existingPatient) {
       db.prepare(`
-        INSERT INTO patients (user_id, full_name, date_of_birth, gender, blood_group, address_division, address_district, emergency_contact_name, emergency_contact_phone, medical_history)
-        VALUES (?, 'Kamal Hossain', '1985-05-12', 'male', 'B+', 'Dhaka', 'Dhaka', 'Rahim Hossain', '01711223344', ?)
+        INSERT INTO patients (user_id, full_name, date_of_birth, age, gender, blood_group, address_division, address_district, emergency_contact_name, emergency_contact_phone, medical_history)
+        VALUES (?, 'Kamal Hossain', '1985-05-12', 41, 'male', 'B+', 'Dhaka', 'Dhaka', 'Rahim Hossain', '01711223344', ?)
       `).run(user.id, medHistoryObj);
     } else {
       db.prepare('UPDATE patients SET medical_history = ? WHERE user_id = ?').run(medHistoryObj, user.id);

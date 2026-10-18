@@ -1869,10 +1869,21 @@
       }
     }
 
-    function formatPatientDemographics(age, gender, bloodGroup) {
+    function formatPatientDemographics(age, gender, bloodGroup, dob) {
+      let finalAge = (age !== undefined && age !== null && age !== '' && age !== '-') ? age : null;
+      if (finalAge === null && dob) {
+        const d = new Date(dob);
+        if (!isNaN(d.getTime())) {
+          const today = new Date();
+          let a = today.getFullYear() - d.getFullYear();
+          const m = today.getMonth() - d.getMonth();
+          if (m < 0 || (m === 0 && today.getDate() < d.getDate())) a--;
+          if (a >= 0) finalAge = a;
+        }
+      }
       const parts = [];
-      if (age !== undefined && age !== null && age !== '') {
-        parts.push(`${age}Y`);
+      if (finalAge !== null) {
+        parts.push(`${finalAge}Y`);
       }
       if (gender) {
         parts.push(gender.toString().toUpperCase());
@@ -1966,11 +1977,10 @@
       // Set demographic header immediately from queue/patient item to eliminate any stale/hardcoded placeholder
       const ageVal = patientMeta.patient_age !== undefined ? patientMeta.patient_age : patientMeta.age;
       const genderVal = patientMeta.patient_gender || patientMeta.gender;
-      const bloodVal = patientMeta.blood_group;
-      const phoneVal = patientMeta.patient_phone || patientMeta.phone;
+      const dobVal = patientMeta.date_of_birth;
 
-      if (ageVal !== undefined || genderVal || bloodVal) {
-        document.getElementById('cwPatientDemo').innerText = formatPatientDemographics(ageVal, genderVal, bloodVal);
+      if (ageVal !== undefined || genderVal || bloodVal || dobVal) {
+        document.getElementById('cwPatientDemo').innerText = formatPatientDemographics(ageVal, genderVal, bloodVal, dobVal);
       } else {
         document.getElementById('cwPatientDemo').innerText = 'Demographics recorded';
       }

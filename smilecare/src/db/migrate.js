@@ -372,6 +372,37 @@ function runMigrations() {
 
     console.log('[DB] Sample Doctor seeded: Dr. Tanvir Ahmed (BMDC-A-48921, Phone: 01811112222, Pass: Doctor@123)');
   }
+
+  // Automatic backfill: compute missing ages from date_of_birth
+  try {
+    const uncalculatedPatients = db.prepare('SELECT user_id, date_of_birth FROM patients WHERE (age IS NULL OR age = 0) AND date_of_birth IS NOT NULL').all();
+    const updatePatientAge = db.prepare('UPDATE patients SET age = ? WHERE user_id = ?');
+    for (const p of uncalculatedPatients) {
+      const dob = new Date(p.date_of_birth);
+      if (!isNaN(dob.getTime())) {
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const m = today.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+        if (age >= 0) updatePatientAge.run(age, p.user_id);
+      }
+    }
+
+    const uncalculatedFamily = db.prepare('SELECT id, date_of_birth FROM family_members WHERE (age IS NULL OR age = 0) AND date_of_birth IS NOT NULL').all();
+    const updateFamilyAge = db.prepare('UPDATE family_members SET age = ? WHERE id = ?');
+    for (const f of uncalculatedFamily) {
+      const dob = new Date(f.date_of_birth);
+      if (!isNaN(dob.getTime())) {
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const m = today.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+        if (age >= 0) updateFamilyAge.run(age, f.id);
+      }
+    }
+  } catch (err) {
+    // Non-fatal if schema is still initializing
+  }
 }
 
 module.exports = { runMigrations };

@@ -1,5 +1,6 @@
 const db = require('../db/connection');
 const auditService = require('./auditService');
+const { calculateAge } = require('../utils/dateUtils');
 
 // FDI Two-Digit Notation Specification:
 // Permanent: 11-18 (UR), 21-28 (UL), 31-38 (LL), 41-48 (LR)
@@ -64,6 +65,17 @@ function getPatientClinicalProfile(patientId) {
 
   if (!patient) {
     throw new Error('Patient not found');
+  }
+
+  // Auto-calculate age if missing or 0
+  if ((patient.age === null || patient.age === undefined || patient.age === '' || patient.age === 0) && patient.date_of_birth) {
+    const computedAge = calculateAge(patient.date_of_birth);
+    if (computedAge !== null) {
+      patient.age = computedAge;
+      try {
+        db.prepare('UPDATE patients SET age = ? WHERE user_id = ?').run(computedAge, patient.user_id);
+      } catch (_) {}
+    }
   }
 
   // Parse safety alerts from structured JSON or text

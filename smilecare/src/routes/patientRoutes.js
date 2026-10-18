@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../db/connection');
 const { authenticate, requireRole } = require('../middleware/authMiddleware');
 const { logAudit } = require('../services/auditService');
+const { calculateAge } = require('../utils/dateUtils');
 
 // All endpoints in this router strictly require 'patient' role
 router.use(authenticate, requireRole('patient'));
@@ -23,6 +24,17 @@ router.get('/profile', (req, res) => {
 
     if (!patient) {
       return res.status(404).json({ success: false, error: 'Patient profile not found.' });
+    }
+
+    // Auto-calculate age if missing or 0
+    if ((patient.age === null || patient.age === undefined || patient.age === '' || patient.age === 0) && patient.date_of_birth) {
+      const computedAge = calculateAge(patient.date_of_birth);
+      if (computedAge !== null) {
+        patient.age = computedAge;
+        try {
+          db.prepare('UPDATE patients SET age = ? WHERE user_id = ?').run(computedAge, patient.user_id);
+        } catch (_) {}
+      }
     }
 
     let medicalHistory = {};
@@ -114,7 +126,14 @@ router.get('/family', (req, res) => {
       ORDER BY id ASC
     `).all(req.user.id);
 
-    return res.json({ success: true, family });
+    const enrichedFamily = family.map(f => {
+      if ((f.age === null || f.age === undefined || f.age === '' || f.age === 0) && f.date_of_birth) {
+        f.age = calculateAge(f.date_of_birth);
+      }
+      return f;
+    });
+
+    return res.json({ success: true, family: enrichedFamily });
   } catch (err) {
     return res.status(500).json({ success: false, error: err.message });
   }
@@ -136,6 +155,8 @@ router.post('/family', (req, res) => {
       return res.status(400).json({ success: false, error: 'Valid relationship (spouse, child, parent, sibling, other) is required.' });
     }
 
+    const calculatedAge = age ? Number(age) : (date_of_birth ? calculateAge(date_of_birth) : null);
+
     const resDb = db.prepare(`
       INSERT INTO family_members (
         primary_patient_id, full_name, relationship, date_of_birth, age, gender, blood_group, medical_notes
@@ -145,7 +166,7 @@ router.post('/family', (req, res) => {
       full_name.trim(),
       relationship,
       date_of_birth || null,
-      age ? Number(age) : null,
+      calculatedAge,
       gender || null,
       blood_group || null,
       medical_notes ? medical_notes.trim() : null
