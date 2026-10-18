@@ -4,7 +4,7 @@
 
 ![SmileCare Dental Banner](https://img.shields.io/badge/SmileCare-Dental%20Clinic%20Platform-00BCD4?style=for-the-badge&logo=medscape&logoColor=white)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://b1d09a98d96fbf.lhr.life/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://smilecare-dental-cot0.onrender.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%7C%2022%20%7C%2024-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Framework-Express%205-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
 [![Database](https://img.shields.io/badge/Database-Better--SQLite3%20WAL%20%2B%20Postgres%20Ready-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
@@ -26,11 +26,11 @@
 
 The application is deployed live and can be tested from any desktop, tablet, or smartphone without localhost:
 
-- 🏠 **Public Landing & Live Doctor Roster:** [https://b1d09a98d96fbf.lhr.life/](https://b1d09a98d96fbf.lhr.life/)
-- 📱 **Patient Portal & Booking:** [https://b1d09a98d96fbf.lhr.life/patient](https://b1d09a98d96fbf.lhr.life/patient) *(includes 1-click Demo Patient button)*
-- 👨‍⚕️ **Doctor Clinical Workspace:** [https://b1d09a98d96fbf.lhr.life/doctor](https://b1d09a98d96fbf.lhr.life/doctor) *(includes 1-click Demo Doctor button)*
-- ⚙️ **Practice Administration:** [https://b1d09a98d96fbf.lhr.life/admin](https://b1d09a98d96fbf.lhr.life/admin) *(includes 1-click Demo Admin button)*
-- 🔍 **Public QR Verification Portal:** [https://b1d09a98d96fbf.lhr.life/verify](https://b1d09a98d96fbf.lhr.life/verify) *(scannable via mobile camera)*
+- 🏠 **Public Landing & Live Doctor Roster:** [https://smilecare-dental-cot0.onrender.com/](https://smilecare-dental-cot0.onrender.com/)
+- 📱 **Patient Portal & Booking:** [https://smilecare-dental-cot0.onrender.com/patient](https://smilecare-dental-cot0.onrender.com/patient) *(includes 1-click Demo Patient button)*
+- 👨‍⚕️ **Doctor Clinical Workspace:** [https://smilecare-dental-cot0.onrender.com/doctor](https://smilecare-dental-cot0.onrender.com/doctor) *(includes 1-click Demo Doctor button)*
+- ⚙️ **Practice Administration:** [https://smilecare-dental-cot0.onrender.com/admin](https://smilecare-dental-cot0.onrender.com/admin) *(includes 1-click Demo Admin button)*
+- 🔍 **Public QR Verification Portal:** [https://smilecare-dental-cot0.onrender.com/verify](https://smilecare-dental-cot0.onrender.com/verify) *(scannable via mobile camera)*
 
 ### 🔑 Pre-Seeded Demonstration Credentials
 
