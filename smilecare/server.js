@@ -8,6 +8,15 @@ const { runMigrations } = require('./src/db/migrate');
 try {
   runMigrations();
   console.log('[SmileCare] Database initialized and verified successfully.');
+  
+  // Auto-seed rich demonstration clinical records if fresh deployment
+  const db = require('./src/db/connection');
+  const patientCount = db.prepare('SELECT COUNT(*) AS c FROM patients').get().c;
+  if (patientCount === 0) {
+    const { seedDemoData } = require('./src/db/seedDemoData');
+    seedDemoData();
+    console.log('[SmileCare] Initial demonstration clinical records seeded.');
+  }
 } catch (err) {
   console.error('[SmileCare DB Error]', err);
   process.exit(1);
