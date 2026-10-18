@@ -1393,6 +1393,16 @@
   </div>
 
   <script>
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     let doctorData = null;
     let currentArchType = 'permanent'; // 'permanent' or 'primary'
     let activeWorkspace = {
@@ -1677,11 +1687,16 @@
         }
 
         const todayStr = new Date().toISOString().slice(0, 10);
+        window.queueItemsMap = window.queueItemsMap || {};
         tbody.innerHTML = data.queue.map(item => {
+          window.queueItemsMap[item.appointment_id] = item;
           const isToday = item.appointment_date === todayStr;
           const dateBadge = isToday
             ? '<span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-1.5 py-0.5 rounded">Today</span>'
-            : `<span class="bg-teal-50 text-teal-800 font-bold px-1.5 py-0.5 rounded text-[10px] font-mono border border-teal-200">${item.appointment_date}</span>`;
+            : `<span class="bg-teal-50 text-teal-800 font-bold px-1.5 py-0.5 rounded text-[10px] font-mono border border-teal-200">${escapeHtml(item.appointment_date)}</span>`;
+
+          const allergies = Array.isArray(item.allergies) ? item.allergies : [];
+          const highRisk = Array.isArray(item.highRiskConditions) ? item.highRiskConditions : [];
 
           return `
             <tr class="hover:bg-slate-50 transition">
@@ -1689,21 +1704,21 @@
               <td class="py-3.5 px-5 font-mono">
                 <div class="flex items-center gap-1.5">
                   ${dateBadge}
-                  <span class="font-bold text-slate-700">${item.time_slot}</span>
+                  <span class="font-bold text-slate-700">${escapeHtml(item.time_slot)}</span>
                 </div>
               </td>
-              <td class="py-3.5 px-5 font-extrabold text-slate-900">${item.patient_name}</td>
-              <td class="py-3.5 px-5 text-slate-500">${item.patient_age || 30}Y / ${(item.patient_gender || 'M').toUpperCase()} ${item.blood_group ? '• ' + item.blood_group : ''}</td>
-              <td class="py-3.5 px-5 text-slate-700 font-medium">${item.reason_for_visit}</td>
+              <td class="py-3.5 px-5 font-extrabold text-slate-900">${escapeHtml(item.patient_name)}</td>
+              <td class="py-3.5 px-5 text-slate-500">${item.patient_age || 30}Y / ${(item.patient_gender || 'M').toUpperCase()} ${item.blood_group ? '• ' + escapeHtml(item.blood_group) : ''}</td>
+              <td class="py-3.5 px-5 text-slate-700 font-medium">${escapeHtml(item.reason_for_visit)}</td>
               <td class="py-3.5 px-5">
                 <div class="flex flex-wrap gap-1">
-                  ${item.allergies.map(a => `<span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">⚠️ ${a}</span>`).join('')}
-                  ${item.highRiskConditions.map(c => `<span class="bg-amber-100 text-amber-800 text-[10px] font-medium px-2 py-0.5 rounded">${c}</span>`).join('')}
-                  ${!item.allergies.length && !item.highRiskConditions.length ? '<span class="text-slate-400 text-[11px]">No alerts</span>' : ''}
+                  ${allergies.map(a => `<span class="bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded">⚠️ ${escapeHtml(a)}</span>`).join('')}
+                  ${highRisk.map(c => `<span class="bg-amber-100 text-amber-800 text-[10px] font-medium px-2 py-0.5 rounded">${escapeHtml(c)}</span>`).join('')}
+                  ${!allergies.length && !highRisk.length ? '<span class="text-slate-400 text-[11px]">No alerts</span>' : ''}
                 </div>
               </td>
               <td class="py-3.5 px-5 text-right">
-                <button onclick="openClinicalWorkspace(${item.appointment_id}, ${item.patient_id}, '${escapeHtml(item.patient_name)}', '${escapeHtml(item.reason_for_visit)}')" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs shadow-xs transition">
+                <button onclick="handleStartVisitClick(${item.appointment_id})" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-3.5 py-1.5 rounded-xl text-xs shadow-xs transition cursor-pointer">
                   Start Visit
                 </button>
               </td>
@@ -1711,7 +1726,15 @@
           `;
         }).join('');
       } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-500">Failed to load consultation queue.</td></tr>`;
+        console.error('Failed to render consultation queue:', e);
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-rose-500">Failed to load consultation queue: ${escapeHtml(e.message)}</td></tr>`;
+      }
+    }
+
+    function handleStartVisitClick(appointmentId) {
+      const item = window.queueItemsMap && window.queueItemsMap[appointmentId];
+      if (item) {
+        openClinicalWorkspace(item.appointment_id, item.patient_id, item.patient_name, item.reason_for_visit);
       }
     }
 
@@ -1739,20 +1762,31 @@
             return;
           }
 
-          resultsDropdown.innerHTML = data.patients.map(p => `
-            <div onclick="openClinicalWorkspace(null, ${p.user_id}, '${escapeHtml(p.full_name)}', 'Clinical Examination')" class="p-3 hover:bg-teal-50 cursor-pointer flex items-center justify-between text-xs transition">
-              <div>
-                <strong class="text-slate-900">${p.full_name}</strong>
-                <span class="block text-[11px] text-slate-500 font-mono">${p.phone} • ${p.gender.toUpperCase()}</span>
+          window.patientSearchMap = window.patientSearchMap || {};
+          resultsDropdown.innerHTML = data.patients.map(p => {
+            window.patientSearchMap[p.user_id] = p;
+            return `
+              <div onclick="handleSearchPatientClick(${p.user_id})" class="p-3 hover:bg-teal-50 cursor-pointer flex items-center justify-between text-xs transition">
+                <div>
+                  <strong class="text-slate-900">${escapeHtml(p.full_name)}</strong>
+                  <span class="block text-[11px] text-slate-500 font-mono">${escapeHtml(p.phone)} • ${(p.gender || 'M').toUpperCase()}</span>
+                </div>
+                <button class="bg-teal-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">
+                  Open Dental EHR
+                </button>
               </div>
-              <button class="bg-teal-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">
-                Open Dental EHR
-              </button>
-            </div>
-          `).join('');
+            `;
+          }).join('');
           resultsDropdown.classList.remove('hidden');
         } catch (err) {}
       }, 250);
+    }
+
+    function handleSearchPatientClick(userId) {
+      const p = window.patientSearchMap && window.patientSearchMap[userId];
+      if (p) {
+        openClinicalWorkspace(null, p.user_id, p.full_name, 'Clinical Examination');
+      }
     }
 
     // ==============================================
@@ -2588,18 +2622,30 @@
             return;
           }
 
-          dropdown.innerHTML = data.medicines.map(m => `
-            <div onclick="selectFormularyMedicine('${escapeHtml(m.brand_name)}', '${escapeHtml(m.generic_name)}', '${escapeHtml(m.dosage_form)}', '${escapeHtml(m.strength)}', '${escapeHtml(m.known_allergy_triggers || '')}')" class="p-2.5 hover:bg-teal-50 cursor-pointer transition">
-              <strong class="text-slate-900 block">${m.brand_name} <span class="text-teal-700 font-mono text-[11px]">${m.strength} (${m.dosage_form})</span></strong>
-              <span class="text-[10px] text-slate-500">${m.generic_name} • ${m.manufacturer}</span>
-              ${m.known_allergy_triggers ? `<span class="block text-[9px] text-amber-700 font-bold">Triggers: ${m.known_allergy_triggers}</span>` : ''}
-            </div>
-          `).join('');
+          window.formularyMedicinesMap = window.formularyMedicinesMap || {};
+          dropdown.innerHTML = data.medicines.map((m, idx) => {
+            const key = m.id || idx;
+            window.formularyMedicinesMap[key] = m;
+            return `
+              <div onclick="handleSelectFormularyClick('${key}')" class="p-2.5 hover:bg-teal-50 cursor-pointer transition">
+                <strong class="text-slate-900 block">${escapeHtml(m.brand_name)} <span class="text-teal-700 font-mono text-[11px]">${escapeHtml(m.strength)} (${escapeHtml(m.dosage_form)})</span></strong>
+                <span class="text-[10px] text-slate-500">${escapeHtml(m.generic_name)} • ${escapeHtml(m.manufacturer || '')}</span>
+                ${m.known_allergy_triggers ? `<span class="block text-[9px] text-amber-700 font-bold">Triggers: ${escapeHtml(m.known_allergy_triggers)}</span>` : ''}
+              </div>
+            `;
+          }).join('');
           dropdown.classList.remove('hidden');
         } catch (err) {
           dropdown.classList.add('hidden');
         }
       }, 250);
+    }
+
+    function handleSelectFormularyClick(key) {
+      const m = window.formularyMedicinesMap && window.formularyMedicinesMap[key];
+      if (m) {
+        selectFormularyMedicine(m.brand_name, m.generic_name, m.dosage_form, m.strength, m.known_allergy_triggers || '');
+      }
     }
 
     function selectFormularyMedicine(brand, generic, form, strength, triggers) {
