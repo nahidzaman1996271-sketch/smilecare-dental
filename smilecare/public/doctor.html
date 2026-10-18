@@ -12,8 +12,122 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-bangla { font-family: 'Hind Siliguri', sans-serif; }
-    .tooth-card { transition: all 0.15s ease-in-out; }
-    .tooth-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .tooth-card {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-color 0.2s ease,
+                  background-color 0.2s ease;
+      will-change: transform, box-shadow;
+      box-shadow: 0 3px 8px -2px rgba(0, 0, 0, 0.08), 0 1px 3px -1px rgba(0, 0, 0, 0.05);
+    }
+    .tooth-card:hover {
+      transform: translateY(-8px) scale(1.12);
+      z-index: 40;
+    }
+    .tooth-card:hover .tooth-img {
+      transform: scale(1.12) rotate(-1.5deg);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
+    }
+    .tooth-card:active {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    /* Enamel Specular Sheen Sweep */
+    .tooth-sheen-sweep {
+      position: absolute;
+      top: -50%;
+      left: -150%;
+      width: 90%;
+      height: 200%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0) 25%,
+        rgba(255, 255, 255, 0.8) 50%,
+        rgba(255, 255, 255, 0) 75%,
+        transparent 100%
+      );
+      transform: rotate(25deg);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .tooth-card:hover .tooth-sheen-sweep {
+      opacity: 1;
+      animation: toothEnamelSweep 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    @keyframes toothEnamelSweep {
+      0% { left: -150%; }
+      100% { left: 200%; }
+    }
+
+    /* Condition Auras & Atmospheric Glows on Hover */
+    .tooth-card.cond-healthy:hover {
+      box-shadow: 0 16px 30px -4px rgba(16, 185, 129, 0.45), 0 0 18px rgba(16, 185, 129, 0.3);
+      border-color: #10b981;
+    }
+    .tooth-card.cond-caries:hover {
+      box-shadow: 0 16px 30px -4px rgba(245, 158, 11, 0.5), 0 0 18px rgba(245, 158, 11, 0.35);
+      border-color: #f59e0b;
+    }
+    .tooth-card.cond-filled:hover {
+      box-shadow: 0 16px 30px -4px rgba(59, 130, 246, 0.48), 0 0 18px rgba(59, 130, 246, 0.3);
+      border-color: #3b82f6;
+    }
+    .tooth-card.cond-root_canal_treated:hover {
+      box-shadow: 0 16px 30px -4px rgba(168, 85, 247, 0.52), 0 0 20px rgba(168, 85, 247, 0.35);
+      border-color: #a855f7;
+    }
+    .tooth-card.cond-crowned:hover {
+      box-shadow: 0 16px 30px -4px rgba(234, 179, 8, 0.55), 0 0 22px rgba(234, 179, 8, 0.4);
+      border-color: #eab308;
+    }
+    .tooth-card.cond-missing:hover {
+      box-shadow: 0 10px 20px -4px rgba(148, 163, 184, 0.35);
+      border-color: #94a3b8;
+    }
+    .tooth-card.cond-impacted:hover {
+      box-shadow: 0 16px 30px -4px rgba(244, 63, 94, 0.5), 0 0 18px rgba(244, 63, 94, 0.35);
+      border-color: #f43f5e;
+    }
+    .tooth-card.cond-implant:hover {
+      box-shadow: 0 16px 30px -4px rgba(20, 184, 166, 0.5), 0 0 18px rgba(20, 184, 166, 0.35);
+      border-color: #14b8a6;
+    }
+    .tooth-card.cond-mobile:hover {
+      box-shadow: 0 16px 30px -4px rgba(239, 68, 68, 0.55), 0 0 22px rgba(239, 68, 68, 0.4);
+      border-color: #ef4444;
+    }
+
+    /* Floating Tooltip Positioning & Micro-Physics */
+    .tooth-tooltip {
+      position: absolute;
+      left: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+      z-index: 60;
+    }
+    .tooth-tooltip.tooltip-upper {
+      bottom: calc(100% + 12px);
+      transform: translateX(-50%) translateY(8px) scale(0.92);
+      transform-origin: center bottom;
+    }
+    .tooth-tooltip.tooltip-lower {
+      top: calc(100% + 12px);
+      transform: translateX(-50%) translateY(-8px) scale(0.92);
+      transform-origin: center top;
+    }
+    .tooth-wrapper:hover .tooth-tooltip.tooltip-upper {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .tooth-wrapper:hover .tooth-tooltip.tooltip-lower {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
     .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -416,7 +530,8 @@
           </div>
 
           <!-- DENTAL ARCH VISUAL GRID CONTAINER -->
-          <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 space-y-8">
+          <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 overflow-x-auto custom-scrollbar">
+            <div class="min-w-[820px] space-y-8">
 
             <!-- UPPER JAW (MAXILLA) -->
             <div class="space-y-2">
@@ -436,7 +551,7 @@
             </div>
 
             <!-- JAW MIDLINE SEPARATOR -->
-            <div class="relative flex items-center justify-center">
+            <div class="relative flex items-center justify-center my-4">
               <div class="border-t border-dashed border-slate-300 w-full"></div>
               <span class="absolute bg-slate-200 text-slate-600 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest">
                 Occlusal Plane Midline
@@ -460,6 +575,7 @@
               </div>
             </div>
 
+            </div>
           </div>
 
           <!-- TOOTH INSPECTOR & QUICK CONDITION MODIFIER DRAWER -->
@@ -469,6 +585,7 @@
                 <span id="inspectToothBadge" class="w-10 h-10 rounded-2xl bg-teal-600 text-white font-mono font-extrabold text-base flex items-center justify-center shadow-xs">
                   46
                 </span>
+                <img id="inspectToothImg" src="/images/teeth/tooth-46.png" class="h-10 w-auto object-contain drop-shadow-xs" alt="Tooth Anatomy" />
                 <div>
                   <h4 id="inspectToothName" class="font-extrabold text-sm text-slate-900">Mandibular Right 1st Molar</h4>
                   <span id="inspectToothQuadrant" class="text-xs text-slate-500">Quadrant 4 • Permanent Molar</span>
@@ -1979,19 +2096,82 @@
       }
     }
 
+    function getToothImgSrc(toothNum) {
+      const num = parseInt(toothNum, 10);
+      if (num >= 11 && num <= 48) return `/images/teeth/tooth-${num}.png`;
+      const primaryMap = {
+        51: 11, 52: 12, 53: 13, 54: 14, 55: 16,
+        61: 21, 62: 22, 63: 23, 64: 24, 65: 26,
+        71: 31, 72: 32, 73: 33, 74: 34, 75: 36,
+        81: 41, 82: 42, 83: 43, 84: 44, 85: 46
+      };
+      return `/images/teeth/tooth-${primaryMap[num] || 11}.png`;
+    }
+
+    function formatCondition(cond) {
+      if (!cond) return 'Healthy';
+      return cond.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
+
+    function isUpperTooth(toothNum) {
+      const num = parseInt(toothNum, 10);
+      return (num >= 11 && num <= 28) || (num >= 51 && num <= 65);
+    }
+
     function renderToothCard(tooth) {
       const style = CONDITION_STYLES[tooth.condition] || CONDITION_STYLES.healthy;
       const isSelected = activeWorkspace.selectedToothNum === tooth.tooth_number;
-      const selectedRing = isSelected ? 'ring-2 ring-teal-600 shadow-md scale-105' : '';
+      const selectedRing = isSelected ? 'ring-3 ring-teal-500 shadow-xl scale-105 border-teal-500' : '';
+      const isUpper = isUpperTooth(tooth.tooth_number);
+      const toothName = FDI_TOOTH_NAMES[tooth.tooth_number] || `Tooth #${tooth.tooth_number}`;
+      const badgeText = tooth.surface !== 'full' ? tooth.surface.slice(0, 4) : tooth.condition.replace(/_/g, ' ').slice(0, 4);
+      const imgSrc = getToothImgSrc(tooth.tooth_number);
 
       return `
-        <button type="button" onclick="inspectTooth(${tooth.tooth_number})" class="tooth-card flex flex-col items-center justify-between w-11 sm:w-12 h-16 sm:h-20 p-1.5 rounded-2xl border ${style.bg} ${selectedRing} cursor-pointer focus:outline-none">
-          <span class="font-mono font-extrabold text-[11px] sm:text-xs">${tooth.tooth_number}</span>
-          <i class="fa-solid ${style.icon} text-sm sm:text-base my-0.5"></i>
-          <span class="text-[9px] font-bold uppercase truncate max-w-full">
-            ${tooth.surface !== 'full' ? tooth.surface.slice(0, 3) : tooth.condition.slice(0, 3)}
-          </span>
-        </button>
+        <div class="tooth-wrapper relative inline-block group py-2">
+          <button type="button" onclick="inspectTooth(${tooth.tooth_number})"
+            class="tooth-card cond-${tooth.condition} relative overflow-hidden flex flex-col items-center justify-between w-11 sm:w-12 md:w-13 h-20 sm:h-22 p-1 rounded-2xl border ${style.bg} ${selectedRing} cursor-pointer focus:outline-none select-none">
+            <div class="tooth-sheen-sweep"></div>
+            ${isUpper ? `
+              <span class="font-mono font-extrabold text-[11px] sm:text-xs z-10 text-slate-700">${tooth.tooth_number}</span>
+              <div class="tooth-img-box flex-1 flex items-center justify-center my-0.5">
+                <img src="${imgSrc}" alt="Tooth ${tooth.tooth_number}" class="tooth-img h-10 sm:h-11 w-auto max-w-full object-contain pointer-events-none drop-shadow-xs" onerror="this.style.display='none';" />
+              </div>
+              <span class="text-[8px] sm:text-[9px] font-extrabold uppercase truncate max-w-full px-1 py-0.5 rounded bg-white/70 shadow-2xs z-10">
+                ${badgeText}
+              </span>
+            ` : `
+              <span class="text-[8px] sm:text-[9px] font-extrabold uppercase truncate max-w-full px-1 py-0.5 rounded bg-white/70 shadow-2xs z-10">
+                ${badgeText}
+              </span>
+              <div class="tooth-img-box flex-1 flex items-center justify-center my-0.5">
+                <img src="${imgSrc}" alt="Tooth ${tooth.tooth_number}" class="tooth-img h-10 sm:h-11 w-auto max-w-full object-contain pointer-events-none drop-shadow-xs" onerror="this.style.display='none';" />
+              </div>
+              <span class="font-mono font-extrabold text-[11px] sm:text-xs z-10 text-slate-700">${tooth.tooth_number}</span>
+            `}
+          </button>
+
+          <!-- Floating Anatomical Tooltip with Rich Motion Graphics -->
+          <div class="tooth-tooltip ${isUpper ? 'tooltip-upper' : 'tooltip-lower'}">
+            <div class="bg-slate-900/95 text-white backdrop-blur-md rounded-xl p-2.5 shadow-2xl border border-slate-700/80 min-w-[180px] max-w-[220px] text-center">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1 mb-1.5 text-[10px]">
+                <span class="font-mono font-extrabold text-teal-400">#${tooth.tooth_number}</span>
+                <span class="text-slate-400 text-[9px] uppercase tracking-wider">${isUpper ? 'Maxilla (Upper)' : 'Mandible (Lower)'}</span>
+              </div>
+              <div class="font-bold text-xs text-slate-100 leading-snug mb-1.5">${toothName}</div>
+              <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${style.badge}">
+                <i class="fa-solid ${style.icon} text-[9px]"></i>
+                <span>${formatCondition(tooth.condition)}</span>
+              </div>
+              ${tooth.surface && tooth.surface !== 'full' ? `
+                <div class="text-[9px] text-teal-300 mt-1 font-mono">Surface: ${tooth.surface.toUpperCase()}</div>
+              ` : ''}
+              <div class="text-[8px] text-slate-400 mt-1.5 border-t border-slate-800/80 pt-1 flex items-center justify-center gap-1">
+                <i class="fa-solid fa-hand-pointer text-[8px] text-teal-400"></i> Click to inspect & edit
+              </div>
+            </div>
+          </div>
+        </div>
       `;
     }
 
@@ -2004,6 +2184,12 @@
 
       document.getElementById('inspectToothBadge').innerText = toothNum;
       document.getElementById('inspectToothName').innerText = FDI_TOOTH_NAMES[toothNum] || `Tooth #${toothNum}`;
+      const imgEl = document.getElementById('inspectToothImg');
+      if (imgEl) imgEl.src = getToothImgSrc(toothNum);
+      const quadEl = document.getElementById('inspectToothQuadrant');
+      if (quadEl) {
+        quadEl.innerText = isUpperTooth(toothNum) ? 'Maxilla (Upper Jaw) • Permanent Arch' : 'Mandible (Lower Jaw) • Permanent Arch';
+      }
 
       // Find current tooth data from state
       let toothData = findToothInChart(toothNum);

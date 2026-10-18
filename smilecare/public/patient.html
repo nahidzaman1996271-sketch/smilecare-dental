@@ -12,6 +12,126 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-bangla { font-family: 'Hind Siliguri', sans-serif; }
+    .tooth-card {
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-color 0.2s ease,
+                  background-color 0.2s ease;
+      will-change: transform, box-shadow;
+      box-shadow: 0 3px 8px -2px rgba(0, 0, 0, 0.08), 0 1px 3px -1px rgba(0, 0, 0, 0.05);
+    }
+    .tooth-card:hover {
+      transform: translateY(-8px) scale(1.12);
+      z-index: 40;
+    }
+    .tooth-card:hover .tooth-img {
+      transform: scale(1.12) rotate(-1.5deg);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
+    }
+    .tooth-card:active {
+      transform: translateY(-2px) scale(1.03);
+    }
+
+    /* Enamel Specular Sheen Sweep */
+    .tooth-sheen-sweep {
+      position: absolute;
+      top: -50%;
+      left: -150%;
+      width: 90%;
+      height: 200%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0) 25%,
+        rgba(255, 255, 255, 0.8) 50%,
+        rgba(255, 255, 255, 0) 75%,
+        transparent 100%
+      );
+      transform: rotate(25deg);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .tooth-card:hover .tooth-sheen-sweep {
+      opacity: 1;
+      animation: toothEnamelSweep 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    @keyframes toothEnamelSweep {
+      0% { left: -150%; }
+      100% { left: 200%; }
+    }
+
+    /* Condition Auras & Atmospheric Glows on Hover */
+    .tooth-card.cond-healthy:hover {
+      box-shadow: 0 16px 30px -4px rgba(16, 185, 129, 0.45), 0 0 18px rgba(16, 185, 129, 0.3);
+      border-color: #10b981;
+    }
+    .tooth-card.cond-caries:hover {
+      box-shadow: 0 16px 30px -4px rgba(245, 158, 11, 0.5), 0 0 18px rgba(245, 158, 11, 0.35);
+      border-color: #f59e0b;
+    }
+    .tooth-card.cond-filled:hover {
+      box-shadow: 0 16px 30px -4px rgba(59, 130, 246, 0.48), 0 0 18px rgba(59, 130, 246, 0.3);
+      border-color: #3b82f6;
+    }
+    .tooth-card.cond-root_canal_treated:hover {
+      box-shadow: 0 16px 30px -4px rgba(168, 85, 247, 0.52), 0 0 20px rgba(168, 85, 247, 0.35);
+      border-color: #a855f7;
+    }
+    .tooth-card.cond-crowned:hover {
+      box-shadow: 0 16px 30px -4px rgba(234, 179, 8, 0.55), 0 0 22px rgba(234, 179, 8, 0.4);
+      border-color: #eab308;
+    }
+    .tooth-card.cond-missing:hover {
+      box-shadow: 0 10px 20px -4px rgba(148, 163, 184, 0.35);
+      border-color: #94a3b8;
+    }
+    .tooth-card.cond-impacted:hover {
+      box-shadow: 0 16px 30px -4px rgba(244, 63, 94, 0.5), 0 0 18px rgba(244, 63, 94, 0.35);
+      border-color: #f43f5e;
+    }
+    .tooth-card.cond-implant:hover {
+      box-shadow: 0 16px 30px -4px rgba(20, 184, 166, 0.5), 0 0 18px rgba(20, 184, 166, 0.35);
+      border-color: #14b8a6;
+    }
+    .tooth-card.cond-mobile:hover {
+      box-shadow: 0 16px 30px -4px rgba(239, 68, 68, 0.55), 0 0 22px rgba(239, 68, 68, 0.4);
+      border-color: #ef4444;
+    }
+
+    /* Floating Tooltip Positioning & Micro-Physics */
+    .tooth-tooltip {
+      position: absolute;
+      left: 50%;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+      z-index: 60;
+    }
+    .tooth-tooltip.tooltip-upper {
+      bottom: calc(100% + 12px);
+      transform: translateX(-50%) translateY(8px) scale(0.92);
+      transform-origin: center bottom;
+    }
+    .tooth-tooltip.tooltip-lower {
+      top: calc(100% + 12px);
+      transform: translateX(-50%) translateY(-8px) scale(0.92);
+      transform-origin: center top;
+    }
+    .tooth-wrapper:hover .tooth-tooltip.tooltip-upper {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .tooth-wrapper:hover .tooth-tooltip.tooltip-lower {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     @media print {
       body * { visibility: hidden !important; }
       #printableDocumentCard, #printableDocumentCard * { visibility: visible !important; }
@@ -379,16 +499,23 @@
           <span class="px-2 py-0.5 rounded bg-teal-100 text-teal-900 border border-teal-400">Implant</span>
         </div>
 
-        <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200 space-y-6">
-          <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-widest">Upper Jaw (Maxilla)</div>
-          <div class="flex justify-center flex-wrap gap-1.5" id="ptChartUpper">
-            <div class="text-xs text-slate-400 py-4">Loading dental chart...</div>
+        <div class="p-6 bg-slate-50 rounded-3xl border border-slate-200 overflow-x-auto custom-scrollbar">
+          <div class="min-w-[820px] space-y-8">
+            <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-widest">Upper Jaw (Maxilla)</div>
+            <div class="flex justify-center gap-1.5" id="ptChartUpper">
+              <div class="text-xs text-slate-400 py-4">Loading dental chart...</div>
+            </div>
+
+            <div class="relative flex items-center justify-center my-4">
+              <div class="border-t border-dashed border-slate-300 w-full"></div>
+              <span class="absolute bg-slate-200 text-slate-600 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest">
+                Occlusal Plane Midline
+              </span>
+            </div>
+
+            <div class="flex justify-center gap-1.5" id="ptChartLower"></div>
+            <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-widest">Lower Jaw (Mandible)</div>
           </div>
-
-          <div class="border-t border-dashed border-slate-300"></div>
-
-          <div class="flex justify-center flex-wrap gap-1.5" id="ptChartLower"></div>
-          <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-widest">Lower Jaw (Mandible)</div>
         </div>
       </div>
 
@@ -1834,6 +1961,21 @@
       mobile: { bg: 'bg-red-100 text-red-900 border-2 border-red-500 font-bold', icon: 'fa-arrows-left-right' }
     };
 
+    const FDI_TOOTH_NAMES = {
+      11: 'Maxillary Right Central Incisor', 12: 'Maxillary Right Lateral Incisor', 13: 'Maxillary Right Canine',
+      14: 'Maxillary Right 1st Premolar', 15: 'Maxillary Right 2nd Premolar', 16: 'Maxillary Right 1st Molar',
+      17: 'Maxillary Right 2nd Molar', 18: 'Maxillary Right 3rd Molar (Wisdom)',
+      21: 'Maxillary Left Central Incisor', 22: 'Maxillary Left Lateral Incisor', 23: 'Maxillary Left Canine',
+      24: 'Maxillary Left 1st Premolar', 25: 'Maxillary Left 2nd Premolar', 26: 'Maxillary Left 1st Molar',
+      27: 'Maxillary Left 2nd Molar', 28: 'Maxillary Left 3rd Molar (Wisdom)',
+      31: 'Mandibular Left Central Incisor', 32: 'Mandibular Left Lateral Incisor', 33: 'Mandibular Left Canine',
+      34: 'Mandibular Left 1st Premolar', 35: 'Mandibular Left 2nd Premolar', 36: 'Mandibular Left 1st Molar',
+      37: 'Mandibular Left 2nd Molar', 38: 'Mandibular Left 3rd Molar (Wisdom)',
+      41: 'Mandibular Right Central Incisor', 42: 'Mandibular Right Lateral Incisor', 43: 'Mandibular Right Canine',
+      44: 'Mandibular Right 1st Premolar', 45: 'Mandibular Right 2nd Premolar', 46: 'Mandibular Right 1st Molar',
+      47: 'Mandibular Right 2nd Molar', 48: 'Mandibular Right 3rd Molar (Wisdom)'
+    };
+
     let currentReceiptDoc = null;
     let receiptDocLang = 'en';
 
@@ -2188,6 +2330,16 @@
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
+    function isUpperTooth(toothNum) {
+      const num = parseInt(toothNum, 10);
+      return (num >= 11 && num <= 28) || (num >= 51 && num <= 65);
+    }
+
+    function formatCondition(cond) {
+      if (!cond) return 'Healthy';
+      return cond.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
+
     function renderPatientDentalChart(chart) {
       const upperEl = document.getElementById('ptChartUpper');
       const lowerEl = document.getElementById('ptChartLower');
@@ -2195,19 +2347,58 @@
       const upperTeeth = [...(chart.permanent.q1_upper_right || []), ...(chart.permanent.q2_upper_left || [])];
       const lowerTeeth = [...(chart.permanent.q4_lower_right || []), ...(chart.permanent.q3_lower_left || [])];
 
-      const renderTooth = (t) => {
+      const renderTooth = (t, isUpper) => {
         const style = PT_CONDITION_STYLES[t.condition] || PT_CONDITION_STYLES.healthy;
+        const toothName = FDI_TOOTH_NAMES[t.tooth_number] || `Tooth #${t.tooth_number}`;
+        const imgSrc = `/images/teeth/tooth-${t.tooth_number}.png`;
+        const badgeText = t.condition.replace(/_/g, ' ').slice(0, 5);
+
         return `
-          <div class="flex flex-col items-center justify-between w-9 sm:w-11 h-14 sm:h-16 p-1 rounded-xl border ${style.bg} text-[10px]" title="Tooth #${t.tooth_number}: ${t.condition}">
-            <span class="font-mono font-bold">${t.tooth_number}</span>
-            <i class="fa-solid ${style.icon} text-xs"></i>
-            <span class="text-[8px] font-bold uppercase truncate">${t.condition.slice(0, 3)}</span>
+          <div class="tooth-wrapper relative inline-block group py-2">
+            <div class="tooth-card cond-${t.condition} relative overflow-hidden flex flex-col items-center justify-between w-11 sm:w-12 md:w-13 h-20 sm:h-22 p-1 rounded-2xl border ${style.bg} cursor-pointer select-none">
+              <div class="tooth-sheen-sweep"></div>
+              ${isUpper ? `
+                <span class="font-mono font-extrabold text-[11px] sm:text-xs z-10 text-slate-700">${t.tooth_number}</span>
+                <div class="tooth-img-box flex-1 flex items-center justify-center my-0.5">
+                  <img src="${imgSrc}" alt="Tooth ${t.tooth_number}" class="tooth-img h-10 sm:h-11 w-auto max-w-full object-contain pointer-events-none drop-shadow-xs" onerror="this.style.display='none';" />
+                </div>
+                <span class="text-[8px] sm:text-[9px] font-extrabold uppercase truncate max-w-full px-1 py-0.5 rounded bg-white/70 shadow-2xs z-10">
+                  ${badgeText}
+                </span>
+              ` : `
+                <span class="text-[8px] sm:text-[9px] font-extrabold uppercase truncate max-w-full px-1 py-0.5 rounded bg-white/70 shadow-2xs z-10">
+                  ${badgeText}
+                </span>
+                <div class="tooth-img-box flex-1 flex items-center justify-center my-0.5">
+                  <img src="${imgSrc}" alt="Tooth ${t.tooth_number}" class="tooth-img h-10 sm:h-11 w-auto max-w-full object-contain pointer-events-none drop-shadow-xs" onerror="this.style.display='none';" />
+                </div>
+                <span class="font-mono font-extrabold text-[11px] sm:text-xs z-10 text-slate-700">${t.tooth_number}</span>
+              `}
+            </div>
+
+            <!-- Floating Anatomical Tooltip with Rich Motion Graphics -->
+            <div class="tooth-tooltip ${isUpper ? 'tooltip-upper' : 'tooltip-lower'}">
+              <div class="bg-slate-900/95 text-white backdrop-blur-md rounded-xl p-2.5 shadow-2xl border border-slate-700/80 min-w-[180px] max-w-[220px] text-center">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1 mb-1.5 text-[10px]">
+                  <span class="font-mono font-extrabold text-teal-400">#${t.tooth_number}</span>
+                  <span class="text-slate-400 text-[9px] uppercase tracking-wider">${isUpper ? 'Maxilla (Upper)' : 'Mandible (Lower)'}</span>
+                </div>
+                <div class="font-bold text-xs text-slate-100 leading-snug mb-1.5">${toothName}</div>
+                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${style.bg}">
+                  <i class="fa-solid ${style.icon} text-[9px]"></i>
+                  <span>${formatCondition(t.condition)}</span>
+                </div>
+                <div class="text-[8px] text-emerald-400 mt-1.5 border-t border-slate-800/80 pt-1 flex items-center justify-center gap-1">
+                  <i class="fa-solid fa-circle-check text-[8px]"></i> Verified Dental Health Record
+                </div>
+              </div>
+            </div>
           </div>
         `;
       };
 
-      upperEl.innerHTML = upperTeeth.map(renderTooth).join('');
-      lowerEl.innerHTML = lowerTeeth.map(renderTooth).join('');
+      upperEl.innerHTML = upperTeeth.map(t => renderTooth(t, true)).join('');
+      lowerEl.innerHTML = lowerTeeth.map(t => renderTooth(t, false)).join('');
     }
 
     function capitalize(str) {
