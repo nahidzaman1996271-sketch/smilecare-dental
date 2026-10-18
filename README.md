@@ -4,7 +4,7 @@
 
 ![SmileCare Dental Banner](https://img.shields.io/badge/SmileCare-Dental%20Clinic%20Platform-00BCD4?style=for-the-badge&logo=medscape&logoColor=white)
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://59ae6194050e05.lhr.life/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://89d97ed2a56597.lhr.life/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%7C%2022%20%7C%2024-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Framework-Express%205-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
 [![Database](https://img.shields.io/badge/Database-Better--SQLite3%20WAL%20%2B%20Postgres%20Ready-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
@@ -14,7 +14,7 @@
 <br/>
 
 **A production-grade, multi-portal dental clinic management platform and patient care ecosystem engineered for the Bangladesh healthcare market.**  
-*Featuring mobile OTP authentication (01XXXXXXXXX), BMDC doctor credentialing, live Server-Sent Events (SSE) operatory status, atomic double-booking prevention, FDI two-digit dental charting, and bilingual (English + বাংলা) visit receipts.*
+*Featuring mobile OTP authentication (01XXXXXXXXX), BMDC doctor credentialing, live Server-Sent Events (SSE) operatory status, atomic double-booking prevention, FDI two-digit dental charting, tamper-evident versioned prescriptions with QR verification, and bilingual (English + বাংলা) visit receipts.*
 
 [🌐 Live Demo](#-live-cloud-demo--access-urls) • [✨ System Portals](#-system-portals--role-based-access) • [🏛️ Architecture](#️-system-architecture) • [📊 Database Model](#-20-table-database-model) • [⚡ Quick Start](#-quick-start) • [🧪 Automated Tests](#-automated-testing--verification)
 
@@ -26,10 +26,11 @@
 
 The application is deployed live and can be tested from any desktop, tablet, or smartphone without localhost:
 
-- 🏠 **Public Landing & Live Doctor Roster:** [https://59ae6194050e05.lhr.life/](https://59ae6194050e05.lhr.life/)
-- 📱 **Patient Portal & Booking:** [https://59ae6194050e05.lhr.life/patient](https://59ae6194050e05.lhr.life/patient) *(includes 1-click Demo Patient button)*
-- 👨‍⚕️ **Doctor Clinical Workspace:** [https://59ae6194050e05.lhr.life/doctor](https://59ae6194050e05.lhr.life/doctor) *(includes 1-click Demo Doctor button)*
-- ⚙️ **Practice Administration:** [https://59ae6194050e05.lhr.life/admin](https://59ae6194050e05.lhr.life/admin) *(includes 1-click Demo Admin button)*
+- 🏠 **Public Landing & Live Doctor Roster:** [https://89d97ed2a56597.lhr.life/](https://89d97ed2a56597.lhr.life/)
+- 📱 **Patient Portal & Booking:** [https://89d97ed2a56597.lhr.life/patient](https://89d97ed2a56597.lhr.life/patient) *(includes 1-click Demo Patient button)*
+- 👨‍⚕️ **Doctor Clinical Workspace:** [https://89d97ed2a56597.lhr.life/doctor](https://89d97ed2a56597.lhr.life/doctor) *(includes 1-click Demo Doctor button)*
+- ⚙️ **Practice Administration:** [https://89d97ed2a56597.lhr.life/admin](https://89d97ed2a56597.lhr.life/admin) *(includes 1-click Demo Admin button)*
+- 🔍 **Public QR Verification Portal:** [https://89d97ed2a56597.lhr.life/verify](https://89d97ed2a56597.lhr.life/verify) *(scannable via mobile camera)*
 
 ### 🔑 Pre-Seeded Demonstration Credentials
 
@@ -68,6 +69,24 @@ The application is deployed live and can be tested from any desktop, tablet, or 
 - Database-level composite `UNIQUE(doctor_id, appointment_date, time_slot)` constraints guarantee zero duplicate bookings under concurrent traffic.
 - Automatic daily serial queue counter (`serial_number: 1, 2, 3...`) per doctor per date.
 - 2-hour cancellation rule frees slots immediately for waitlisted patients.
+
+### 5. 🦷 Interactive FDI Dental Charting & Procedure Catalog
+- **FDI Two-Digit Notation:** Full support for permanent dentition (11–48) and pediatric primary dentition (51–85).
+- **Surface-Level Pathologies:** Occlusal (O), Mesial (M), Distal (D), Buccal (B), Lingual (L), Incisal (I).
+- **Condition Taxonomy:** Healthy, Caries, Filled Restoration, Root Canal Treated (RCT), Crowned (PFM/Zirconia), Missing, Impacted, Implant, Mobile.
+- **11 Pre-Seeded Standard Procedures:** RCT, Extractions, Scaling & Polishing, Composite Restorations, Dental Implants, Crowns, Braces, Whitening, Dentures, etc.
+- **Required Equipment & Materials Checklist:** Auto-attached to clinical visits, itemizing whether materials are supplied by clinic, patient, or dental lab.
+- **Multi-Sitting Treatment Plans:** Tracks sitting progress, clinical objectives, and sitting fees.
+
+### 6. 📜 Digital Visit Receipt, BD Dose Pattern & QR Verification
+- **Bangladesh Standard Dose Format:** Prescribes medications using BD clinical standard notation (`1+0+1`, `1+1+1`, `0+0+1`), duration, and meal relation (`before_meal`, `after_meal`).
+- **Master Pharmaceutical Formulary:** Searchable database with generic and brand names (Amoxicillin, Cefuroxime, Metronidazole, Ketorolac, Napa Extra, Chlorhexidine mouthwash).
+- **Clinical Safety & Drug Allergy Engine:** Automatically cross-checks patient health history (Penicillin allergy, NSAID bleeding risk, pregnancy, diabetes) against prescribed drugs. Issuance is strictly blocked unless the doctor provides an explicit override justification.
+- **Tamper-Evident Versioning:** Edits create immutable version increments (`v1 -> v2`) with an audit trail.
+- **Unified 9-Section Visit Document:** Combines clinic header, BMDC doctor credentials, patient vitals, diagnosis, treated teeth, Rx table, required equipment, bilingual instructions, and itemized billing.
+- **Zero-Dependency SVG QR Verification:** High-density ISO/IEC 18004 QR code generated in pure JavaScript and scannable via any smartphone camera to view verified records at `/verify/:qrCode`.
+- **Bilingual Instructions:** Instant toggle between English and Bengali (বাংলা) post-operative care advice.
+- **A4 / Half-A4 (A5) Print Layout:** One-click medical-grade print stylesheets and WhatsApp sharing.
 
 ---
 
@@ -156,6 +175,12 @@ node test/step2-auth-rbac.test.js
 
 # Verify Booking Flow & Concurrency Double-Booking Lock:
 node test/step3-booking-concurrency.test.js
+
+# Verify FDI Dental Charting, Procedures & Safety Checks:
+node test/step4-clinical-chart.test.js
+
+# Verify Prescriptions, Allergies, QR Codes & Versioned Receipts:
+node test/step5-prescription-receipt.test.js
 ```
 
 ### 4. Start Local Development Server
@@ -182,6 +207,21 @@ The repository includes comprehensive automated integration test suites:
   - Tests simultaneous race conditions: two patients concurrently requesting the same time slot -> exactly one succeeds, the other is cleanly rejected with zero double-booking.
   - Tests booking for family members and appointment cancellation releasing slots.
 
+- **`test/step4-clinical-chart.test.js`**:
+  - Validates FDI two-digit notation across all 4 permanent quadrants (11–48) and pediatric quadrants (51–85).
+  - Tests clinical visit recording, Chief Complaint, medical history verification, and examination findings.
+  - Tests multi-tooth condition tracking, surface involvement, and patient-wide consolidated dental chart compilation.
+  - Tests multi-sitting treatment plans and diagnostic file/X-ray attachment metadata.
+
+- **`test/step5-prescription-receipt.test.js`**:
+  - Validates pharmaceutical formulary search across Bangladeshi brands and generics.
+  - Tests drug-allergy & bleeding safety cross-check engine against patient medical history.
+  - Tests strict enforcement of doctor clinical override guard before issuing prescriptions with active allergy conflicts.
+  - Verifies compilation of the Unified 9-Section Visit Document.
+  - Tests tamper-evident immutable versioning (`v1 -> v2`) and audit logging.
+  - Tests zero-dependency SVG QR Code generation and public digital verification (`/api/prescriptions/verify/:code`).
+  - Tests patient EHR retrieval of official prescriptions and payment receipts.
+
 ---
 
 ## 📁 Repository Structure
@@ -193,9 +233,10 @@ smilecare-dental/
 └── smilecare/                       # Main application workspace
     ├── public/                      # Responsive client portals
     │   ├── index.html               # Public landing, motion graphics & auth gate
-    │   ├── patient.html             # Patient portal, family accounts & booking wizard
-    │   ├── doctor.html              # Doctor clinical workspace & schedule manager
-    │   └── admin.html               # Practice administration & BMDC onboarding
+    │   ├── patient.html             # Patient portal, family accounts, booking & receipts
+    │   ├── doctor.html              # Doctor clinical workspace, dental chart & Rx builder
+    │   ├── admin.html               # Practice administration & BMDC onboarding
+    │   └── verify.html              # Public QR verification page for scanned receipts
     ├── src/
     │   ├── config/                  # Environment variables & JWT secrets
     │   ├── db/
@@ -212,15 +253,23 @@ smilecare-dental/
     │   │   ├── doctorRoutes.js      # Doctor live status & consultation queue
     │   │   ├── rosterRoutes.js      # Public directory & Server-Sent Events (SSE)
     │   │   ├── bookingRoutes.js     # Slot inspection, booking & cancellations
-    │   │   └── scheduleRoutes.js    # Weekly shift templates & leave exceptions
-    │   └── services/
-    │       ├── authService.js       # Core authentication & role logic
-    │       ├── bookingService.js    # Atomic booking & concurrency lock engine
-    │       ├── smsGateway.js        # Abstracted BD SMS gateway & OTP store
-    │       └── auditService.js      # Compliance & security audit logger
+    │   │   ├── scheduleRoutes.js    # Weekly shift templates & leave exceptions
+    │   │   ├── clinicalRoutes.js    # FDI dental charting, visits & treatment plans
+    │   │   └── prescriptionRoutes.js# Formulary, Rx builder, versioning & QR verification
+    │   ├── services/
+    │   │   ├── authService.js       # Core authentication & role logic
+    │   │   ├── bookingService.js    # Atomic booking & concurrency lock engine
+    │   │   ├── clinicalService.js   # Dental chart engine & procedure catalog
+    │   │   ├── prescriptionService.js# Drug allergy safety engine & visit document compiler
+    │   │   ├── smsGateway.js        # Abstracted BD SMS gateway & OTP store
+    │   │   └── auditService.js      # Compliance & security audit logger
+    │   └── utils/
+    │       └── qrCodeGenerator.js   # Pure JS ISO/IEC 18004 QR Code SVG generator
     ├── test/
     │   ├── step2-auth-rbac.test.js  # Auth & RBAC integration tests
-    │   └── step3-booking-concurrency.test.js # Concurrency & booking tests
+    │   ├── step3-booking-concurrency.test.js # Concurrency & booking tests
+    │   ├── step4-clinical-chart.test.js      # FDI charting & clinical procedures
+    │   └── step5-prescription-receipt.test.js# Prescriptions, allergy checks & QR receipts
     ├── Dockerfile                   # Multi-stage production container build
     ├── package.json                 # Node.js dependencies & scripts
     └── server.js                    # Express 5 entrypoint & route orchestrator

@@ -143,6 +143,7 @@ function createVisit({
   examinationNotes = '',
   diagnosis,
   treatmentNotes = '',
+  procedureId = null,
   ipAddress = '',
   userAgent = ''
 }) {
@@ -160,8 +161,8 @@ function createVisit({
       INSERT INTO visits (
         appointment_id, patient_id, doctor_id, visit_number,
         chief_complaint, medical_history_reviewed, examination_notes,
-        diagnosis, treatment_notes
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        diagnosis, treatment_notes, procedure_id
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const result = insertVisit.run(
@@ -173,7 +174,8 @@ function createVisit({
       medicalHistoryReviewed ? 1 : 0,
       examinationNotes,
       diagnosis,
-      treatmentNotes
+      treatmentNotes,
+      procedureId || null
     );
 
     const visitId = result.lastInsertRowid;

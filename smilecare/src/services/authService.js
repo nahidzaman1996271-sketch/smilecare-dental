@@ -139,8 +139,8 @@ async function registerPatientWithOtp(data, reqMeta = {}) {
     diabetes: Boolean(data.has_diabetes),
     hypertension: Boolean(data.has_hypertension),
     cardiac_disease: Boolean(data.has_cardiac_disease),
-    bleeding_disorders: Boolean(data.has_bleeding_disorders),
-    pregnancy_status: Boolean(data.is_pregnant),
+    bleeding_disorders: Boolean(data.has_bleeding_disorders || data.has_bleeding_disorder),
+    pregnancy_status: Boolean(data.is_pregnant || data.pregnancy_status),
     allergies: {
       penicillin: Boolean(data.allergy_penicillin),
       anesthetics: Boolean(data.allergy_anesthetics),

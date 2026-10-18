@@ -9,7 +9,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-bangla { font-family: 'Hind Siliguri', sans-serif; }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printableDocumentCard, #printableDocumentCard * { visibility: visible !important; }
+      #printableDocumentCard {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 12px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+      @page { margin: 8mm; }
+    }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
 
@@ -160,7 +180,7 @@
           <span class="text-xs font-bold uppercase tracking-wider">Outstanding Dues</span>
           <i class="fa-solid fa-receipt text-emerald-600 text-lg"></i>
         </div>
-        <p class="text-3xl font-extrabold text-slate-900">৳ 0.00</p>
+        <p id="statOutstandingDues" class="text-3xl font-extrabold text-slate-900">৳ 0.00</p>
         <p class="text-[11px] text-emerald-600 font-semibold mt-1">bKash / Nagad / Cash</p>
       </div>
 
@@ -169,7 +189,7 @@
           <span class="text-xs font-bold uppercase tracking-wider">Clinical Records</span>
           <i class="fa-solid fa-folder-medical text-indigo-600 text-lg"></i>
         </div>
-        <p class="text-3xl font-extrabold text-slate-900">0</p>
+        <p id="statClinicalRecords" class="text-3xl font-extrabold text-slate-900">0</p>
         <p class="text-[11px] text-slate-500 mt-1">Visits & Prescriptions</p>
       </div>
 
@@ -319,6 +339,9 @@
           <button onclick="switchPatientRecordTab('chart')" id="ptTabBtnChart" class="px-3.5 py-1.5 rounded-xl bg-white text-teal-800 shadow-xs">
             FDI Dental Chart
           </button>
+          <button onclick="switchPatientRecordTab('rx')" id="ptTabBtnRx" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">
+            Prescriptions & Receipts
+          </button>
           <button onclick="switchPatientRecordTab('plans')" id="ptTabBtnPlans" class="px-3.5 py-1.5 rounded-xl text-slate-600 hover:text-slate-900">
             Treatment Roadmap
           </button>
@@ -355,6 +378,29 @@
 
           <div class="flex justify-center flex-wrap gap-1.5" id="ptChartLower"></div>
           <div class="text-center text-xs font-bold text-slate-400 uppercase tracking-widest">Lower Jaw (Mandible)</div>
+        </div>
+      </div>
+
+      <!-- Tab: Prescriptions & Receipts (Step 5) -->
+      <div id="ptTabContentRx" class="space-y-4 hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 bg-teal-50 border border-teal-200 rounded-2xl text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center text-sm shadow-xs shrink-0">
+              <i class="fa-solid fa-stamp"></i>
+            </span>
+            <div>
+              <span class="font-extrabold text-teal-900 block">Tamper-Evident Medical Prescriptions & Digital Receipts</span>
+              <span class="text-teal-700 text-[11px]">Includes BMDC registration verification, BD dose patterns (1+0+1), bilingual instructions & itemized billing.</span>
+            </div>
+          </div>
+          <button onclick="loadPatientClinicalRecords()" class="text-xs bg-white text-teal-700 hover:bg-teal-100 font-bold px-3 py-1.5 rounded-xl border border-teal-300 self-start sm:self-auto transition flex items-center gap-1.5 shrink-0">
+            <i class="fa-solid fa-arrows-rotate"></i>
+            <span>Refresh</span>
+          </button>
+        </div>
+
+        <div id="ptRxContainer" class="space-y-3">
+          <div class="text-center py-8 text-slate-400 text-xs">Loading official prescriptions & visit receipts...</div>
         </div>
       </div>
 
@@ -528,6 +574,286 @@
           Save Family Profile
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- UNIFIED VISIT DOCUMENT & DIGITAL RECEIPT MODAL (Medical Grade Print & PDF) -->
+  <div id="unifiedReceiptModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full flex flex-col max-h-[94vh] overflow-hidden border border-slate-200">
+      
+      <!-- Top Modal Toolbar (Hidden during print) -->
+      <div class="no-print bg-slate-900 text-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800">
+        <div class="flex items-center gap-2">
+          <span class="w-7 h-7 bg-emerald-500 text-slate-950 rounded-lg flex items-center justify-center text-xs font-black">
+            <i class="fa-solid fa-file-invoice"></i>
+          </span>
+          <div>
+            <h3 class="text-xs font-black uppercase tracking-wider text-white">Unified Visit Document & Official Receipt</h3>
+            <span id="receiptVersionBadge" class="text-[10px] text-emerald-400 font-mono">v1.0 • Authenticated BMDC Record</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap text-xs">
+          <!-- Language Toggle for instructions -->
+          <div class="flex bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-[11px] font-bold">
+            <button onclick="toggleDocReceiptLang('en')" id="receiptBtnLangEn" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white shadow-xs">English</button>
+            <button onclick="toggleDocReceiptLang('bn')" id="receiptBtnLangBn" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white">বাংলা</button>
+          </div>
+
+          <!-- Print / PDF Buttons -->
+          <button onclick="printUnifiedDocument('a4')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-print"></i>
+            <span>Print A4</span>
+          </button>
+          <button onclick="printUnifiedDocument('half')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-xl border border-slate-700 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Half-A4 (A5)</span>
+          </button>
+          <button onclick="shareReceiptWhatsApp()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-sm"></i>
+            <span>Share</span>
+          </button>
+          <button onclick="closeUnifiedReceiptModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-900/60 text-slate-400 hover:text-rose-300 flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scrollable Printable Document Body -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-8 bg-slate-100 flex justify-center">
+        
+        <div id="printableDocumentCard" class="bg-white max-w-3xl w-full p-6 sm:p-10 shadow-lg border border-slate-200 rounded-2xl text-slate-900 space-y-6 text-xs relative">
+          
+          <!-- 1. CLINIC HEADER -->
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between border-b-2 border-slate-900 pb-5 gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 bg-teal-600 rounded-2xl flex items-center justify-center text-white text-2xl shadow-sm shrink-0">
+                <i class="fa-solid fa-tooth"></i>
+              </div>
+              <div>
+                <h1 class="text-xl font-black tracking-tight text-slate-950 uppercase">SmileCare Dental Clinic Ltd.</h1>
+                <p class="text-[11px] text-teal-800 font-bold">Advanced Dental Surgery & Comprehensive Oral Healthcare</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">DGHS Reg. No: DGHS-DNT-2024-8921 • Banani, Dhaka-1213, Bangladesh</p>
+              </div>
+            </div>
+
+            <div class="text-left sm:text-right text-[10px] text-slate-500 space-y-0.5 shrink-0">
+              <p class="font-bold text-slate-800">Direct Operatory Hotline:</p>
+              <p class="font-mono font-bold text-teal-700">+880 1811-112222 / 02-9876543</p>
+              <p>Branches: Banani • Dhanmondi • GEC Chittagong</p>
+            </div>
+          </div>
+
+          <!-- 2. DOCTOR & PATIENT IDENTITY GRID -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+            <!-- Doctor Column -->
+            <div class="space-y-1">
+              <span class="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 block">Attending Dental Surgeon</span>
+              <strong id="rcDocName" class="text-sm font-black text-slate-900 block">Dr. Tanvir Ahmed</strong>
+              <p id="rcDocDegrees" class="text-[11px] text-teal-700 font-semibold">BDS (DU), FCPS (Oral & Maxillofacial Surgery)</p>
+              <p id="rcDocSpecialty" class="text-[10px] text-slate-600">Consultant Dental Surgeon</p>
+              <div class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-teal-100 text-teal-900 font-mono font-extrabold text-[10px] rounded border border-teal-300 mt-1">
+                <i class="fa-solid fa-certificate text-teal-700"></i>
+                <span id="rcDocBmdc">BMDC Reg. No: BMDC-A-48921</span>
+              </div>
+            </div>
+
+            <!-- Patient Column -->
+            <div class="space-y-1 sm:border-l sm:border-slate-200 sm:pl-4">
+              <span class="text-[9px] uppercase tracking-wider font-extrabold text-slate-400 block">Patient Identity & Clinical Vitals</span>
+              <div class="flex items-center justify-between">
+                <strong id="rcPatientName" class="text-sm font-black text-slate-900">Patient Name</strong>
+                <span id="rcPatientBlood" class="px-2 py-0.5 bg-rose-100 text-rose-800 font-bold rounded text-[10px]">Blood: B+</span>
+              </div>
+              <p id="rcPatientMeta" class="text-[11px] text-slate-600">30 Yrs / Male • ID: #1002 • Phone: 01700000000</p>
+              <p id="rcVisitMeta" class="text-[10px] text-slate-500 font-mono">Visit #1 • Date: 2026-10-18</p>
+              <!-- Allergies tag -->
+              <div id="rcAllergiesBanner" class="p-1.5 bg-rose-50 border border-rose-200 rounded text-[10px] text-rose-800 font-bold mt-1">
+                ⚠️ Documented Allergies: Penicillin, Aspirin
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. CLINICAL FINDINGS & FDI DENTAL CHART SUMMARY -->
+          <div class="space-y-2 border-b border-slate-200 pb-4">
+            <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-notes-medical text-teal-600"></i>
+              <span>Clinical Findings & Diagnosis</span>
+            </h4>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs bg-slate-50/80 p-3 rounded-xl border border-slate-100">
+              <div>
+                <span class="block text-[10px] text-slate-500 font-bold uppercase">Chief Complaint</span>
+                <p id="rcChiefComplaint" class="font-medium text-slate-800 mt-0.5">Spontaneous throbbing toothache.</p>
+              </div>
+              <div>
+                <span class="block text-[10px] text-slate-500 font-bold uppercase">Clinical Examination</span>
+                <p id="rcExamNotes" class="font-medium text-slate-800 mt-0.5">Deep occlusal caries, tender to percussion.</p>
+              </div>
+              <div>
+                <span class="block text-[10px] text-slate-500 font-bold uppercase">Final Diagnosis</span>
+                <p id="rcDiagnosis" class="font-bold text-teal-800 mt-0.5">Irreversible Pulpitis tooth #36</p>
+              </div>
+            </div>
+
+            <!-- Treated Teeth Badges -->
+            <div class="flex items-center gap-2 pt-1">
+              <span class="text-[10px] font-bold text-slate-500 uppercase">Treated Tooth Numbers (FDI):</span>
+              <div id="rcTreatedTeethTags" class="flex flex-wrap gap-1">
+                <span class="px-2 py-0.5 bg-purple-100 text-purple-900 font-mono font-bold rounded text-[10px]">#36 (LL 1st Molar)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. PRESCRIPTION (Rx) TABLE -->
+          <div class="space-y-2 border-b border-slate-200 pb-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-black text-slate-900 flex items-center gap-1.5">
+                <span class="font-serif italic font-extrabold text-lg text-emerald-700">℞</span>
+                <span class="uppercase tracking-wider text-xs">Medical Prescription</span>
+              </h4>
+              <span class="text-[10px] text-slate-500 italic">Bangladesh Standard Dose Format (1+0+1)</span>
+            </div>
+
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[9px] tracking-wider">
+                <tr>
+                  <th class="py-2 px-3">Medicine & Strength</th>
+                  <th class="py-2 px-3">Dose Pattern</th>
+                  <th class="py-2 px-3">Duration</th>
+                  <th class="py-2 px-3">Timing & Advice</th>
+                </tr>
+              </thead>
+              <tbody id="rcRxItemsTable" class="divide-y divide-slate-100">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 5. PROCEDURE & REQUIRED MATERIALS CHECKLIST -->
+          <div class="space-y-2 border-b border-slate-200 pb-4">
+            <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-toolbox text-teal-600"></i>
+              <span>Procedure Performed & Material Checklist</span>
+            </h4>
+            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              <strong id="rcProcName" class="text-xs font-extrabold text-slate-900">Root Canal Treatment (RCT)</strong>
+              <span id="rcProcMeta" class="text-[10px] text-slate-500 font-medium">Endodontics • Anesthesia Administered</span>
+            </div>
+            
+            <div id="rcEquipmentContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px] text-slate-700 pt-1">
+              <!-- Dynamically populated materials -->
+            </div>
+          </div>
+
+          <!-- 6. PRE & POST-OPERATIVE PATIENT INSTRUCTIONS (BILINGUAL) -->
+          <div class="space-y-2 border-b border-slate-200 pb-4">
+            <div class="flex items-center justify-between">
+              <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+                <i class="fa-solid fa-heart-pulse text-rose-600"></i>
+                <span>Post-Operative Care & Instructions (পরামর্শ ও যত্ন)</span>
+              </h4>
+            </div>
+            <div id="rcInstructionsBox" class="p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-xs space-y-1.5 text-amber-950 font-medium">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- 7. ITEMIZED BILLING INVOICE & RECEIPT -->
+          <div class="space-y-2 border-b border-slate-200 pb-4">
+            <h4 class="text-[11px] font-black uppercase tracking-wider text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid fa-receipt text-emerald-600"></i>
+              <span>Itemized Billing & Payment Receipt</span>
+            </h4>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+              <div>
+                <span class="block text-[10px] text-slate-500 font-semibold uppercase">Invoice #</span>
+                <strong id="rcInvNumber" class="font-mono text-slate-900">INV-2026-0001</strong>
+              </div>
+              <div>
+                <span class="block text-[10px] text-slate-500 font-semibold uppercase">Receipt / Voucher #</span>
+                <strong id="rcReceiptNumber" class="font-mono text-slate-900">REC-2026-0001</strong>
+              </div>
+              <div>
+                <span class="block text-[10px] text-slate-500 font-semibold uppercase">Payment Method</span>
+                <span id="rcPaymentMethod" class="font-bold text-teal-800">bKash (বিকাশ)</span>
+              </div>
+              <div>
+                <span class="block text-[10px] text-slate-500 font-semibold uppercase">Payment Status</span>
+                <span id="rcPaymentStatus" class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-800">PAID IN FULL</span>
+              </div>
+            </div>
+
+            <!-- Financial Breakdown Table -->
+            <div class="flex justify-end pt-1">
+              <div class="w-full sm:w-64 space-y-1 text-xs">
+                <div class="flex justify-between text-slate-600">
+                  <span>Gross Subtotal:</span>
+                  <span id="rcBillSubtotal" class="font-mono font-bold">৳ 4,500</span>
+                </div>
+                <div class="flex justify-between text-rose-600">
+                  <span>Discount:</span>
+                  <span id="rcBillDiscount" class="font-mono font-bold">- ৳ 500</span>
+                </div>
+                <div class="flex justify-between text-slate-900 font-extrabold text-sm border-t border-slate-200 pt-1">
+                  <span>Net Total:</span>
+                  <span id="rcBillTotal" class="font-mono text-emerald-700">৳ 4,000</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Paid Amount:</span>
+                  <span id="rcBillPaid" class="font-mono font-bold">৳ 4,000</span>
+                </div>
+                <div class="flex justify-between text-slate-600">
+                  <span>Due Balance:</span>
+                  <span id="rcBillDue" class="font-mono font-bold text-slate-900">৳ 0.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. DOCTOR DIGITAL SIGNATURE SEAL & QR CODE VERIFICATION -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 items-center">
+            
+            <!-- QR Code -->
+            <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+              <div id="rcQrSvgContainer" class="w-20 h-20 shrink-0 bg-white p-1 rounded-lg border border-slate-200 shadow-xs flex items-center justify-center">
+                <!-- SVG QR code injected here -->
+              </div>
+              <div class="text-[10px] space-y-0.5 text-slate-500">
+                <span class="font-bold text-slate-900 block">Scan to Verify</span>
+                <p>Authenticates official BMDC registration & tamper-evident record.</p>
+                <span id="rcQrCodeText" class="font-mono text-[9px] text-teal-800 font-extrabold block"></span>
+              </div>
+            </div>
+
+            <!-- Next Sitting -->
+            <div class="p-3 bg-teal-50 border border-teal-200 rounded-2xl text-xs space-y-1">
+              <span class="text-[9px] uppercase tracking-wider font-extrabold text-teal-800 block">Next Appointment</span>
+              <strong id="rcNextDate" class="text-xs font-bold text-teal-900 block">2026-10-25</strong>
+              <p id="rcNextNotes" class="text-[10px] text-teal-700">Canal obturation sitting.</p>
+            </div>
+
+            <!-- Doctor Digital Signature Seal -->
+            <div class="text-right p-3 space-y-1">
+              <div class="inline-block border-b border-slate-900 pb-1 text-center min-w-[150px]">
+                <p id="rcSignatureDocName" class="font-serif italic font-black text-sm text-slate-900">Dr. Tanvir Ahmed</p>
+                <span id="rcSignatureBmdc" class="block font-mono text-[9px] text-slate-600">BMDC-A-48921</span>
+              </div>
+              <span class="block text-[9px] uppercase font-bold text-slate-400">Authorized Digital Doctor Seal</span>
+              <p id="rcSignatureHash" class="font-mono text-[8px] text-slate-400 break-all"></p>
+            </div>
+
+          </div>
+
+          <!-- Footer Disclaimer -->
+          <div class="border-t border-slate-200 pt-3 text-[9px] text-slate-400 flex flex-wrap justify-between items-center gap-2">
+            <span>This is an official computer-generated medical record under Bangladesh Healthcare EHR Standards.</span>
+            <span>https://smilecare.bd</span>
+          </div>
+
+        </div>
+
+      </div>
+
     </div>
   </div>
 
@@ -1075,8 +1401,11 @@
       mobile: { bg: 'bg-red-100 text-red-900 border-2 border-red-500 font-bold', icon: 'fa-arrows-left-right' }
     };
 
+    let currentReceiptDoc = null;
+    let receiptDocLang = 'en';
+
     function switchPatientRecordTab(tab) {
-      const tabs = ['chart', 'plans', 'visits', 'xrays'];
+      const tabs = ['chart', 'rx', 'plans', 'visits', 'xrays'];
       tabs.forEach(t => {
         const content = document.getElementById(`ptTabContent${capitalize(t)}`);
         const btn = document.getElementById(`ptTabBtn${capitalize(t)}`);
@@ -1104,7 +1433,85 @@
           renderPatientDentalChart(dataChart.chart);
         }
 
-        // 2. Load Treatment Plans
+        // 2. Load Prescriptions & Receipts (Step 5)
+        let totalDues = 0;
+        let totalRecords = 0;
+        try {
+          const resRx = await authFetch(`/api/prescriptions/patient/${patientId}`);
+          const dataRx = await resRx.json();
+          const rxContainer = document.getElementById('ptRxContainer');
+          if (dataRx.success && dataRx.prescriptions && dataRx.prescriptions.length > 0) {
+            totalRecords += dataRx.prescriptions.length;
+            rxContainer.innerHTML = dataRx.prescriptions.map(rx => {
+              const due = Number(rx.due_bdt || 0);
+              totalDues += due;
+              const hasDue = due > 0;
+              return `
+                <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl hover:border-teal-300 transition space-y-3">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                    <div class="flex items-center gap-2">
+                      <span class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center text-xs font-bold shadow-xs">
+                        <i class="fa-solid fa-file-invoice"></i>
+                      </span>
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <strong class="text-slate-900 text-xs">Official Visit Document</strong>
+                          <span class="text-[10px] font-mono font-bold bg-teal-100 text-teal-800 px-1.5 py-0.2 rounded">v${rx.version}.0</span>
+                          ${hasDue ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded">Due: ৳ ${due.toLocaleString()}</span>` : `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded">PAID</span>`}
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">
+                          Date: <span class="font-bold text-slate-700">${new Date(rx.issued_at).toLocaleDateString('en-GB')}</span> • 
+                          Dr. <span class="font-bold text-slate-800">${rx.doctor_name}</span> (${rx.bmdc_number})
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-start sm:self-auto">
+                      <button onclick="viewPrescriptionDoc(${rx.id})" class="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs px-3.5 py-1.5 rounded-xl shadow-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-file-lines"></i>
+                        <span>View Document & Receipt</span>
+                      </button>
+                      <a href="/verify/${rx.qr_verification_code}" target="_blank" class="bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs px-2.5 py-1.5 rounded-xl border border-slate-200 transition flex items-center gap-1" title="Public QR Verification">
+                        <i class="fa-solid fa-qrcode text-teal-600"></i>
+                        <span class="hidden md:inline">Verify</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase text-slate-400 block">Diagnosis</span>
+                      <strong class="text-slate-800 text-xs">${rx.diagnosis || 'Clinical evaluation'}</strong>
+                    </div>
+                    <div>
+                      <span class="text-[10px] font-bold uppercase text-slate-400 block">Procedure</span>
+                      <span class="text-slate-700 font-medium">${rx.procedure_name || 'General Dental Treatment'}</span>
+                    </div>
+                    <div>
+                      <span class="text-[10px] font-bold uppercase text-slate-400 block">Prescribed Medicines</span>
+                      <span class="text-teal-800 font-semibold">${rx.items ? rx.items.length : 0} Medicines</span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between pt-2 border-t border-slate-200 text-[11px] text-slate-500">
+                    <span class="font-mono">Doc ID: ${rx.qr_verification_code}</span>
+                    <span class="font-bold text-slate-700">Total: ৳ ${Number(rx.total_bdt || 0).toLocaleString()} (Paid: ৳ ${Number(rx.paid_amount_bdt || 0).toLocaleString()})</span>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          } else {
+            rxContainer.innerHTML = '<div class="text-center py-8 text-slate-400 text-xs">No prescriptions or visit receipts issued yet.</div>';
+          }
+        } catch (e) {
+          console.error(e);
+        }
+
+        // Update stats
+        const duesEl = document.getElementById('statOutstandingDues');
+        if (duesEl) duesEl.innerText = `৳ ${totalDues.toFixed(2)}`;
+
+        // 3. Load Treatment Plans
         const resPlans = await authFetch(`/api/clinical/patients/${patientId}/treatment-plans`);
         const dataPlans = await resPlans.json();
         const plansContainer = document.getElementById('ptPlansContainer');
@@ -1128,11 +1535,12 @@
           `).join('');
         }
 
-        // 3. Load Past Visits
+        // 4. Load Past Visits
         const resVisits = await authFetch(`/api/clinical/patients/${patientId}/visits`);
         const dataVisits = await resVisits.json();
         const visitsContainer = document.getElementById('ptVisitsContainer');
         if (dataVisits.success && dataVisits.visits.length > 0) {
+          totalRecords += dataVisits.visits.length;
           visitsContainer.innerHTML = dataVisits.visits.map(v => `
             <div class="p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xs space-y-1">
               <div class="flex items-center justify-between">
@@ -1145,7 +1553,10 @@
           `).join('');
         }
 
-        // 4. Load Scans
+        const recordsEl = document.getElementById('statClinicalRecords');
+        if (recordsEl) recordsEl.innerText = totalRecords;
+
+        // 5. Load Scans
         const resXrays = await authFetch(`/api/clinical/patients/${patientId}/files`);
         const dataXrays = await resXrays.json();
         const xraysContainer = document.getElementById('ptXraysContainer');
@@ -1160,6 +1571,184 @@
           `).join('');
         }
       } catch (err) {}
+    }
+
+    async function viewPrescriptionDoc(rxId) {
+      try {
+        const res = await authFetch(`/api/prescriptions/${rxId}/document`);
+        const data = await res.json();
+        if (!data.success) {
+          alert(data.error || 'Failed to load official document.');
+          return;
+        }
+
+        currentReceiptDoc = data.document;
+        renderUnifiedReceiptUI(currentReceiptDoc);
+        document.getElementById('unifiedReceiptModal').classList.remove('hidden');
+      } catch (e) {
+        alert('Network error loading document.');
+      }
+    }
+
+    function renderUnifiedReceiptUI(doc) {
+      document.getElementById('receiptVersionBadge').innerText = `v${doc.prescription.version}.0 • Authenticated BMDC Record`;
+      
+      // Doctor
+      document.getElementById('rcDocName').innerText = doc.doctor.name;
+      document.getElementById('rcDocDegrees').innerText = doc.doctor.degrees;
+      document.getElementById('rcDocSpecialty').innerText = doc.doctor.specialty;
+      document.getElementById('rcDocBmdc').innerText = `BMDC Reg. No: ${doc.doctor.bmdcNumber}`;
+
+      // Patient
+      document.getElementById('rcPatientName').innerText = doc.patient.name;
+      document.getElementById('rcPatientBlood').innerText = `Blood: ${doc.patient.bloodGroup || 'Not Tested'}`;
+      document.getElementById('rcPatientMeta').innerText = `${doc.patient.age} Yrs / ${(doc.patient.gender || 'Unknown').toUpperCase()} • ID: #${doc.patient.id} • Phone: ${doc.patient.phone}`;
+      document.getElementById('rcVisitMeta').innerText = `Visit #${doc.visit.visitNumber} • Date: ${new Date(doc.prescription.issuedAt).toLocaleDateString('en-GB')}`;
+
+      // Allergies
+      const allergyKeys = Object.entries(doc.patient.allergies || {}).filter(([k, v]) => Boolean(v)).map(([k]) => k.toUpperCase());
+      const allergyBanner = document.getElementById('rcAllergiesBanner');
+      if (allergyKeys.length > 0) {
+        allergyBanner.innerText = `⚠️ Documented Allergies: ${allergyKeys.join(', ')}`;
+        allergyBanner.classList.remove('hidden');
+      } else {
+        allergyBanner.classList.add('hidden');
+      }
+
+      // Clinical Findings
+      document.getElementById('rcChiefComplaint').innerText = doc.visit.chiefComplaint || 'None recorded';
+      document.getElementById('rcExamNotes').innerText = doc.visit.examinationNotes || 'Normal extra/intraoral findings';
+      document.getElementById('rcDiagnosis').innerText = doc.visit.diagnosis || 'Clinical evaluation completed';
+
+      // Treated Teeth Tags
+      const treatedTeethContainer = document.getElementById('rcTreatedTeethTags');
+      if (doc.dentalChart && doc.dentalChart.length > 0) {
+        treatedTeethContainer.innerHTML = doc.dentalChart.map(t => `
+          <span class="px-2 py-0.5 bg-purple-100 text-purple-900 font-mono font-bold rounded text-[10px]">
+            #${t.tooth_number} (${(t.condition || '').replace('_', ' ')})
+          </span>
+        `).join('');
+      } else {
+        treatedTeethContainer.innerHTML = '<span class="text-slate-400 text-[10px]">Full Dentition Inspection</span>';
+      }
+
+      // Prescription Table
+      const rxTable = document.getElementById('rcRxItemsTable');
+      if (doc.prescription.items && doc.prescription.items.length > 0) {
+        rxTable.innerHTML = doc.prescription.items.map(it => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 px-3">
+              <strong class="text-slate-900 block font-bold">${it.dosageForm} ${it.medicineName} <span class="text-teal-700">${it.strength}</span></strong>
+              <span class="text-[10px] text-slate-500">${it.genericName || ''}</span>
+            </td>
+            <td class="py-2 px-3 font-mono font-extrabold text-teal-800 bg-teal-50/50">${it.dosePattern}</td>
+            <td class="py-2 px-3">${it.duration}</td>
+            <td class="py-2 px-3">
+              <span class="capitalize">${(it.timing || '').replace('_', ' ')}</span>
+              ${it.specialInstructions ? `<span class="block text-[10px] text-slate-500 italic">${it.specialInstructions}</span>` : ''}
+            </td>
+          </tr>
+        `).join('');
+      } else {
+        rxTable.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">No oral medications prescribed for this sitting.</td></tr>`;
+      }
+
+      // Procedure & Equipment Checklist
+      document.getElementById('rcProcName').innerText = doc.visit.procedureName || 'General Consultation & Examination';
+      document.getElementById('rcProcMeta').innerText = `${doc.visit.anesthesiaRequired ? 'Local Anesthesia Administered' : 'No Anesthesia Needed'}`;
+
+      const equipContainer = document.getElementById('rcEquipmentContainer');
+      if (doc.equipment && doc.equipment.length > 0) {
+        equipContainer.innerHTML = doc.equipment.map(eq => `
+          <div class="flex items-center justify-between p-1.5 bg-slate-50 rounded border border-slate-100">
+            <span>• ${eq.item_name} (${eq.quantity})</span>
+            <span class="text-[9px] font-bold px-1.5 py-0.2 rounded ${eq.provided_by === 'clinic' ? 'bg-teal-100 text-teal-800' : 'bg-amber-100 text-amber-800'}">${eq.provided_by.toUpperCase()}</span>
+          </div>
+        `).join('');
+      } else {
+        equipContainer.innerHTML = '<span class="text-slate-400">Standard sterile examination pack & disposable barrier sleeves.</span>';
+      }
+
+      // Bilingual Instructions Box
+      updateReceiptInstructionsText();
+
+      // Billing
+      if (doc.billing) {
+        document.getElementById('rcInvNumber').innerText = doc.billing.invoiceNumber;
+        document.getElementById('rcReceiptNumber').innerText = (doc.billing.payments && doc.billing.payments[0]) ? doc.billing.payments[0].receiptNumber : 'REC-PENDING';
+        document.getElementById('rcPaymentMethod').innerText = (doc.billing.payments && doc.billing.payments[0]) ? doc.billing.payments[0].method.toUpperCase() : 'Cash';
+        document.getElementById('rcPaymentStatus').innerText = doc.billing.paymentStatus.toUpperCase();
+
+        document.getElementById('rcBillSubtotal').innerText = `৳ ${Number(doc.billing.subtotalBdt).toLocaleString()}`;
+        document.getElementById('rcBillDiscount').innerText = `- ৳ ${Number(doc.billing.discountBdt).toLocaleString()}`;
+        document.getElementById('rcBillTotal').innerText = `৳ ${Number(doc.billing.totalBdt).toLocaleString()}`;
+        document.getElementById('rcBillPaid').innerText = `৳ ${Number(doc.billing.paidBdt).toLocaleString()}`;
+        document.getElementById('rcBillDue').innerText = `৳ ${Number(doc.billing.dueBdt).toLocaleString()}`;
+      }
+
+      // QR Code SVG
+      document.getElementById('rcQrSvgContainer').innerHTML = doc.prescription.qrSvg;
+      document.getElementById('rcQrCodeText').innerText = doc.prescription.qrVerificationCode;
+
+      // Next Sitting
+      document.getElementById('rcNextDate').innerText = doc.prescription.nextSittingDate || 'To be scheduled as needed';
+      document.getElementById('rcNextNotes').innerText = doc.prescription.nextSittingInstructions || 'Maintain routine oral hygiene';
+
+      // Digital Seal
+      document.getElementById('rcSignatureDocName').innerText = doc.doctor.name;
+      document.getElementById('rcSignatureBmdc').innerText = `BMDC: ${doc.doctor.bmdcNumber}`;
+      document.getElementById('rcSignatureHash').innerText = doc.prescription.digitalSignature;
+    }
+
+    function toggleDocReceiptLang(lang) {
+      receiptDocLang = lang;
+      const btnEn = document.getElementById('receiptBtnLangEn');
+      const btnBn = document.getElementById('receiptBtnLangBn');
+      if (lang === 'bn') {
+        btnBn.className = 'px-2.5 py-1 rounded-md bg-emerald-600 text-white shadow-xs';
+        btnEn.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white';
+      } else {
+        btnEn.className = 'px-2.5 py-1 rounded-md bg-emerald-600 text-white shadow-xs';
+        btnBn.className = 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white';
+      }
+      updateReceiptInstructionsText();
+    }
+
+    function updateReceiptInstructionsText() {
+      const doc = currentReceiptDoc;
+      if (!doc) return;
+      const lang = receiptDocLang || 'en';
+      const box = document.getElementById('rcInstructionsBox');
+
+      const pre = (doc.visit.preOpInstructions && doc.visit.preOpInstructions[lang]) || (doc.visit.preOpInstructions && doc.visit.preOpInstructions.en) || 'Follow standard oral care advice.';
+      const post = (doc.visit.postOpInstructions && doc.visit.postOpInstructions[lang]) || (doc.visit.postOpInstructions && doc.visit.postOpInstructions.en) || 'Bite firmly on gauze for 1 hour. Avoid hot beverages.';
+
+      box.innerHTML = `
+        <div>
+          <span class="font-bold text-[10px] uppercase tracking-wider block text-amber-900">${lang === 'bn' ? 'অস্ত্রোপচার পরবর্তী নির্দেশনা:' : 'Post-Operative Instructions:'}</span>
+          <p class="mt-0.5 ${lang === 'bn' ? 'font-bangla' : ''}">${post}</p>
+        </div>
+        <div class="pt-1 border-t border-amber-200">
+          <span class="font-bold text-[10px] uppercase tracking-wider block text-amber-900">${lang === 'bn' ? 'প্রস্তুতি ও সতর্কতা:' : 'General Clinical Precautions:'}</span>
+          <p class="mt-0.5 ${lang === 'bn' ? 'font-bangla' : ''}">${pre}</p>
+        </div>
+      `;
+    }
+
+    function closeUnifiedReceiptModal() {
+      document.getElementById('unifiedReceiptModal').classList.add('hidden');
+    }
+
+    function printUnifiedDocument(size) {
+      window.print();
+    }
+
+    function shareReceiptWhatsApp() {
+      const doc = currentReceiptDoc;
+      if (!doc) return;
+      const verifyUrl = `${window.location.origin}/verify/${doc.prescription.qrVerificationCode}`;
+      const msg = `🦷 SmileCare Dental (Bangladesh) Official Visit Receipt & Prescription\nPatient: ${doc.patient.name}\nDoctor: ${doc.doctor.name} (${doc.doctor.bmdcNumber})\nDiagnosis: ${doc.visit.diagnosis}\nVerify authentic medical document: ${verifyUrl}`;
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
     function renderPatientDentalChart(chart) {

@@ -13,6 +13,11 @@ function runMigrations() {
     db.exec(schemaSql);
   })();
 
+  // Idempotent column additions for backward compatibility
+  try {
+    db.exec('ALTER TABLE visits ADD COLUMN procedure_id INTEGER REFERENCES procedures(id)');
+  } catch (e) {}
+
   // Seed default admin if none exists
   const existingAdmin = db.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").get();
   if (!existingAdmin) {
