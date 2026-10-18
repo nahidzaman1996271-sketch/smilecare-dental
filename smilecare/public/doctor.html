@@ -530,6 +530,50 @@
             </div>
           </div>
 
+          <!-- DOCTOR'S CHARTED TEETH & CLINICAL MODIFICATION TRACKER -->
+          <div id="cwDoctorChartTracker" class="bg-white p-5 rounded-3xl border border-slate-200 shadow-2xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+              <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold text-lg border border-teal-200 shadow-2xs">
+                  <i class="fa-solid fa-clipboard-check"></i>
+                </span>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h4 class="font-extrabold text-sm text-slate-900">Doctor's Charted Teeth & Treatment Log</h4>
+                    <span id="cwChartedTeethCountBadge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 border border-teal-300">0 Charted</span>
+                  </div>
+                  <p class="text-xs text-slate-500">Live tracker of all tooth pathologies, diagnoses, surfaces, and doctor notations for this patient.</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="toggleDentalHistoryView()" id="btnToggleHistoryView" class="px-3.5 py-1.5 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 rounded-xl border border-teal-200 transition flex items-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-clock-rotate-left text-teal-600"></i>
+                  <span id="btnToggleHistoryText">View Change History (Audit Log)</span>
+                </button>
+                <button type="button" onclick="loadPatientDentalChart(activeWorkspace.patientId); loadPatientDentalHistory(activeWorkspace.patientId);" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 transition" title="Refresh Chart Records">
+                  <i class="fa-solid fa-arrows-rotate text-xs"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Charted Pathologies Cards Container -->
+            <div id="cwChartedTeethList" class="space-y-2.5">
+              <div class="p-4 bg-slate-50 rounded-2xl text-center text-xs text-slate-400">Loading charted teeth summary...</div>
+            </div>
+
+            <!-- Historical Audit Log Timeline (Collapsible / Toggleable) -->
+            <div id="cwDentalHistoryTimeline" class="hidden pt-3 border-t border-slate-100 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase text-slate-500 tracking-wider flex items-center gap-1.5">
+                  <i class="fa-solid fa-timeline text-teal-600"></i> Chronological Tooth Modification History
+                </span>
+                <span class="text-[11px] text-slate-400">All historical clinical notations & updates</span>
+              </div>
+              <div id="cwDentalHistoryList" class="space-y-2 max-h-64 overflow-y-auto custom-scrollbar"></div>
+            </div>
+          </div>
+
           <!-- TOOTH INSPECTOR & QUICK CONDITION MODIFIER DRAWER -->
           <div id="toothInspectorCard" class="hidden bg-white p-5 rounded-3xl border-2 border-teal-500 shadow-lg space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -1930,7 +1974,10 @@
       } else {
         document.getElementById('cwPatientDemo').innerText = 'Demographics recorded';
       }
-      document.getElementById('cwPatientPhone').innerText = phoneVal || '';
+      // Clean state for active patient session
+      doctorDentalChartInstance = null;
+      activeWorkspace.dentalChart = null;
+      activeWorkspace.dentalHistory = [];
 
       // Default Tab
       switchCwTab('chart');
@@ -1938,8 +1985,9 @@
       // 1. Fetch Patient Clinical Safety Profile & refine demographic values
       await loadPatientSafetyProfile(patientId);
 
-      // 2. Fetch Dental Chart
+      // 2. Fetch Dental Chart & Historical Doctor Notations
       await loadPatientDentalChart(patientId);
+      await loadPatientDentalHistory(patientId);
 
       // 3. Fetch Treatment Plans
       await loadPatientTreatmentPlans(patientId);
@@ -1954,6 +2002,9 @@
     function closeClinicalWorkspace() {
       document.getElementById('clinicalWorkspaceModal').classList.add('hidden');
       closeToothInspector();
+      doctorDentalChartInstance = null;
+      activeWorkspace.dentalChart = null;
+      activeWorkspace.dentalHistory = [];
       loadDoctorQueue();
     }
 
@@ -2047,6 +2098,192 @@
       }
     }
 
+    async function loadPatientDentalHistory(patientId) {
+      if (!patientId) return;
+      try {
+        const res = await authFetch(`/api/clinical/patients/${patientId}/dental-chart/history`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.history)) {
+          activeWorkspace.dentalHistory = data.history;
+        } else {
+          activeWorkspace.dentalHistory = [];
+        }
+      } catch (err) {
+        console.error('Error loading dental history:', err);
+        activeWorkspace.dentalHistory = [];
+      }
+      renderDoctorChartedTracker();
+    }
+
+    function getChartedPathologiesList() {
+      const chart = activeWorkspace.dentalChart;
+      if (!chart) return [];
+
+      const all = [
+        ...(chart.permanent?.q1_upper_right || []),
+        ...(chart.permanent?.q2_upper_left || []),
+        ...(chart.permanent?.q3_lower_left || []),
+        ...(chart.permanent?.q4_lower_right || []),
+        ...(chart.primary?.q5_upper_right || []),
+        ...(chart.primary?.q6_upper_left || []),
+        ...(chart.primary?.q7_lower_left || []),
+        ...(chart.primary?.q8_lower_right || [])
+      ];
+
+      return all.filter(t => t.condition && t.condition !== 'healthy');
+    }
+
+    function renderDoctorChartedTracker() {
+      const container = document.getElementById('cwChartedTeethList');
+      const badgeCount = document.getElementById('cwChartedTeethCountBadge');
+      const historyList = document.getElementById('cwDentalHistoryList');
+      if (!container) return;
+
+      const chartedPathologies = getChartedPathologiesList();
+
+      if (badgeCount) {
+        if (chartedPathologies.length > 0) {
+          badgeCount.innerText = `${chartedPathologies.length} Active Diagnoses`;
+          badgeCount.className = 'text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs animate-pulse';
+        } else {
+          badgeCount.innerText = 'All 32 Teeth Healthy';
+          badgeCount.className = 'text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        }
+      }
+
+      if (chartedPathologies.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl flex items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-circle-check"></i>
+              </span>
+              <div>
+                <strong class="text-emerald-950 font-bold block">All 32 Permanent Teeth Sound & Healthy</strong>
+                <span class="text-emerald-800 text-[11px]">No active caries, restorations, RCT, mobility, or surgical defects logged for this patient.</span>
+              </div>
+            </div>
+            <span class="text-[11px] text-emerald-700 font-mono font-bold">100% Intact</span>
+          </div>
+        `;
+      } else {
+        container.innerHTML = chartedPathologies.map(t => {
+          const toothNum = Number(t.tooth_number);
+          const toothName = (window.SmileCareTeeth && window.SmileCareTeeth.getTooth(toothNum)?.name) || FDI_TOOTH_NAMES[toothNum] || `Tooth #${toothNum}`;
+          const isUpper = isUpperTooth(toothNum);
+          const jawText = isUpper ? 'Maxilla (Upper Jaw)' : 'Mandible (Lower Jaw)';
+          const style = (window.SmileCareDentalChart && window.SmileCareDentalChart.CONDITION_METADATA && window.SmileCareDentalChart.CONDITION_METADATA[t.condition]) || {
+            name: formatCondition(t.condition),
+            badgeClass: 'bg-teal-50 text-teal-800 border-teal-300',
+            pillClass: 'bg-teal-100 text-teal-800',
+            icon: 'fa-tooth'
+          };
+          const surfLabel = (t.surface && t.surface !== 'full') ? t.surface.toUpperCase() : 'FULL CROWN';
+          const updatedDateStr = t.last_updated ? new Date(t.last_updated).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'Recently recorded';
+
+          return `
+            <div class="p-3.5 bg-white border border-slate-200 rounded-2xl hover:border-teal-400 hover:shadow-xs transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-teal-600 text-white font-mono font-black text-base flex items-center justify-center shadow-xs shrink-0">
+                  #${toothNum}
+                </div>
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h5 class="text-xs font-black text-slate-900">${toothName}</h5>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black ${style.pillClass} border ${style.badgeClass} flex items-center gap-1">
+                      <i class="fa-solid ${style.icon} text-[9px]"></i>
+                      ${style.name}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                      Surf: ${surfLabel}
+                    </span>
+                  </div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 flex items-center gap-2 flex-wrap">
+                    <span class="font-bold text-slate-600">${jawText}</span>
+                    <span class="text-slate-300">•</span>
+                    <span>Doctor Notes: <strong class="text-slate-800 font-semibold">${escapeHtml(t.notes || 'No specific notes recorded')}</strong></span>
+                    <span class="text-slate-300">•</span>
+                    <span class="font-mono text-slate-400 text-[10px]"><i class="fa-regular fa-clock mr-1"></i>${updatedDateStr}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                <button type="button" onclick="focusAndInspectTooth(${toothNum})" class="px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs">
+                  <i class="fa-solid fa-pen-to-square text-xs text-teal-600"></i>
+                  <span>Inspect & Edit</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Chronological History / Audit Log rendering
+      if (historyList) {
+        const hist = activeWorkspace.dentalHistory || [];
+        if (hist.length === 0) {
+          historyList.innerHTML = '<div class="text-slate-400 text-center py-4 text-xs">No chronological history recorded for this patient.</div>';
+        } else {
+          historyList.innerHTML = hist.map(h => {
+            const toothNum = Number(h.tooth_number);
+            const toothName = (window.SmileCareTeeth && window.SmileCareTeeth.getTooth(toothNum)?.name) || FDI_TOOTH_NAMES[toothNum] || `Tooth #${toothNum}`;
+            const condName = formatCondition(h.condition);
+            const surfStr = (h.surface && h.surface !== 'full') ? h.surface.toUpperCase() : 'FULL';
+            const dateStr = h.updated_at ? new Date(h.updated_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : (h.visit_date || '');
+            const doctorStr = h.doctor_name ? `Dr. ${h.doctor_name}` : 'Attending Dentist';
+            const visitBadge = h.visit_number ? `<span class="px-1.5 py-0.2 rounded bg-teal-50 text-teal-800 text-[10px] font-mono">Visit #${h.visit_number}</span>` : `<span class="px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 text-[10px]">Direct Workspace Update</span>`;
+
+            return `
+              <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl flex items-center justify-between text-xs hover:bg-white transition">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg bg-teal-600 text-white font-mono font-bold flex items-center justify-center text-xs shrink-0">
+                    #${toothNum}
+                  </span>
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <strong class="text-slate-800 font-bold">${toothName}</strong>
+                      <span class="font-extrabold text-teal-800">→ ${condName} (${surfStr})</span>
+                      ${visitBadge}
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-0.5">
+                      Doctor: <strong class="text-slate-700">${escapeHtml(doctorStr)}</strong> • 
+                      Notes: <span class="italic text-slate-800">"${escapeHtml(h.notes || 'None recorded')}"</span>
+                    </p>
+                  </div>
+                </div>
+                <span class="text-[10px] font-mono text-slate-400 shrink-0">${dateStr}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    let historyViewExpanded = false;
+    function toggleDentalHistoryView() {
+      historyViewExpanded = !historyViewExpanded;
+      const timeline = document.getElementById('cwDentalHistoryTimeline');
+      const text = document.getElementById('btnToggleHistoryText');
+      if (timeline) {
+        if (historyViewExpanded) {
+          timeline.classList.remove('hidden');
+          if (text) text.innerText = 'Hide Change History';
+        } else {
+          timeline.classList.add('hidden');
+          if (text) text.innerText = 'View Change History (Audit Log)';
+        }
+      }
+    }
+
+    function focusAndInspectTooth(toothNum) {
+      if (doctorDentalChartInstance && typeof doctorDentalChartInstance.openToothDetails === 'function') {
+        doctorDentalChartInstance.openToothDetails(toothNum);
+      } else {
+        inspectTooth(toothNum);
+      }
+    }
+
     function toggleArchType(type) {
       currentArchType = type;
       const btnPerm = document.getElementById('btnArchPerm');
@@ -2073,6 +2310,7 @@
         doctorDentalChartInstance = SmileCareDentalChart.create({
           containerId: 'doctorDentalChartRoot',
           isDoctor: true,
+          patientId: activeWorkspace.patientId,
           onToothSelect: function(t) {
             inspectTooth(t.fdiNumber);
           },
@@ -2083,12 +2321,16 @@
       }
 
       if (doctorDentalChartInstance) {
+        doctorDentalChartInstance.patientId = activeWorkspace.patientId;
         doctorDentalChartInstance.setChartData(chart);
       }
+
+      renderDoctorChartedTracker();
     }
 
     async function applyToothConditionFromChart(toothNum, condition, surface, notes) {
       if (!activeWorkspace.patientId) return;
+      const fdi = parseInt(toothNum, 10);
 
       try {
         const res = await authFetch('/api/clinical/dental-chart', {
@@ -2096,13 +2338,13 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             patientId: activeWorkspace.patientId,
-            entries: [{ tooth_number: toothNum, condition, surface, notes }]
+            entries: [{ tooth_number: fdi, condition, surface, notes }]
           })
         });
 
         const data = await res.json();
         if (data.success) {
-          let tooth = findToothInChart(toothNum);
+          let tooth = findToothInChart(fdi);
           if (tooth) {
             tooth.condition = condition;
             tooth.surface = surface;
@@ -2110,8 +2352,17 @@
             tooth.last_updated = new Date().toISOString();
           }
           if (doctorDentalChartInstance) {
-            doctorDentalChartInstance.setChartData(activeWorkspace.dentalChart);
+            doctorDentalChartInstance.chartData[fdi] = {
+              tooth_number: fdi,
+              condition: condition,
+              surface: surface,
+              notes: notes,
+              last_updated: new Date().toISOString()
+            };
+            doctorDentalChartInstance.render();
           }
+          await loadPatientDentalHistory(activeWorkspace.patientId);
+          renderDoctorChartedTracker();
         }
       } catch (err) {
         console.error('Error applying condition from chart:', err);
@@ -2226,6 +2477,7 @@
     function findToothInChart(toothNum) {
       const chart = activeWorkspace.dentalChart;
       if (!chart) return null;
+      const fdi = parseInt(toothNum, 10);
 
       const all = [
         ...(chart.permanent?.q1_upper_right || []),
@@ -2238,7 +2490,7 @@
         ...(chart.primary?.q8_lower_right || [])
       ];
 
-      return all.find(t => t.tooth_number === toothNum) || null;
+      return all.find(t => Number(t.tooth_number) === fdi) || null;
     }
 
     function closeToothInspector() {
@@ -2250,6 +2502,7 @@
     async function applyToothCondition() {
       const toothNum = activeWorkspace.selectedToothNum;
       if (!toothNum) return;
+      const fdi = parseInt(toothNum, 10);
 
       const condition = document.getElementById('inspectConditionSelect').value;
       const surface = document.getElementById('inspectSurfaceSelect').value;
@@ -2261,22 +2514,33 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             patientId: activeWorkspace.patientId,
-            entries: [{ tooth_number: toothNum, condition, surface, notes }]
+            entries: [{ tooth_number: fdi, condition, surface, notes }]
           })
         });
 
         const data = await res.json();
         if (data.success) {
           // Update local chart state
-          let tooth = findToothInChart(toothNum);
+          let tooth = findToothInChart(fdi);
           if (tooth) {
             tooth.condition = condition;
             tooth.surface = surface;
             tooth.notes = notes;
             tooth.last_updated = new Date().toISOString();
           }
-          renderDentalChart();
+          if (doctorDentalChartInstance) {
+            doctorDentalChartInstance.chartData[fdi] = {
+              tooth_number: fdi,
+              condition: condition,
+              surface: surface,
+              notes: notes,
+              last_updated: new Date().toISOString()
+            };
+            doctorDentalChartInstance.render();
+          }
           closeToothInspector();
+          await loadPatientDentalHistory(activeWorkspace.patientId);
+          renderDoctorChartedTracker();
         } else {
           alert(data.error || 'Failed to update tooth condition.');
         }

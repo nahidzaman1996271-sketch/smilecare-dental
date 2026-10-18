@@ -421,6 +421,20 @@ function getToothHistory(patientId, toothNumber) {
 }
 
 /**
+ * Get all historical dental chart notations and modifications for a patient
+ */
+function getPatientDentalHistory(patientId) {
+  return db.prepare(`
+    SELECT dce.*, v.visit_number, v.created_at AS visit_date, d.full_name AS doctor_name, d.specialty AS doctor_specialty, v.diagnosis
+    FROM dental_chart_entries dce
+    LEFT JOIN visits v ON dce.visit_id = v.id
+    LEFT JOIN doctors d ON v.doctor_id = d.id
+    WHERE dce.patient_id = ?
+    ORDER BY dce.id DESC
+  `).all(patientId);
+}
+
+/**
  * List procedures with their equipment checklist
  */
 function listProcedures({ category = null, search = '' } = {}) {
@@ -709,6 +723,7 @@ module.exports = {
   saveDentalChartEntries,
   getPatientDentalChart,
   getToothHistory,
+  getPatientDentalHistory,
   listProcedures,
   getProcedureById,
   createTreatmentPlan,

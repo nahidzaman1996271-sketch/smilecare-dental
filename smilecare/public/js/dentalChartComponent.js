@@ -131,7 +131,7 @@
 
   DentalChart.prototype.getToothMergedRecord = function (fdi) {
     const staticData = window.SmileCareTeeth ? window.SmileCareTeeth.getTooth(fdi) : null;
-    const dynamicData = this.chartData[fdi] || {};
+    const dynamicData = this.chartData[fdi] || this.chartData[Number(fdi)] || this.chartData[String(fdi)] || {};
 
     const condition = dynamicData.condition || staticData?.clinicalFindings?.condition || 'healthy';
     const surface = dynamicData.surface || staticData?.clinicalFindings?.surface || 'full';
@@ -967,7 +967,7 @@
    * Doctor: Save Tooth Condition from Modal
    */
   DentalChart.prototype.saveToothCondition = async function () {
-    const toothNum = this.selectedToothNum;
+    const toothNum = parseInt(this.selectedToothNum, 10);
     if (!toothNum) return;
 
     const condition = document.getElementById('modalEditCondition').value;

@@ -182,6 +182,28 @@ router.get('/patients/:patientId/dental-chart/tooth/:toothNumber', authenticate,
   }
 });
 
+/**
+ * GET /api/clinical/patients/:patientId/dental-chart/history
+ * Complete chronological history/audit trail of all dental chart modifications for a patient
+ */
+router.get('/patients/:patientId/dental-chart/history', authenticate, (req, res) => {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ success: false, error: 'Authentication required.' });
+    }
+
+    const patientId = parseInt(req.params.patientId, 10);
+    if (req.user.role === 'patient' && req.user.id !== patientId) {
+      return res.status(403).json({ success: false, error: 'Forbidden.' });
+    }
+
+    const history = clinicalService.getPatientDentalHistory(patientId);
+    res.json({ success: true, patient_id: patientId, count: history.length, history });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // ==========================================
 // 3. CLINICAL VISITS ROUTES
 // ==========================================
