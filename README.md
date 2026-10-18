@@ -7,16 +7,17 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-HTTPS%20Online-0d9488?style=for-the-badge&logo=google-chrome&logoColor=white)](https://smilecare-dental-cot0.onrender.com/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B%20%7C%2022%20%7C%2024-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org)
 [![Express](https://img.shields.io/badge/Framework-Express%205-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com)
-[![Database](https://img.shields.io/badge/Database-Better--SQLite3%20WAL%20%2B%20Postgres%20Ready-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
+[![Database](https://img.shields.io/badge/Database-Better--SQLite3%20%2B%20Turso%20Cloud%20libSQL-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://turso.tech)
 [![Security](https://img.shields.io/badge/Auth-Mobile%20OTP%20%2B%20RBAC%20%2B%20JWT-E91E63?style=for-the-badge)]()
+[![Persistence](https://img.shields.io/badge/Persistence-Turso%20Cloud%20Active-06B6D4?style=for-the-badge&logo=turso&logoColor=white)](https://turso.tech)
 [![Market](https://img.shields.io/badge/Ecosystem-Bangladesh%20BMDC%20Standards-10b981?style=for-the-badge&logo=bangladesh&logoColor=white)]()
 
 <br/>
 
 **A production-grade, multi-portal dental clinic management platform and patient care ecosystem engineered for the Bangladesh healthcare market.**  
-*Featuring mobile OTP authentication (01XXXXXXXXX), BMDC doctor credentialing, live Server-Sent Events (SSE) operatory status, atomic double-booking prevention, FDI two-digit dental charting, tamper-evident versioned prescriptions with QR verification, and bilingual (English + বাংলা) visit receipts.*
+*Featuring Turso Cloud SQLite persistence across Render deployments, mobile OTP authentication (01XXXXXXXXX), BMDC doctor credentialing, live Server-Sent Events (SSE) operatory status, atomic double-booking prevention, FDI two-digit dental charting, tamper-evident versioned prescriptions with QR verification, multi-filter doctor queue, and bilingual (English + বাংলা) visit receipts.*
 
-[🌐 Live Demo](#-live-cloud-demo--access-urls) • [✨ System Portals](#-system-portals--role-based-access) • [🏛️ Architecture](#️-system-architecture) • [📊 Database Model](#-20-table-database-model) • [⚡ Quick Start](#-quick-start) • [🧪 Automated Tests](#-automated-testing--verification)
+[🌐 Live Demo](#-live-cloud-demo--access-urls) • [✨ System Portals](#-system-portals--role-based-access) • [🏛️ Architecture](#️-system-architecture) • [📊 Database Model](#-22-table-database-model) • [⚡ Quick Start](#-quick-start) • [🧪 Automated Tests](#-automated-testing--verification)
 
 ---
 
@@ -94,6 +95,16 @@ The application is deployed live and can be tested from any desktop, tablet, or 
 - **Receptionist Cashier Collection Desk:** Integrated counter ledger allowing clinic receptionists to record in-person cash payments, swipe POS debit/credit cards, and generate sequential official money receipt vouchers (`REC-YYYY-XXXXX`).
 - **Official DGHS-Compliant Money Receipts:** Itemized printable financial vouchers with DGHS registration numbers, cashier digital signatures, transaction references (TrxID), and 1-click WhatsApp receipt dispatch.
 
+### 8. ☁️ Permanent Turso Cloud libSQL Persistence across Render Deployments
+- **Zero Data Loss on Render Free Tier:** Render containers have ephemeral disks that reset upon new code deployments or container restarts. SmileCare features an automatic hybrid persistence layer powered by **Turso Cloud SQLite (`@libsql/client`)** hosted in the Mumbai AWS region (`aws-ap-south-1`).
+- **Automatic Boot Restore:** On server boot, the system connects to Turso and restores all 22 relational clinical tables into the high-performance local SQLite WAL engine.
+- **Live Cloud Replication:** Clinical events (patient registrations, bookings, dental charts, prescriptions, and payments) are automatically replicated to Turso Cloud in real-time.
+- **Seamless Continuous Improvement:** You can modify code, add features, and redeploy to Render anytime — all clinical history, patients, and bookings remain permanently intact.
+
+### 9. 🏥 Patient Auth Session Persistence & Doctor Multi-Filter Queue
+- **Persistent Patient Auth (`smilecare_token`):** Patients authenticate once via OTP and receive a persistent token. Subsequent visits immediately show the **"My Patient Dashboard"** navigation button without repetitive OTP prompts.
+- **Doctor Consultation Queue Multi-Filter:** The Doctor workspace features smart filtering tabs (`All Upcoming`, `Today`, `Tomorrow`, `All History`, and specific date selection) with real-time badge counters, ensuring booked appointments are triaged effortlessly.
+
 ---
 
 ## 🏛️ System Architecture
@@ -101,15 +112,15 @@ The application is deployed live and can be tested from any desktop, tablet, or 
 ```mermaid
 flowchart TD
     subgraph Clients["Client Web Layer (Mobile-First / Tailwind / Responsive)"]
-        P["📱 Patient Portal (/patient)<br/>- Bangla/English Support<br/>- Mobile OTP Login<br/>- Family Profiles<br/>- Booking Wizard & Dues"]
-        D["👨‍⚕️ Doctor Workspace (/doctor)<br/>- Live Status Switcher<br/>- Patient Triaging Queue<br/>- Schedule & Leave Blocks<br/>- Allergy Warnings"]
-        A["⚙️ Practice Admin (/admin)<br/>- BMDC Doctor Credentialing<br/>- Practice Metrics<br/>- Procedure & Medicine Masters"]
-        L["🌐 Public Landing (/)<br/>- Motion Graphics Canvas<br/>- Live SSE Doctor Roster<br/>- Transparent BDT Pricing"]
+        P["📱 Patient Portal (/patient)<br/>- Token Session Persistence<br/>- Bangla/English Support<br/>- Booking Wizard & Dues"]
+        D["👨‍⚕️ Doctor Workspace (/doctor)<br/>- Multi-Filter Queue (Upcoming/Today)<br/>- Live Status Switcher (SSE)<br/>- FDI Chart & Rx Builder"]
+        A["⚙️ Practice Admin (/admin)<br/>- BMDC Doctor Credentialing<br/>- Practice Metrics & Cashier Desk<br/>- Procedure & Medicine Masters"]
+        L["🌐 Public Landing (/)<br/>- Motion Graphics Canvas<br/>- Live SSE Doctor Roster<br/>- Direct Dashboard Shortcut"]
     end
 
     subgraph Security["Security & Access Gateway"]
-        Auth["RBAC Engine & Session Controller<br/>- JWT in HttpOnly Secure Cookies<br/>- Mobile OTP Rate Limiter<br/>- Strict Role Isolation (Patient / Doctor / Admin)"]
-        Audit["HIPAA-Style Audit Logger<br/>- Tracks all clinical record reads & writes"]
+        Auth["RBAC Engine & Session Controller<br/>- JWT in HttpOnly & Local Storage<br/>- Mobile OTP Rate Limiter<br/>- Strict Role Isolation (Patient / Doctor / Admin)"]
+        Audit["HIPAA-Style Audit Logger<br/>- Automatic foreign key resolution & security event trail"]
     end
 
     subgraph Services["Core Application Layer (Modular Node.js / Express 5)"]
@@ -117,31 +128,36 @@ flowchart TD
         BookSvc["Transactional Booking Engine (Atomic Slot Lock, Serial Generator)"]
         RosterSvc["Roster & SSE Live Stream Engine"]
         SchedSvc["Schedule & Leave Exception Manager"]
-        SmsSvc["Abstracted BD SMS Gateway (SSL Wireless / BulkSMSBD / Mock)"]
+        PrescSvc["Rx Builder, Drug Allergy Engine & SVG QR Generator"]
+        PaySvc["bKash/Nagad MFS Gateway & Official Money Receipts"]
+        AnalyticsSvc["DGHS Practice Analytics & Executive KPIs"]
+        TursoSync["Turso Cloud Sync Engine (Boot Restore & Real-Time Sync)"]
     end
 
-    subgraph Database["Persistent Storage Layer"]
-        DB[("Better-SQLite3 WAL Mode Engine<br/>20 Normalized Relational Tables<br/>Foreign Keys & Concurrency Constraints")]
+    subgraph Database["Persistent Storage Layer (Hybrid SQLite + Cloud libSQL)"]
+        DB[("Better-SQLite3 WAL Engine<br/>Local Low-Latency Runtime")]
+        Turso[("☁️ Turso Cloud SQLite (libSQL)<br/>Permanent Cloud Storage<br/>All 22 Clinical Tables")]
         Files["Medical Document Store (X-Rays, Generated PDFs)"]
     end
 
     Clients --> Security
     Security --> Services
     Services --> DB
+    Services <-->|Boot Restore & Auto-Sync| Turso
     Services --> Files
 ```
 
 ---
 
-## 📊 20-Table Database Model
+## 📊 22-Table Database Model
 
-The database is built on a clean relational architecture operating in high-concurrency WAL mode (`better-sqlite3`), 100% compatible with PostgreSQL:
+The database is built on a clean relational architecture operating in high-concurrency WAL mode (`better-sqlite3`), synchronized with **Turso Cloud SQLite (`@libsql/client`)** and 100% compatible with PostgreSQL:
 
 1. `users`: Core credentials, roles (`patient`, `doctor`, `admin`), phone, password hash, status.
 2. `patients`: Detailed demographics, division/district/upazila, emergency contact, blood group, medical history JSON, surgical consent.
-3. `family_members`: Dependents (children, spouse, parents) linked to primary patient account.
+3. `patient_family_members`: Dependents (children, spouse, parents) linked to primary patient account.
 4. `doctors`: BMDC registration number, qualifications (BDS, FCPS), specialty, fee in BDT, live status.
-5. `schedules`: Weekly practicing shifts (day of week, shift start/end, slot duration, break times).
+5. `doctor_schedules`: Weekly practicing shifts (day of week, shift start/end, slot duration, break times).
 6. `schedule_exceptions`: Date-specific leaves, holidays, and emergency blocks.
 7. `appointments`: Atomic reservations with serial numbers and `UNIQUE(doctor_id, appointment_date, time_slot)` lock.
 8. `visits`: Clinical records, chief complaint, examination notes, and diagnosis.
@@ -152,11 +168,13 @@ The database is built on a clean relational architecture operating in high-concu
 13. `treatment_sittings`: Individual sitting tracker with clinical notes and cost breakdown.
 14. `prescriptions`: Tamper-evident, versioned clinical prescriptions with QR verification code.
 15. `prescription_items`: Medicine list formatted in standard Bangladesh notation (`1+0+1`, `1+1+1`).
-16. `medicines`: Pharmaceutical formulary with therapeutic classes and known allergy triggers.
+16. `medicines`: Master pharmaceutical formulary with generic names, brand names, and allergy triggers.
 17. `invoices`: Itemized financial invoices with subtotal, discounts, VAT, and due balance.
-18. `payments`: Payment receipts tracking cash, bKash, Nagad, and Rocket transactions.
-19. `files`: Encrypted medical attachments, IOPA/OPG X-rays, and visit PDFs.
-20. `audit_logs`: Traceability log recording user actions, IP addresses, and timestamps.
+18. `invoice_items`: Granular line items (procedures, consultations, sittings).
+19. `payments`: Payment receipts tracking cash, bKash, and Nagad transactions.
+20. `payment_transactions`: Gateway transaction tracking with MFS TrxIDs and status.
+21. `clinical_files`: Encrypted medical attachments, IOPA/OPG X-rays, and visit PDFs.
+22. `audit_logs`: Traceability log recording user actions, IP addresses, entity IDs, and timestamps.
 
 ---
 
@@ -175,9 +193,14 @@ npm install
 ```
 
 ### 3. Run Automated Tests
+Execute all 7 comprehensive integration test suites with a single command:
+```bash
+npm test
+```
+*Or run individual suites on-demand:*
 ```bash
 # Verify Auth & Role-Based Access Control:
-node test/step2-auth-rbac.test.js
+node test/step2-setup-and-verification.test.js
 
 # Verify Booking Flow & Concurrency Double-Booking Lock:
 node test/step3-booking-concurrency.test.js
@@ -187,13 +210,22 @@ node test/step4-clinical-chart.test.js
 
 # Verify Prescriptions, Allergies, QR Codes & Versioned Receipts:
 node test/step5-prescription-receipt.test.js
+
+# Verify Invoicing, bKash/Nagad MFS & Money Receipts:
+node test/step6-billing-payments.test.js
+
+# Verify Practice Analytics, Turnover & DGHS Compliance:
+node test/step7-analytics-audit.test.js
+
+# Master End-to-End Verification:
+node test/step8-e2e-verification.test.js
 ```
 
 ### 4. Start Local Development Server
 ```bash
 npm start
 ```
-The server will initialize the database, seed default clinical data, and listen on **`http://localhost:3000`**.
+The server will initialize the database, connect to Turso Cloud, seed default clinical data, and listen on **`http://localhost:3000`**.
 
 ---
 
@@ -267,9 +299,10 @@ smilecare-dental/
     │   ├── config/                  # Environment variables & JWT secrets
     │   ├── db/
     │   │   ├── connection.js        # SQLite WAL mode connection with FK enforcement
-    │   │   ├── schema.sql           # Complete 20-table clinical database DDL
+    │   │   ├── schema.sql           # Complete 22-table clinical database DDL
     │   │   ├── migrate.js           # Idempotent migration runner & base catalogs
-    │   │   └── seedDemoData.js      # Rich realistic Bangladesh clinical demo dataset
+    │   │   ├── seedDemoData.js      # Rich realistic Bangladesh clinical demo dataset
+    │   │   └── tursoClient.js       # Turso Cloud libSQL replication & boot-restore engine
     │   ├── middleware/
     │   │   ├── authMiddleware.js    # Strict RBAC guard & doctor password checker
     │   │   └── rateLimiter.js       # IP sliding-window rate limiter for OTP/login
@@ -297,7 +330,8 @@ smilecare-dental/
     │   └── utils/
     │       └── qrCodeGenerator.js   # Pure JS ISO/IEC 18004 QR Code SVG generator
     ├── test/
-    │   ├── step2-auth-rbac.test.js  # Auth & RBAC integration tests
+    │   ├── run-all-tests.js         # Unified test runner executing all 7 suites (npm test)
+    │   ├── step2-setup-and-verification.test.js # Auth & RBAC integration tests
     │   ├── step3-booking-concurrency.test.js # Concurrency & booking tests
     │   ├── step4-clinical-chart.test.js      # FDI charting & clinical procedures
     │   ├── step5-prescription-receipt.test.js# Prescriptions, allergy checks & QR receipts
