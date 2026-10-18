@@ -75,7 +75,7 @@ function createInvoice({ patientId, visitId = null, treatmentSittingId = null, i
       const qty = it.quantity || 1;
       const unit = parseFloat(it.unit_price_bdt) || 0;
       const itemTotal = qty * unit;
-      insertItem.run(invoiceId, it.item_type || 'other', it.description, qty, unit, itemTotal);
+      insertItem.run(invoiceId, it.item_type || 'other', it.description || it.item_name || 'Clinical service', qty, unit, itemTotal);
     }
 
     if (treatmentSittingId) {

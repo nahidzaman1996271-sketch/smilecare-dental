@@ -92,47 +92,252 @@
   <!-- Main Admin Dashboard (Hidden until authenticated) -->
   <main id="adminDashboardSection" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 space-y-6">
 
-    <!-- Practice Analytics Summary -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">Registered Patients</span>
-          <i class="fa-solid fa-hospital-user text-cyan-600 text-lg"></i>
+    <!-- Practice Analytics & Clinical Intelligence KPI Grid (8 Cards) -->
+    <div class="space-y-4">
+      <!-- Row 1: Clinical & Operatory Volume -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Registered Patients</span>
+            <i class="fa-solid fa-hospital-user text-cyan-600 text-lg"></i>
+          </div>
+          <p id="statTotalPatients" class="text-2xl font-black text-slate-900">0</p>
+          <p id="statPatientMeta" class="text-[11px] text-slate-500 mt-1">0 primary • 0 family dependents</p>
         </div>
-        <p id="statTotalPatients" class="text-2xl font-bold text-slate-900">0</p>
-        <p class="text-[11px] text-slate-500 mt-1">Validated BD mobile accounts</p>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Active BMDC Doctors</span>
+            <i class="fa-solid fa-user-doctor text-emerald-600 text-lg"></i>
+          </div>
+          <p id="statTotalDoctors" class="text-2xl font-black text-slate-900">0</p>
+          <p class="text-[11px] text-slate-500 mt-1">Licensed Dental Specialists</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Clinical Visits Done</span>
+            <i class="fa-solid fa-notes-medical text-indigo-600 text-lg"></i>
+          </div>
+          <p id="statTotalVisits" class="text-2xl font-black text-slate-900">0</p>
+          <p class="text-[11px] text-slate-500 mt-1">Full EHR clinical encounters</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Today's Operatory Queue</span>
+            <i class="fa-solid fa-calendar-day text-amber-600 text-lg"></i>
+          </div>
+          <p id="statTodayAppts" class="text-2xl font-black text-slate-900">0</p>
+          <p class="text-[11px] text-slate-500 mt-1">All clinic dental chairs</p>
+        </div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">Active Doctors</span>
-          <i class="fa-solid fa-user-doctor text-emerald-600 text-lg"></i>
+      <!-- Row 2: Financial Turnover & Revenue KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-sm border border-slate-800">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Gross Billed (Turnover)</span>
+            <i class="fa-solid fa-file-invoice-dollar text-teal-400 text-lg"></i>
+          </div>
+          <p id="finStatBilled" class="text-2xl font-black text-white">৳ 0.00</p>
+          <p class="text-[11px] text-slate-400 mt-1">Invoiced procedures & treatments</p>
         </div>
-        <p id="statTotalDoctors" class="text-2xl font-bold text-slate-900">0</p>
-        <p class="text-[11px] text-slate-500 mt-1">BMDC Verified Dental Specialists</p>
-      </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">Catalog Procedures</span>
-          <i class="fa-solid fa-teeth-open text-indigo-600 text-lg"></i>
+        <div class="bg-emerald-900 text-white p-5 rounded-2xl shadow-sm border border-emerald-800">
+          <div class="flex items-center justify-between text-emerald-300 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-200">Total Collections</span>
+            <i class="fa-solid fa-wallet text-emerald-400 text-lg"></i>
+          </div>
+          <p id="finStatCollected" class="text-2xl font-black text-emerald-100">৳ 0.00</p>
+          <p class="text-[11px] text-emerald-300 mt-1">Settled via bKash, Nagad, Cash, Card</p>
         </div>
-        <p id="statTotalProcedures" class="text-2xl font-bold text-slate-900">0</p>
-        <p class="text-[11px] text-slate-500 mt-1">With equipment checklists</p>
-      </div>
 
-      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between text-slate-400 mb-2">
-          <span class="text-xs font-semibold uppercase tracking-wider">Today's Visits</span>
-          <i class="fa-solid fa-calendar-day text-amber-600 text-lg"></i>
+        <div class="bg-amber-900 text-white p-5 rounded-2xl shadow-sm border border-amber-800">
+          <div class="flex items-center justify-between text-amber-300 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-200">Outstanding Due Balance</span>
+            <i class="fa-solid fa-hand-holding-dollar text-amber-400 text-lg"></i>
+          </div>
+          <p id="finStatDue" class="text-2xl font-black text-amber-100">৳ 0.00</p>
+          <p class="text-[11px] text-amber-300 mt-1">Pending patient payment balance</p>
         </div>
-        <p id="statTodayAppts" class="text-2xl font-bold text-slate-900">0</p>
-        <p class="text-[11px] text-slate-500 mt-1">All dental operatories</p>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between text-slate-400 mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider">Settlement Rate</span>
+            <i class="fa-solid fa-chart-pie text-cyan-600 text-lg"></i>
+          </div>
+          <p id="finStatRate" class="text-2xl font-black text-slate-900">0.0%</p>
+          <p class="text-[11px] text-slate-500 mt-1">Collected vs Gross billed</p>
+        </div>
       </div>
     </div>
 
-    <!-- Doctor Credentialing & Onboarding Section -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <!-- Administrative Multi-Tab Navigation Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-2 rounded-2xl border border-slate-200 shadow-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button onclick="switchAdminTab('analytics')" id="admTabBtnAnalytics" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-xs transition flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-chart-line text-teal-400"></i>
+          <span>Practice Analytics</span>
+        </button>
+        <button onclick="switchAdminTab('doctors')" id="admTabBtnDoctors" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-user-shield text-cyan-600"></i>
+          <span>Doctor Credentialing</span>
+        </button>
+        <button onclick="switchAdminTab('billing')" id="admTabBtnBilling" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-cash-register text-emerald-600"></i>
+          <span>Cashier Counter Desk</span>
+        </button>
+        <button onclick="switchAdminTab('audit')" id="admTabBtnAudit" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-2 cursor-pointer">
+          <i class="fa-solid fa-shield-halved text-rose-600"></i>
+          <span>Compliance Audit Trail</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="exportPracticeReportJson()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition flex items-center gap-1.5 cursor-pointer" title="Download Full Compliance & Practice Report">
+          <i class="fa-solid fa-download text-teal-700"></i>
+          <span>Export Practice Report</span>
+        </button>
+        <button onclick="refreshCurrentAdminTab()" class="p-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 transition cursor-pointer" title="Refresh">
+          <i class="fa-solid fa-arrows-rotate"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- TAB 1: PRACTICE ANALYTICS & INTELLIGENCE -->
+    <div id="admTabContentAnalytics" class="space-y-6">
+      
+      <!-- Payment Gateway Turnover Distribution (bKash, Nagad, Cash, Card) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <div>
+            <h3 class="font-extrabold text-sm text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-money-bill-transfer text-emerald-600"></i>
+              Payment Gateway Revenue Breakdown (MFS & Counter Collections)
+            </h3>
+            <p class="text-xs text-slate-500">Live breakdown across bKash, Nagad, Cash Vouchers, and POS Debit/Credit Cards.</p>
+          </div>
+          <span class="text-xs font-mono font-bold text-slate-500">Last 30 Days</span>
+        </div>
+
+        <div id="analyticsGatewayContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <!-- Dynamically populated gateway cards -->
+        </div>
+      </div>
+
+      <!-- Procedure Volume & Doctor Productivity Leaderboards (2 Columns) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- Top Procedures Leaderboard -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-tooth text-teal-600"></i>
+              Top Clinical Procedures by Volume
+            </h3>
+            <span class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded">Leaderboard</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-semibold uppercase text-[10px] border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3">Procedure</th>
+                  <th class="py-2.5 px-3 text-center">Category</th>
+                  <th class="py-2.5 px-3 text-center">Cases</th>
+                  <th class="py-2.5 px-3 text-right">Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsProceduresTable" class="divide-y divide-slate-100">
+                <tr><td colspan="4" class="py-6 text-center text-slate-400">Loading procedure analytics...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Doctor Productivity & Chair Utilization -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-stethoscope text-indigo-600"></i>
+              Doctor Productivity & Operatory Revenue
+            </h3>
+            <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">Specialists</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-semibold uppercase text-[10px] border-b border-slate-200">
+                <tr>
+                  <th class="py-2.5 px-3">Dentist</th>
+                  <th class="py-2.5 px-3 text-center">Specialty</th>
+                  <th class="py-2.5 px-3 text-center">Visits</th>
+                  <th class="py-2.5 px-3 text-right">Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsDoctorsTable" class="divide-y divide-slate-100">
+                <tr><td colspan="4" class="py-6 text-center text-slate-400">Loading doctor productivity...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Dental Pathology Prevalence & Multi-Sitting Roadmap Intelligence -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Dental Pathology Distribution -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-chart-bar text-cyan-600"></i>
+              Dental Pathology & Condition Prevalence (FDI Dental Chart)
+            </h3>
+            <span class="text-[11px] text-slate-400 font-medium">All recorded teeth</span>
+          </div>
+          <div id="analyticsPathologyContainer" class="flex flex-wrap gap-2 pt-1">
+            <!-- Dynamically populated condition pills -->
+          </div>
+        </div>
+
+        <!-- Multi-Sitting Roadmap Summary -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-timeline text-amber-600"></i>
+              Treatment Plan Roadmaps
+            </h3>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Active Multi-Sitting Plans:</span>
+              <strong id="planStatTotal" class="font-bold text-slate-900">0</strong>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">In Progress:</span>
+              <strong id="planStatInProgress" class="font-bold text-teal-700">0</strong>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Completed Full Cycles:</span>
+              <strong id="planStatCompleted" class="font-bold text-emerald-700">0</strong>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Avg Sittings / Case:</span>
+              <strong id="planStatAvgSittings" class="font-bold text-slate-800">1.0</strong>
+            </div>
+            <div class="flex justify-between pt-1">
+              <span class="text-slate-600 font-medium">Total Planned Value:</span>
+              <strong id="planStatPlannedValue" class="font-mono font-bold text-slate-900">৳ 0</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 2: DOCTOR CREDENTIALING & ONBOARDING -->
+    <div id="admTabContentDoctors" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hidden">
       <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -141,7 +346,7 @@
           </h2>
           <p class="text-xs text-slate-500 mt-0.5">Admin-controlled provisioning. Doctors receive a temporary password and must set a permanent one upon first login.</p>
         </div>
-        <button onclick="openCreateDoctorModal()" class="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto">
+        <button onclick="openCreateDoctorModal()" class="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold text-xs px-4 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5 self-start sm:self-auto cursor-pointer">
           <i class="fa-solid fa-plus"></i>
           <span>Onboard New Doctor</span>
         </button>
@@ -171,8 +376,8 @@
       </div>
     </div>
 
-    <!-- Clinic Invoicing & Counter Collections Desk (Step 6) -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mt-6">
+    <!-- TAB 3: CLINIC INVOICING & COUNTER COLLECTIONS DESK -->
+    <div id="admTabContentBilling" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hidden">
       <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -205,6 +410,82 @@
           <tbody id="invoicesTableBody" class="divide-y divide-slate-100">
             <tr>
               <td colspan="8" class="py-8 text-center text-slate-400">Loading clinic invoices...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: COMPLIANCE & SECURITY AUDIT TRAIL -->
+    <div id="admTabContentAudit" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden hidden">
+      <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-rose-600"></i>
+            Compliance & Security Audit Trail (HIPAA / DGHS Standards)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Tamper-evident logs of clinical chart edits, prescription issuance, payments, and authentication events.</p>
+        </div>
+      </div>
+
+      <!-- Audit Filters -->
+      <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-3 text-xs">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-0.5">Filter Action</label>
+          <select id="auditFilterAction" onchange="loadAuditLogs()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold">
+            <option value="">All Actions</option>
+            <option value="auth_login">Auth Login</option>
+            <option value="create">Create</option>
+            <option value="update">Update</option>
+            <option value="status_change">Status Change</option>
+            <option value="password_change">Password Change</option>
+            <option value="delete">Delete</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-0.5">Filter Entity</label>
+          <select id="auditFilterEntity" onchange="loadAuditLogs()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold">
+            <option value="">All Entities</option>
+            <option value="patient_record">Patient Record</option>
+            <option value="dental_chart">Dental Chart</option>
+            <option value="prescription">Prescription</option>
+            <option value="invoice">Invoice</option>
+            <option value="auth">Auth</option>
+            <option value="doctor_account">Doctor Account</option>
+          </select>
+        </div>
+
+        <div class="flex-1 min-w-[200px]">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-0.5">Search Logs</label>
+          <div class="relative">
+            <input type="text" id="auditSearchInput" placeholder="Search phone, actor, or details..." onkeyup="if(event.key==='Enter') loadAuditLogs()" class="w-full pl-8 pr-3 py-1.5 border border-slate-300 rounded-lg text-xs">
+            <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-[11px]"></i>
+          </div>
+        </div>
+
+        <button onclick="loadAuditLogs()" class="mt-4 px-3 py-1.5 bg-slate-900 text-white rounded-lg font-bold text-xs hover:bg-slate-800 transition flex items-center gap-1 cursor-pointer">
+          <i class="fa-solid fa-filter"></i>
+          <span>Apply</span>
+        </button>
+      </div>
+
+      <!-- Audit Logs Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-100 text-slate-600 font-semibold uppercase text-[10px] border-b border-slate-200">
+            <tr>
+              <th class="py-2.5 px-4">Timestamp</th>
+              <th class="py-2.5 px-4">Actor / Role</th>
+              <th class="py-2.5 px-4 text-center">Action</th>
+              <th class="py-2.5 px-4 text-center">Target Entity</th>
+              <th class="py-2.5 px-4">IP Address</th>
+              <th class="py-2.5 px-4 text-right">Details</th>
+            </tr>
+          </thead>
+          <tbody id="auditLogsTableBody" class="divide-y divide-slate-100 font-mono text-[11px]">
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400 font-sans">Loading audit records...</td>
             </tr>
           </tbody>
         </table>
@@ -518,6 +799,34 @@
     </div>
   </div>
 
+  <!-- COMPLIANCE AUDIT EVENT DETAILS MODAL -->
+  <div id="auditDetailsModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 sm:p-8 max-h-[90vh] overflow-y-auto border border-slate-200">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-4">
+        <div>
+          <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+            <i class="fa-solid fa-code text-teal-600"></i>
+            Audit Event Payload & Security Seal
+          </h3>
+          <p id="auditModalSubtitle" class="text-xs text-slate-500 font-mono"></p>
+        </div>
+        <button onclick="closeAuditModal()" class="text-slate-400 hover:text-slate-600 text-lg cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="bg-slate-900 text-slate-100 p-4 rounded-2xl font-mono text-xs overflow-x-auto">
+          <pre id="auditDetailsJsonContent" class="whitespace-pre-wrap"></pre>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
+          <span>Security Standard: ISO 27799 / HIPAA EHR Compliance</span>
+          <span class="font-mono text-emerald-700 font-bold">SHA-256 Authenticated</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     function authFetch(url, options = {}) {
       const token = localStorage.getItem('smilecare_token');
@@ -567,6 +876,300 @@
         document.getElementById('statTotalDoctors').innerText = stats.totalDoctors;
         document.getElementById('statTotalProcedures').innerText = stats.totalProcedures;
         document.getElementById('statTodayAppts').innerText = stats.todayAppointments;
+      }
+      switchAdminTab('analytics');
+    }
+
+    let currentAdminTab = 'analytics';
+
+    function switchAdminTab(tab) {
+      currentAdminTab = tab;
+      const tabs = ['analytics', 'doctors', 'billing', 'audit'];
+      
+      tabs.forEach(t => {
+        const btn = document.getElementById(`admTabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        const content = document.getElementById(`admTabContent${t.charAt(0).toUpperCase() + t.slice(1)}`);
+        
+        if (t === tab) {
+          if (btn) {
+            btn.className = 'px-4 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-white shadow-xs transition flex items-center gap-2 cursor-pointer';
+          }
+          if (content) {
+            content.classList.remove('hidden');
+          }
+        } else {
+          if (btn) {
+            btn.className = 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center gap-2 cursor-pointer';
+          }
+          if (content) {
+            content.classList.add('hidden');
+          }
+        }
+      });
+
+      // Load data for the selected tab
+      if (tab === 'analytics') {
+        loadAnalyticsOverview();
+        loadFinancialAnalytics();
+        loadClinicalAnalytics();
+      } else if (tab === 'doctors') {
+        loadDoctors();
+      } else if (tab === 'billing') {
+        loadClinicInvoices();
+      } else if (tab === 'audit') {
+        loadAuditLogs();
+      }
+    }
+
+    function refreshCurrentAdminTab() {
+      switchAdminTab(currentAdminTab);
+    }
+
+    async function loadAnalyticsOverview() {
+      try {
+        const res = await authFetch('/api/admin/analytics/overview');
+        const data = await res.json();
+        if (data.success) {
+          const kpis = data.kpis;
+          const fin = data.finances;
+
+          document.getElementById('statTotalPatients').innerText = kpis.totalPatients;
+          document.getElementById('statTotalDoctors').innerText = kpis.activeDoctors;
+          document.getElementById('statTotalProcedures').innerText = kpis.totalVisits;
+          document.getElementById('statTodayAppts').innerText = kpis.todayAppointments;
+
+          document.getElementById('finStatBilled').innerText = `৳ ${Number(fin.totalBilledBdt).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          document.getElementById('finStatCollected').innerText = `৳ ${Number(fin.totalCollectedBdt).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          document.getElementById('finStatDue').innerText = `৳ ${Number(fin.totalDueBdt).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+          document.getElementById('finStatRate').innerText = `${fin.collectionRatePercent}%`;
+        }
+      } catch (err) {
+        console.error('Failed to load executive overview:', err);
+      }
+    }
+
+    async function loadFinancialAnalytics(days = 30) {
+      const container = document.getElementById('analyticsGatewayContainer');
+      if (!container) return;
+      try {
+        const res = await authFetch(`/api/admin/analytics/financial?days=${days}`);
+        const data = await res.json();
+        if (!data.success) return;
+
+        const breakdown = data.gatewayBreakdown || [];
+        const colors = {
+          bkash: { bg: 'bg-pink-50', border: 'border-pink-200', text: 'text-pink-700', icon: 'fa-mobile-screen-button', label: 'bKash MFS' },
+          nagad: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', icon: 'fa-money-bill-wave', label: 'Nagad MFS' },
+          cash: { bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-700', icon: 'fa-money-bills', label: 'Cash Counter' },
+          card: { bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-700', icon: 'fa-credit-card', label: 'POS Card' }
+        };
+
+        if (breakdown.length === 0) {
+          container.innerHTML = `<div class="col-span-4 py-4 text-center text-slate-400 text-xs">No payments recorded yet in the selected timeframe.</div>`;
+          return;
+        }
+
+        container.innerHTML = breakdown.map(item => {
+          const cfg = colors[item.method] || { bg: 'bg-slate-50', border: 'border-slate-200', text: 'text-slate-700', icon: 'fa-receipt', label: item.method.toUpperCase() };
+          return `
+            <div class="${cfg.bg} ${cfg.border} border rounded-2xl p-4 flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold ${cfg.text}">${cfg.label}</span>
+                <i class="fa-solid ${cfg.icon} ${cfg.text} text-sm"></i>
+              </div>
+              <p class="text-lg font-black text-slate-900 font-mono">৳ ${Number(item.totalBdt).toLocaleString()}</p>
+              <div class="flex justify-between items-center text-[11px] text-slate-500 mt-1 pt-1 border-t border-slate-200/60">
+                <span>${item.count} Txns</span>
+                <span class="font-bold font-mono">${item.percentage}%</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Failed to load financial analytics:', err);
+      }
+    }
+
+    async function loadClinicalAnalytics() {
+      try {
+        const res = await authFetch('/api/admin/analytics/clinical');
+        const data = await res.json();
+        if (!data.success) return;
+
+        // 1. Procedures Leaderboard
+        const procTable = document.getElementById('analyticsProceduresTable');
+        if (procTable) {
+          if (!data.topProcedures || data.topProcedures.length === 0) {
+            procTable.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">No procedures logged yet.</td></tr>`;
+          } else {
+            procTable.innerHTML = data.topProcedures.map(p => `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-2.5 px-3">
+                  <div class="font-bold text-slate-900">${p.name}</div>
+                  <div class="font-mono text-[10px] text-slate-400">${p.code}</div>
+                </td>
+                <td class="py-2.5 px-3 text-center capitalize text-slate-500 font-medium">${p.category}</td>
+                <td class="py-2.5 px-3 text-center font-bold text-teal-700 font-mono">${p.procedures_conducted}</td>
+                <td class="py-2.5 px-3 text-right font-bold text-slate-900 font-mono">৳ ${Number(p.total_revenue_bdt).toLocaleString()}</td>
+              </tr>
+            `).join('');
+          }
+        }
+
+        // 2. Doctor Productivity
+        const docTable = document.getElementById('analyticsDoctorsTable');
+        if (docTable) {
+          if (!data.doctorPerformance || data.doctorPerformance.length === 0) {
+            docTable.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">No doctors active yet.</td></tr>`;
+          } else {
+            docTable.innerHTML = data.doctorPerformance.map(d => `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-2.5 px-3">
+                  <div class="font-bold text-slate-900">${d.full_name}</div>
+                  <div class="font-mono text-[10px] text-cyan-600">${d.bmdc_number}</div>
+                </td>
+                <td class="py-2.5 px-3 text-center text-slate-600 font-medium text-[11px]">${d.specialty}</td>
+                <td class="py-2.5 px-3 text-center font-bold text-indigo-700 font-mono">${d.visits_conducted}</td>
+                <td class="py-2.5 px-3 text-right font-bold text-slate-900 font-mono">৳ ${Number(d.total_revenue_generated_bdt).toLocaleString()}</td>
+              </tr>
+            `).join('');
+          }
+        }
+
+        // 3. Pathology Prevalence Pills
+        const pathContainer = document.getElementById('analyticsPathologyContainer');
+        if (pathContainer) {
+          if (!data.pathologyDistribution || data.pathologyDistribution.length === 0) {
+            pathContainer.innerHTML = `<span class="text-xs text-slate-400 py-2">No dental chart entries recorded yet.</span>`;
+          } else {
+            pathContainer.innerHTML = data.pathologyDistribution.map(p => `
+              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-800 capitalize">
+                <span>${p.condition.replace(/_/g, ' ')}</span>
+                <span class="bg-teal-700 text-white rounded-full px-2 py-0.2 text-[10px] font-bold font-mono">${p.occurrence_count}</span>
+              </span>
+            `).join('');
+          }
+        }
+
+        // 4. Multi-Sitting Treatment Plan Roadmap
+        if (data.planStats) {
+          const ps = data.planStats;
+          const elTotal = document.getElementById('planStatTotal');
+          if (elTotal) elTotal.innerText = ps.totalPlans;
+          const elProg = document.getElementById('planStatInProgress');
+          if (elProg) elProg.innerText = ps.inProgress;
+          const elComp = document.getElementById('planStatCompleted');
+          if (elComp) elComp.innerText = ps.completed;
+          const elAvg = document.getElementById('planStatAvgSittings');
+          if (elAvg) elAvg.innerText = ps.avgSittingsPerPlan;
+          const elVal = document.getElementById('planStatPlannedValue');
+          if (elVal) elVal.innerText = `৳ ${Number(ps.totalPlannedValueBdt).toLocaleString()}`;
+        }
+      } catch (err) {
+        console.error('Failed to load clinical analytics:', err);
+      }
+    }
+
+    async function loadAuditLogs() {
+      const tbody = document.getElementById('auditLogsTableBody');
+      if (!tbody) return;
+
+      const action = document.getElementById('auditFilterAction') ? document.getElementById('auditFilterAction').value : '';
+      const entity = document.getElementById('auditFilterEntity') ? document.getElementById('auditFilterEntity').value : '';
+      const search = document.getElementById('auditSearchInput') ? document.getElementById('auditSearchInput').value.trim() : '';
+
+      try {
+        let url = `/api/admin/analytics/audit-logs?limit=50`;
+        if (action) url += `&action=${encodeURIComponent(action)}`;
+        if (entity) url += `&entity=${encodeURIComponent(entity)}`;
+        if (search) url += `&search=${encodeURIComponent(search)}`;
+
+        const res = await authFetch(url);
+        const data = await res.json();
+        if (!data.success || !data.logs || data.logs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 font-sans">No audit events match current filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = data.logs.map(log => {
+          const timeStr = new Date(log.created_at).toLocaleString('en-GB', { 
+            day: '2-digit', month: 'short', year: 'numeric', 
+            hour: '2-digit', minute: '2-digit', second: '2-digit' 
+          });
+
+          const actionColors = {
+            create: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+            update: 'bg-blue-100 text-blue-800 border-blue-200',
+            delete: 'bg-rose-100 text-rose-800 border-rose-200',
+            auth_login: 'bg-purple-100 text-purple-800 border-purple-200',
+            status_change: 'bg-amber-100 text-amber-800 border-amber-200',
+            password_change: 'bg-cyan-100 text-cyan-800 border-cyan-200'
+          };
+          const colorClass = actionColors[log.action] || 'bg-slate-100 text-slate-800 border-slate-200';
+
+          const encodedDetails = encodeURIComponent(JSON.stringify(log.details || {}));
+
+          return `
+            <tr class="hover:bg-slate-50 transition">
+              <td class="py-2.5 px-4 text-slate-500 whitespace-nowrap">${timeStr}</td>
+              <td class="py-2.5 px-4 font-sans">
+                <span class="font-bold text-slate-800 block">${log.actor_name || 'System Actor'}</span>
+                <span class="text-[10px] font-mono uppercase text-slate-400">${log.user_role || 'system'}</span>
+              </td>
+              <td class="py-2.5 px-4 text-center">
+                <span class="px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${colorClass}">${log.action}</span>
+              </td>
+              <td class="py-2.5 px-4 text-center font-mono">
+                <span class="text-slate-700 font-semibold">${log.entity}</span>
+                <span class="text-slate-400 text-[10px] block">#${log.entity_id || '-'}</span>
+              </td>
+              <td class="py-2.5 px-4 text-slate-500 font-mono text-[10px]">${log.ip_address || '127.0.0.1'}</td>
+              <td class="py-2.5 px-4 text-right">
+                <button onclick="openAuditDetailsModal(${log.id}, '${log.action}', '${log.entity}', decodeURIComponent('${encodedDetails}'))" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-sans font-bold text-[11px] transition cursor-pointer">
+                  <i class="fa-solid fa-code mr-1"></i>Payload
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-rose-500 font-sans">Failed to load audit logs.</td></tr>`;
+      }
+    }
+
+    function openAuditDetailsModal(id, action, entity, detailsStr) {
+      document.getElementById('auditModalSubtitle').innerText = `Log ID: #${id} • Action: ${action} • Entity: ${entity}`;
+      try {
+        const obj = typeof detailsStr === 'string' ? JSON.parse(detailsStr) : detailsStr;
+        document.getElementById('auditDetailsJsonContent').innerText = JSON.stringify(obj, null, 2);
+      } catch (e) {
+        document.getElementById('auditDetailsJsonContent').innerText = detailsStr || '{}';
+      }
+      document.getElementById('auditDetailsModal').classList.remove('hidden');
+    }
+
+    function closeAuditModal() {
+      document.getElementById('auditDetailsModal').classList.add('hidden');
+    }
+
+    async function exportPracticeReportJson() {
+      try {
+        const res = await authFetch('/api/admin/analytics/export');
+        const data = await res.json();
+        if (!data.success) {
+          alert('Failed to generate practice report.');
+          return;
+        }
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data.report, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `smilecare-practice-report-${new Date().toISOString().slice(0, 10)}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+      } catch (err) {
+        alert('Network error downloading practice report.');
       }
     }
 

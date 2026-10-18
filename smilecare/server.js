@@ -36,9 +36,11 @@ const scheduleRoutes = require('./src/routes/scheduleRoutes');
 const clinicalRoutes = require('./src/routes/clinicalRoutes');
 const prescriptionRoutes = require('./src/routes/prescriptionRoutes');
 const paymentRoutes = require('./src/routes/paymentRoutes');
+const analyticsRoutes = require('./src/routes/analyticsRoutes');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/admin/analytics', analyticsRoutes);
 app.use('/api/patient', patientRoutes);
 app.use('/api/doctor', doctorRoutes);
 app.use('/api/doctor', scheduleRoutes);
