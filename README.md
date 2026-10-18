@@ -71,13 +71,20 @@ The application is deployed live and can be tested from any desktop, tablet, or 
 - Automatic daily serial queue counter (`serial_number: 1, 2, 3...`) per doctor per date.
 - 2-hour cancellation rule frees slots immediately for waitlisted patients.
 
-### 5. 🦷 Interactive FDI Dental Charting & Procedure Catalog
-- **FDI Two-Digit Notation:** Full support for permanent dentition (11–48) and pediatric primary dentition (51–85).
-- **Surface-Level Pathologies:** Occlusal (O), Mesial (M), Distal (D), Buccal (B), Lingual (L), Incisal (I).
-- **Condition Taxonomy:** Healthy, Caries, Filled Restoration, Root Canal Treated (RCT), Crowned (PFM/Zirconia), Missing, Impacted, Implant, Mobile.
-- **11 Pre-Seeded Standard Procedures:** RCT, Extractions, Scaling & Polishing, Composite Restorations, Dental Implants, Crowns, Braces, Whitening, Dentures, etc.
-- **Required Equipment & Materials Checklist:** Auto-attached to clinical visits, itemizing whether materials are supplied by clinic, patient, or dental lab.
-- **Multi-Sitting Treatment Plans:** Tracks sitting progress, clinical objectives, and sitting fees.
+### 5. 🦷 Realistic Anatomically Accurate FDI Dental Charting & 5-Surface Odontogram
+- **High-Definition Anatomical Vector Engine:** Built-in vector SVG tooth engine rendering individual, anatomically accurate morphologies for all 32 permanent adult teeth. Features distinct chisel-shaped incisors, spear-point canines with long roots, bicuspid premolars (including bifurcated roots on upper first premolars), multi-cusp molars with Cusp of Carabelli, and third molars (wisdom teeth).
+- **Clinically Accurate Root Orientation:** Upper maxillary teeth roots correctly point upwards into the maxilla; lower mandibular teeth roots point downwards into the mandible. Rendered with realistic Medical Ivory 3D gradients, developmental lobes, and cervical margins.
+- **Centralized FDI Master Dataset (`teethData.js`):** Authoritative single-source-of-truth data structure containing complete FDI 11–48 permanent dentition + pediatric templates (51–85). Includes quadrant mapping (Q1–Q4), jaw classification (Maxilla vs. Mandible), eruption ages, root counts, and rich anatomical descriptions.
+- **Interactive 5-Surface Odontogram:** Dynamic surface notation supporting Mesial (M), Distal (D), Buccal (B), Lingual (L), and tooth-appropriate chewing surfaces: automatically switches to **Incisal (I)** for anterior teeth (incisors/canines) and **Occlusal (O)** for posterior teeth (premolars/molars).
+- **Dynamic 5-Section Clinical Detail Modal:**
+  - **Section A (Tooth Information & Anatomy):** FDI number, full clinical name, tooth type, jaw, quadrant, eruption age, root anatomy, and comprehensive anatomical profile.
+  - **Section B (Clinical Findings & Odontogram):** Interactive 5-surface selector, diagnostic condition taxonomy (Healthy, Caries, Filled, RCT, Crown, Missing, Impacted, Implant), clinical severity, symptoms, and doctor note entry.
+  - **Section C (Treatment History):** Complete multi-sitting procedural history, treating dentist BMDC seal, materials used, and clinical outcomes.
+  - **Section D (Imaging & Radiographs):** Linked periapical, bitewing, and panoramic dental X-rays with radiological findings and dates.
+  - **Section E (Patient EHR Record):** Longitudinal visit log, associated prescriptions, and recommended recall intervals.
+- **Arch Search & Status Filtering:** Real-time search by FDI number or anatomical name, plus one-click condition filtering (e.g. view only Caries or Root Canal Treated teeth).
+- **11 Pre-Seeded Standard Procedures & Equipment Checklist:** RCT, Extractions, Scaling & Polishing, Composite Restorations, Dental Implants, Crowns, Braces, Whitening, Dentures, etc. Auto-attached equipment and lab material checklists.
+- **Multi-Sitting Treatment Plans:** Phased surgical tracking across appointments with sitting milestones and fees.
 
 ### 6. 📜 Digital Visit Receipt, BD Dose Pattern & QR Verification
 - **Bangladesh Standard Dose Format:** Prescribes medications using BD clinical standard notation (`1+0+1`, `1+1+1`, `0+0+1`), duration, and meal relation (`before_meal`, `after_meal`).

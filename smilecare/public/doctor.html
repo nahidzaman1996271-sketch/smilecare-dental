@@ -9,6 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="/js/teethData.js"></script>
+  <script src="/js/toothSvgGenerator.js"></script>
+  <script src="/js/dentalChartComponent.js"></script>
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-bangla { font-family: 'Hind Siliguri', sans-serif; }
@@ -529,52 +532,10 @@
             <span class="px-2 py-0.5 rounded bg-red-100 text-red-900 border-2 border-red-500">Mobile Tooth</span>
           </div>
 
-          <!-- DENTAL ARCH VISUAL GRID CONTAINER -->
-          <div class="bg-slate-50 p-6 rounded-3xl border border-slate-200 overflow-x-auto custom-scrollbar">
-            <div class="min-w-[820px] space-y-8">
-
-            <!-- UPPER JAW (MAXILLA) -->
-            <div class="space-y-2">
-              <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
-                <span>Quadrant 1 (Upper Right - Patient)</span>
-                <span class="text-slate-600 font-extrabold">MAXILLA (UPPER JAW)</span>
-                <span>Quadrant 2 (Upper Left - Patient)</span>
-              </div>
-
-              <!-- Upper Teeth Grid -->
-              <div class="grid grid-cols-2 gap-4">
-                <!-- Q1 Upper Right (18 to 11) -->
-                <div class="flex justify-end gap-1.5" id="gridUpperRight"></div>
-                <!-- Q2 Upper Left (21 to 28) -->
-                <div class="flex justify-start gap-1.5" id="gridUpperLeft"></div>
-              </div>
-            </div>
-
-            <!-- JAW MIDLINE SEPARATOR -->
-            <div class="relative flex items-center justify-center my-4">
-              <div class="border-t border-dashed border-slate-300 w-full"></div>
-              <span class="absolute bg-slate-200 text-slate-600 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest">
-                Occlusal Plane Midline
-              </span>
-            </div>
-
-            <!-- LOWER JAW (MANDIBLE) -->
-            <div class="space-y-2">
-              <!-- Lower Teeth Grid -->
-              <div class="grid grid-cols-2 gap-4">
-                <!-- Q4 Lower Right (48 to 41) -->
-                <div class="flex justify-end gap-1.5" id="gridLowerRight"></div>
-                <!-- Q3 Lower Left (31 to 38) -->
-                <div class="flex justify-start gap-1.5" id="gridLowerLeft"></div>
-              </div>
-
-              <div class="flex items-center justify-between text-xs font-bold text-slate-400 uppercase tracking-wider px-2">
-                <span>Quadrant 4 (Lower Right - Patient)</span>
-                <span class="text-slate-600 font-extrabold">MANDIBLE (LOWER JAW)</span>
-                <span>Quadrant 3 (Lower Left - Patient)</span>
-              </div>
-            </div>
-
+          <!-- Master 32-Tooth Interactive Dental Chart Root -->
+          <div id="doctorDentalChartRoot">
+            <div class="p-8 text-center text-slate-400 text-xs">
+              <i class="fa-solid fa-spinner fa-spin mr-2"></i> Initializing clinical 32-tooth dental chart...
             </div>
           </div>
 
@@ -2074,25 +2035,58 @@
       renderDentalChart();
     }
 
+    let doctorDentalChartInstance = null;
+
     function renderDentalChart() {
       const chart = activeWorkspace.dentalChart;
       if (!chart) return;
 
-      const gUR = document.getElementById('gridUpperRight');
-      const gUL = document.getElementById('gridUpperLeft');
-      const gLR = document.getElementById('gridLowerRight');
-      const gLL = document.getElementById('gridLowerLeft');
+      if (!doctorDentalChartInstance && window.SmileCareDentalChart) {
+        doctorDentalChartInstance = SmileCareDentalChart.create({
+          containerId: 'doctorDentalChartRoot',
+          isDoctor: true,
+          onToothSelect: function(t) {
+            inspectTooth(t.fdiNumber);
+          },
+          onSaveTooth: async function({ toothNum, condition, surface, notes }) {
+            await applyToothConditionFromChart(toothNum, condition, surface, notes);
+          }
+        });
+      }
 
-      if (currentArchType === 'permanent') {
-        gUR.innerHTML = (chart.permanent.q1_upper_right || []).map(renderToothCard).join('');
-        gUL.innerHTML = (chart.permanent.q2_upper_left || []).map(renderToothCard).join('');
-        gLR.innerHTML = (chart.permanent.q4_lower_right || []).map(renderToothCard).join('');
-        gLL.innerHTML = (chart.permanent.q3_lower_left || []).map(renderToothCard).join('');
-      } else {
-        gUR.innerHTML = (chart.primary.q5_upper_right || []).map(renderToothCard).join('');
-        gUL.innerHTML = (chart.primary.q6_upper_left || []).map(renderToothCard).join('');
-        gLR.innerHTML = (chart.primary.q8_lower_right || []).map(renderToothCard).join('');
-        gLL.innerHTML = (chart.primary.q7_lower_left || []).map(renderToothCard).join('');
+      if (doctorDentalChartInstance) {
+        doctorDentalChartInstance.setChartData(chart);
+      }
+    }
+
+    async function applyToothConditionFromChart(toothNum, condition, surface, notes) {
+      if (!activeWorkspace.patientId) return;
+
+      try {
+        const res = await authFetch('/api/clinical/dental-chart', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            patientId: activeWorkspace.patientId,
+            entries: [{ tooth_number: toothNum, condition, surface, notes }]
+          })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          let tooth = findToothInChart(toothNum);
+          if (tooth) {
+            tooth.condition = condition;
+            tooth.surface = surface;
+            tooth.notes = notes;
+            tooth.last_updated = new Date().toISOString();
+          }
+          if (doctorDentalChartInstance) {
+            doctorDentalChartInstance.setChartData(activeWorkspace.dentalChart);
+          }
+        }
+      } catch (err) {
+        console.error('Error applying condition from chart:', err);
       }
     }
 
