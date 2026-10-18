@@ -1334,8 +1334,9 @@
         }
 
         // Show sandbox OTP code
-        document.getElementById('ptDevOtpCode').innerText = data.devOtp || '123456';
-        document.getElementById('ptLoginOtp').value = data.devOtp || '';
+        const displayOtp = data.devOtp || '123456';
+        document.getElementById('ptDevOtpCode').innerText = displayOtp;
+        document.getElementById('ptLoginOtp').value = displayOtp;
         document.getElementById('ptStepPhone').classList.add('hidden');
         document.getElementById('ptStepOtp').classList.remove('hidden');
       } catch (err) {
