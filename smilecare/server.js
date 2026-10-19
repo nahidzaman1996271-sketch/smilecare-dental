@@ -3,7 +3,7 @@ const cookieParser = require('cookie-parser');
 const path = require('path');
 const config = require('./src/config');
 const { runMigrations } = require('./src/db/migrate');
-const { pullFromTurso, triggerCloudSync } = require('./src/db/tursoClient');
+const { pullFromTurso, pushToTurso, triggerCloudSync } = require('./src/db/tursoClient');
 
 // Initialize database schema and base seed
 try {
@@ -34,7 +34,8 @@ app.use((req, res, next) => {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && req.path.startsWith('/api/')) {
     res.on('finish', () => {
       if (res.statusCode >= 200 && res.statusCode < 300) {
-        triggerCloudSync();
+        const isCritical = req.path.includes('/auth/patient/register') || req.path.includes('/payments') || req.path.includes('/booking/appointments');
+        triggerCloudSync(isCritical);
       }
     });
   }
@@ -116,7 +117,7 @@ app.use((err, req, res, next) => {
 
 // Start server
 if (require.main === module) {
-  app.listen(config.PORT, () => {
+  const server = app.listen(config.PORT, () => {
     console.log(`\n============================================================`);
     console.log(`🦷 SmileCare Dental (Bangladesh) Server Running`);
     console.log(`🌐 Public Landing & Login:   http://localhost:${config.PORT}/`);
@@ -125,6 +126,26 @@ if (require.main === module) {
     console.log(`⚙️ Practice Admin:           http://localhost:${config.PORT}/admin`);
     console.log(`============================================================\n`);
   });
+
+  // Periodic safety sync every 5 minutes
+  setInterval(() => {
+    pushToTurso().catch(e => console.warn('[Turso Periodic Sync Notice]', e.message));
+  }, 5 * 60 * 1000);
+
+  // Graceful shutdown: guarantee full push to Turso before container terminates
+  const gracefulShutdown = async (signal) => {
+    console.log(`[Server] Received ${signal}. Performing final Turso Cloud sync...`);
+    try {
+      await pushToTurso();
+      console.log('[Server] Final sync complete. Shutting down cleanly.');
+    } catch (e) {
+      console.error('[Server] Final sync error:', e.message);
+    }
+    server.close(() => process.exit(0));
+  };
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 }
 
 module.exports = app;
